@@ -1,0 +1,150 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { SealMark } from './Nav';
+
+const TABS = [
+  { to: '/app', label: 'Overview', icon: '▦' },
+  { to: '/owner', label: 'Owner', icon: '◈' },
+  { to: '/agent', label: 'Agent', icon: '≡' },
+  { to: '/policy', label: 'Policy', icon: '§' },
+  { to: '/judges', label: 'Judges', icon: '✓' },
+  { to: '/lab', label: 'Lab', icon: '⚗' },
+];
+
+function useBreakpoint(): 'mobile' | 'desktop' {
+  const [bp, setBp] = useState<'mobile' | 'desktop'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 1024 ? 'mobile' : 'desktop',
+  );
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1024px)');
+    const onChange = () => setBp(mq.matches ? 'desktop' : 'mobile');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return bp;
+}
+
+/** One active chrome per breakpoint — sidebar on desktop, bottom tab bar on
+ *  phones — so no data-testid ever appears twice in the DOM. */
+export function AppShell() {
+  const bp = useBreakpoint();
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rg-sidebar') === 'collapsed');
+
+  useEffect(() => {
+    localStorage.setItem('rg-sidebar', collapsed ? 'collapsed' : 'open');
+  }, [collapsed]);
+
+  if (bp === 'mobile') {
+    return (
+      <div style={{ minHeight: '100vh', paddingBottom: 72 }}>
+        <header
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 40,
+            background: 'rgba(246,244,239,.95)',
+            backdropFilter: 'blur(12px)',
+            borderBottom: '1px solid rgba(11,15,20,.1)',
+            padding: '12px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: 'inherit' }}>
+            <SealMark size={24} />
+            <strong style={{ fontSize: 17 }}>Regent</strong>
+          </Link>
+          <span className="rg-mono" style={{ fontSize: 11, color: '#6b7280' }}>
+            Diana testnet
+          </span>
+        </header>
+        <main style={{ padding: '20px 16px 24px' }}>
+          <Outlet />
+        </main>
+        <nav className="rg-tabbar" aria-label="App sections" data-testid="mobile-tabbar">
+          {TABS.map((t) => (
+            <NavLink key={t.to} to={t.to} aria-current={location.pathname === t.to ? 'page' : undefined}>
+              <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>
+                {t.icon}
+              </span>
+              {t.label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh' }}>
+      <aside
+        data-testid="desktop-sidebar"
+        style={{
+          width: collapsed ? 76 : 256,
+          flexShrink: 0,
+          borderRight: '1px solid rgba(11,15,20,.1)',
+          background: '#fff',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '20px 12px',
+          transition: 'width .3s cubic-bezier(.16,1,.3,1)',
+        }}
+      >
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', padding: '0 8px' }}>
+          <SealMark />
+          {!collapsed && <strong style={{ fontSize: 19 }}>Regent</strong>}
+        </Link>
+        <nav aria-label="App sections" style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 28, flex: 1 }}>
+          {TABS.map((t) => (
+            <NavLink
+              key={t.to}
+              to={t.to}
+              style={({ isActive }) => ({
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '11px 12px',
+                borderRadius: 12,
+                textDecoration: 'none',
+                color: isActive ? '#0B0F14' : '#3d434c',
+                background: isActive ? '#F6F4EF' : 'transparent',
+                fontWeight: isActive ? 700 : 500,
+                fontSize: 15,
+                minHeight: 44,
+              })}
+            >
+              <span aria-hidden style={{ fontSize: 17 }}>
+                {t.icon}
+              </span>
+              {!collapsed && t.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div style={{ borderTop: '1px solid rgba(11,15,20,.1)', paddingTop: 14 }}>
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            style={{ background: 'none', border: '1px solid rgba(11,15,20,.2)', borderRadius: 10, minHeight: 44, width: '100%', cursor: 'pointer', fontSize: 14 }}
+          >
+            {collapsed ? '»' : '« Collapse'}
+          </button>
+          {!collapsed && (
+            <p className="rg-mono" style={{ fontSize: 11, color: '#6b7280', margin: '12px 8px 0', lineHeight: 1.6 }}>
+              Diana testnet
+              <br />
+              chain qorechain-diana
+            </p>
+          )}
+        </div>
+      </aside>
+      <main style={{ flex: 1, minWidth: 0, padding: '28px clamp(20px, 4vw, 48px)' }}>
+        <Outlet />
+      </main>
+    </div>
+  );
+}

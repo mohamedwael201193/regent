@@ -1,0 +1,110 @@
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
+const LINKS: [string, string][] = [
+  ['How it works', '/#story'],
+  ['Proof', '/#proof'],
+  ['For judges', '/judges'],
+  ['Lab', '/lab'],
+];
+
+export function SealMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <rect x="1" y="1" width="30" height="30" rx="7" fill="#0B0F14" />
+      <circle cx="16" cy="11" r="4.5" fill="none" stroke="#F6F4EF" strokeWidth="2" />
+      <path d="M16 15.5v9M16 20h4M16 23h3" stroke="#F6F4EF" strokeWidth="2" strokeLinecap="round" />
+      <rect x="6" y="6" width="3" height="3" fill="#5B3DF5" />
+      <rect x="23" y="23" width="3" height="3" fill="#D6453D" />
+    </svg>
+  );
+}
+
+export function Nav() {
+  const { scrollY } = useScroll();
+  const [pill, setPill] = useState(false);
+  const [open, setOpen] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (y) => setPill(y > 40));
+  return (
+    <>
+      <motion.header className={`rg-nav ${pill ? 'is-pill' : ''}`} layout transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+          <SealMark />
+          <span style={{ fontWeight: 800, fontSize: 19, letterSpacing: '-0.01em' }}>Regent</span>
+        </Link>
+        <nav className="rg-nav__links" aria-label="Sections">
+          {LINKS.map(([label, href]) =>
+            href.startsWith('/#') ? (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ) : (
+              <Link key={href} to={href}>
+                {label}
+              </Link>
+            ),
+          )}
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span className="rg-nav__net rg-mono" style={{ fontSize: 12, color: '#3d434c', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <i className="rg-dot" aria-hidden /> Diana testnet
+          </span>
+          <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/owner">
+            <span>Open the owner console</span>
+            <span className="rg-btn__arrow" aria-hidden>
+              →
+            </span>
+          </Link>
+          <button className="rg-nav__menu" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
+            <i />
+            <i />
+          </button>
+        </div>
+      </motion.header>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 60,
+              background: '#0B0F14',
+              color: '#F6F4EF',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '24px var(--rg-gut)',
+            }}
+            initial={{ clipPath: 'circle(0% at 92% 4%)' }}
+            animate={{ clipPath: 'circle(150% at 92% 4%)' }}
+            exit={{ clipPath: 'circle(0% at 92% 4%)' }}
+            transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
+          >
+            <button
+              onClick={() => setOpen(false)}
+              style={{ alignSelf: 'flex-end', background: 'none', border: '1px solid rgba(246,244,239,.4)', color: '#F6F4EF', borderRadius: 999, padding: '10px 18px', minHeight: 44 }}
+            >
+              Close
+            </button>
+            {LINKS.map(([label, href], i) => (
+              <motion.a
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                style={{ fontSize: 32, fontWeight: 700, color: '#F6F4EF', textDecoration: 'none', padding: '14px 0' }}
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.15 + i * 0.06 }}
+              >
+                {label}
+              </motion.a>
+            ))}
+            <Link className="rg-btn rg-btn--light" to="/owner" onClick={() => setOpen(false)} style={{ marginTop: 24 }}>
+              <span>Open the owner console</span>
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

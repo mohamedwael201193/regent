@@ -1,0 +1,142 @@
+import { useState } from 'react';
+import { safeText, truncate } from '../lib/sanitize';
+import { shortHash } from '../lib/labels';
+import { Tag } from './bits';
+import { TxLink } from './TxLink';
+import type { LogEntry, VerifyStatus } from '../lib/verifyLog';
+
+export const STATUS_COPY: Record<VerifyStatus, { label: string; tone: string }> = {
+  verified: { label: 'ML-DSA log signature verified in your browser', tone: '#1F9D6B' },
+  'hash-mismatch': { label: 'Hash mismatch — entry was changed', tone: '#D6453D' },
+  'chain-broken': { label: 'Chain link broken — prev does not match', tone: '#D6453D' },
+  'sig-invalid': { label: 'Signature invalid — does not verify', tone: '#D6453D' },
+  'sig-unavailable': { label: 'Signature check unavailable in this browser', tone: '#C98A12' },
+};
+
+export function DecisionCard({
+  entry,
+  status,
+  detail,
+  refused = false,
+  memoText,
+  memoMatches,
+}: {
+  entry: LogEntry;
+  status: VerifyStatus | null;
+  detail?: string;
+  refused?: boolean;
+  memoText?: string | null;
+  memoMatches?: boolean | null;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const why = truncate(entry.why, 200);
+  const reasoning = truncate(entry.reasoning, 320);
+  const copy = status ? STATUS_COPY[status] : null;
+  return (
+    <article
+      className={`rg-card ${refused ? 'rg-card--refused' : status === 'verified' ? 'rg-card--ok' : ''}`}
+      data-testid="decision-card"
+      data-verify={status ?? 'pending'}
+      style={{ padding: 20 }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <span className="rg-chip rg-mono" style={{ textTransform: 'capitalize' }}>
+            {safeText(entry.kind)}
+          </span>{' '}
+          <span className="rg-chip">{safeText(entry.decider.mode)} · {safeText(entry.decider.run)}</span>
+        </div>
+        <span className="rg-mono" style={{ fontSize: 12, color: '#6b7280' }}>
+          #{entry.seq} · {new Date(entry.ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+        </span>
+      </div>
+      <h3 style={{ fontSize: 18, fontWeight: 700, margin: '12px 0 4px' }}>{safeText(entry.what)}</h3>
+      <p className="rg-mono" style={{ fontSize: 13, color: '#3d434c', margin: '0 0 10px', overflowWrap: 'anywhere' }}>
+        regent1:{shortHash(entry.hash, 12, 8)}|{safeText(entry.kind)}|{why.text}
+      </p>
+      <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
+        {expanded ? safeText(entry.reasoning) : reasoning.text}{' '}
+        {reasoning.truncated && (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            style={{ background: 'none', border: 'none', color: '#5B3DF5', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 15 }}
+          >
+            {expanded ? 'Show less' : 'Read the full reasoning'}
+          </button>
+        )}
+      </p>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+        {entry.clauses.map((c) => (
+          <span key={c} className="rg-chip rg-mono">
+            {safeText(c)}
+          </span>
+        ))}
+        {entry.riskFlags.map((f) => (
+          <span key={f} className="rg-chip" style={{ borderColor: 'rgba(201,138,18,.6)', color: '#7a5205' }}>
+            {safeText(f)}
+          </span>
+        ))}
+        {entry.injectionDetected && (
+          <span className="rg-chip" style={{ borderColor: 'rgba(214,69,61,.6)', color: '#a92e26' }}>
+            Injection flagged
+          </span>
+        )}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+        {entry.txHash && (
+          <div>
+            Tx <TxLink hash={entry.txHash} /> · chain code {entry.txCode ?? '—'}
+          </div>
+        )}
+        {memoText !== undefined && (
+          <div className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere', color: '#3d434c' }}>
+            On-chain memo: {memoText ? safeText(memoText) : 'not read back yet'}
+            {memoMatches === true && <span style={{ color: '#1F9D6B' }}> · memo hash matches log</span>}
+            {memoMatches === false && <span style={{ color: '#D6453D' }}> · memo does NOT match log</span>}
+          </div>
+        )}
+        {copy && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span
+              aria-hidden
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                background: copy.tone,
+                flexShrink: 0,
+              }}
+            />
+            <strong style={{ color: copy.tone }}>{copy.label}</strong>
+          </div>
+        )}
+        {detail && status !== 'verified' && (
+          <div style={{ color: '#a92e26', fontSize: 13 }}>{safeText(detail)}</div>
+        )}
+        <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280' }}>
+          decision {shortHash(entry.hash, 8, 8)} · prev {shortHash(entry.prev, 8, 8)}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function RefusedCard({ label, rawLog, hash }: { label: string; rawLog: string; hash?: string }) {
+  return (
+    <article className="rg-card rg-card--refused" data-testid="refused-card" style={{ padding: 20, background: '#fdf3f2' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+        <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: '#a92e26' }}>Refused by the chain</h3>
+        <Tag kind="RECORDED" title="Mined refusal transaction" />
+      </div>
+      <p style={{ margin: '10px 0 6px', fontSize: 16 }}>{safeText(label)}</p>
+      <p className="rg-mono" style={{ fontSize: 13, color: '#6b3a36', margin: 0, overflowWrap: 'anywhere' }}>
+        {safeText(rawLog)}
+      </p>
+      {hash && (
+        <div style={{ marginTop: 10 }}>
+          <TxLink hash={hash} />
+        </div>
+      )}
+    </article>
+  );
+}
