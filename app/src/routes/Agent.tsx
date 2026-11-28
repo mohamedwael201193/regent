@@ -1,0 +1,183 @@
+import { useEffect, useMemo, useState } from 'react';
+import { DecisionCard, RefusedCard } from '../components/DecisionCard';
+import { Tag } from '../components/bits';
+import { fetchTx } from '../lib/chain';
+import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
+import { parseLog, verifyEntry, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
+import { useSnapshot } from '../lib/useSnapshot';
+
+const LOG_URL = import.meta.env.VITE_REGENT_LOG_URL as string | undefined;
+
+type Filter = 'all' | 'pay' | 'stake' | 'vote' | 'refused' | 'flagged';
+
+export function Agent() {
+  const { data } = useSnapshot();
+  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const [statuses, setStatuses] = useState<Record<string, { status: VerifyStatus; detail: string }>>({});
+  const [memos, setMemos] = useState<Record<string, { memo: string; matches: boolean | null }>>({});
+  const [filter, setFilter] = useState<Filter>('all');
+  const [tampered, setTampered] = useState(false);
+  const [logSource, setLogSource] = useState<'live' | 'fixture'>('fixture');
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const url = LOG_URL ?? '/log-fixture.jsonl';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('log fetch failed');
+        const parsed = parseLog(await res.text());
+        if (!alive) return;
+        setEntries(parsed);
+        setLogSource(LOG_URL ? 'live' : 'fixture');
+        // verify in the browser, entry by entry
+        let prev = '0'.repeat(64);
+        const next: Record<string, { status: VerifyStatus; detail: string }> = {};
+        for (const e of parsed) {
+          next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX);
+          prev = e.hash;
+        }
+        if (alive) setStatuses(next);
+      } catch {
+        if (alive) setEntries([]);
+      }
+    };
+    load();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // read the on-chain memo back for entries with a tx hash
+  useEffect(() => {
+    let alive = true;
+    const readMemos = async () => {
+      const next: Record<string, { memo: string; matches: boolean | null }> = {};
+      for (const e of entries) {
+        if (!e.txHash) continue;
+        try {
+          const tx = await fetchTx(e.txHash);
+          const expected = `regent1:${e.hash}|${e.kind}|`;
+          next[e.id] = { memo: tx.memo, matches: tx.memo ? tx.memo.startsWith(expected) : null };
+        } catch {
+          next[e.id] = { memo: '', matches: null };
+        }
+        if (!alive) return;
+      }
+      if (alive) setMemos(next);
+    };
+    readMemos();
+    return () => {
+      alive = false;
+    };
+  }, [entries]);
+
+  const visible = useMemo(() => {
+    const list = tampered
+      ? entries.map((e, i) => (i === 3 ? { ...e, why: `${e.why} (tampered)` } : e))
+      : entries;
+    switch (filter) {
+      case 'pay':
+        return list.filter((e) => e.kind === 'pay');
+      case 'stake':
+        return list.filter((e) => e.kind === 'stake' || e.kind === 'restake' || e.kind === 'claim');
+      case 'vote':
+        return list.filter((e) => e.kind === 'vote');
+      case 'refused':
+        return list.filter((e) => e.txCode === 4 || e.kind === 'flag' || e.kind === 'lab');
+      case 'flagged':
+        return list.filter((e) => e.injectionDetected || e.riskFlags.length > 0);
+      default:
+        return list;
+    }
+  }, [entries, filter, tampered]);
+
+  const verifiedCount = Object.values(statuses).filter((s) => s.status === 'verified').length;
+  const refusedClaims = (data?.claims ?? []).filter((c) => c.kind === 'refused');
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Agent feed</h1>
+      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
+        Every decision the agent made, signed with its ML-DSA-87 key and verified in your
+        browser — not by a server. The chain's own verification covers the same hash
+        through the transaction memo.
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 16 }}>
+        <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />
+        <span style={{ fontSize: 14, color: '#3d434c' }}>
+          {verifiedCount} of {entries.length} signatures verified in this browser · agent{' '}
+          <span className="rg-mono" style={{ fontSize: 13 }}>{FIXTURE_AGENT.slice(0, 14)}…</span>
+        </span>
+      </div>
+      {logSource === 'fixture' && (
+        <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
+          These 12 decisions are a signed fixture: real ML-DSA-87 signatures under a
+          throwaway key, so the verification pipeline can be checked end to end. The live
+          agent log lands with Phase 3 and replaces this feed automatically.
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }} role="group" aria-label="Filter decisions">
+        {(['all', 'pay', 'stake', 'vote', 'refused', 'flagged'] as Filter[]).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            aria-pressed={filter === f}
+            className="rg-btn rg-btn--sm"
+            style={{
+              background: filter === f ? '#0B0F14' : '#fff',
+              color: filter === f ? '#fff' : '#0B0F14',
+              border: '1px solid rgba(11,15,20,.25)',
+            }}
+          >
+            {f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+        <button
+          className="rg-btn rg-btn--sm"
+          style={{ border: '1px solid rgba(214,69,61,.6)', color: '#a92e26', background: '#fff' }}
+          onClick={() => setTampered(!tampered)}
+          data-testid="tamper-toggle"
+        >
+          {tampered ? 'Restore the original log' : 'Tamper one byte (test)'}
+        </button>
+      </div>
+      {tampered && (
+        <p role="alert" style={{ color: '#a92e26', marginTop: 12 }}>
+          One byte of decision #4 was changed in this local copy. Its card must turn red —
+          the hash no longer matches, and the signature no longer verifies.
+        </p>
+      )}
+
+      <div style={{ display: 'grid', gap: 16, marginTop: 20 }}>
+        {visible.map((e) => (
+          <DecisionCard
+            key={e.id}
+            entry={e}
+            status={statuses[e.id]?.status ?? null}
+            detail={statuses[e.id]?.detail}
+            refused={e.txCode === 4}
+            memoText={memos[e.id]?.memo}
+            memoMatches={memos[e.id]?.matches ?? null}
+          />
+        ))}
+        {visible.length === 0 && <p style={{ color: '#6b7280' }}>No decisions match this filter yet.</p>}
+      </div>
+
+      <h2 style={{ fontSize: 22, fontWeight: 800, margin: '36px 0 4px' }}>Refused attempts — the chain said no</h2>
+      <p style={{ color: '#3d434c', margin: '0 0 16px' }}>
+        These are mined refusal transactions. A refusal is a success of the design, not a failure.
+      </p>
+      <div style={{ display: 'grid', gap: 16 }}>
+        {refusedClaims.map((c) => (
+          <RefusedCard key={c.hash} label={c.label} rawLog={c.rawLog ?? ''} hash={c.hash} />
+        ))}
+      </div>
+      <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
+        Vote weight: the owner stakes 400 QOR against 338,170,844 QOR bonded across 4
+        validators — about one millionth of the vote. The claim is never missing a window
+        and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />
+      </p>
+    </div>
+  );
+}

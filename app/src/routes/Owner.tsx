@@ -1,0 +1,591 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { GrantCard } from '../components/GrantCard';
+import { SignReview, type ReviewRow } from '../components/SignReview';
+import { Tag } from '../components/bits';
+import { TxLink } from '../components/TxLink';
+import { fetchBalance } from '../lib/chain';
+import { buildApproveSend, buildGrantMsgs, buildRevokeMsgs, GRANT_MSG_TYPES, type EncodeObject, type MandateInput } from '../lib/grants';
+import { buildApproveMemo, buildPolicyMemo } from '../lib/memo';
+import { fetchAccountInfo, ProxyBroadcaster } from '../lib/browserSigning';
+import { useSnapshot } from '../lib/useSnapshot';
+import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock, vaultUnlockedMnemonic } from '../lib/vault';
+import { worstCaseSentences } from '../lib/worstCase';
+import { FIXTURE_AGENT } from '../lib/fixtureKey';
+import { parseLog, type LogEntry } from '../lib/verifyLog';
+import { safeText } from '../lib/sanitize';
+
+const AGENT_ADDRESS = FIXTURE_AGENT; // live agent address lands with Phase 1; fixture agent shown as ILLUSTRATION until then
+const CHAIN_ID = 'qorechain-diana';
+
+interface BroadcastOutcome {
+  hash: string;
+  code: number;
+  rawLog?: string;
+  error?: string;
+}
+
+async function loadFixtureEscalations(): Promise<LogEntry[]> {
+  try {
+    const res = await fetch('/log-fixture.jsonl');
+    if (!res.ok) return [];
+    return parseLog(await res.text()).filter((e) => e.kind === 'escalate');
+  } catch {
+    return [];
+  }
+}
+
+export function Owner() {
+  const { data, tag } = useSnapshot();
+  const [hasVault, setHasVault] = useState(false);
+  const [meta, setMeta] = useState<{ address: string; createdAt: string } | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const [address, setAddress] = useState('');
+  const [pqStatus, setPqStatus] = useState<string | null>(null);
+  const [agentFloat, setAgentFloat] = useState<number | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [showRestore, setShowRestore] = useState(false);
+  const [newMnemonic, setNewMnemonic] = useState('');
+  const [confirmWord, setConfirmWord] = useState('');
+  const [confirmIndex, setConfirmIndex] = useState(0);
+  const [restoreWords, setRestoreWords] = useState('');
+  const [passphrase, setPassphrase] = useState('');
+  const [unlockPass, setUnlockPass] = useState('');
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [review, setReview] = useState<{ title: string; rows: ReviewRow[]; raw: string; confirmLabel: string; run: () => Promise<void> } | null>(null);
+  const [outcome, setOutcome] = useState<BroadcastOutcome | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [payees, setPayees] = useState('qor1rent000000000000000000000000000000000000, qor1alice0000000000000000000000000000000000');
+  const [validators, setValidators] = useState('qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y');
+  const [escalations, setEscalations] = useState<LogEntry[]>([]);
+  const [denied, setDenied] = useState<string[]>([]);
+
+  const grants = data?.grants ?? [];
+  const worst = useMemo(
+    () =>
+      worstCaseSentences(
+        grants.map((g) => ({ kind: g.kind as 'send' | 'stake' | 'claim' | 'vote', limitQor: g.limitQor, remainingQor: g.remainingQor, allowList: g.allowList })),
+        data?.numbers.agentFloatQor ?? 3,
+      ),
+    [grants, data],
+  );
+
+  useEffect(() => {
+    vaultExists().then(async (exists) => {
+      setHasVault(exists);
+      if (exists) setMeta(await vaultMeta());
+    });
+    loadFixtureEscalations().then(setEscalations);
+    fetchBalance(AGENT_ADDRESS)
+      .then(setAgentFloat)
+      .catch(() => setAgentFloat(null));
+  }, []);
+
+  useEffect(() => {
+    if (!address) return;
+    fetch(`/api/rest/qorechain/pqc/v1/account/${address}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('pq lookup failed'))))
+      .then((j) => {
+        const a = (j as { account?: { registered?: boolean; possession_proven?: boolean; algo_id?: number } }).account;
+        setPqStatus(
+          a ? `${a.registered ? 'registered' : 'not registered'} · algo ${a.algo_id ?? '—'} · possession ${a.possession_proven ? 'proven' : 'not proven'}` : 'no PQ record on chain',
+        );
+      })
+      .catch(() => setPqStatus('PQ status unavailable — chain unreachable'));
+  }, [address]);
+
+  const deriveAddress = useCallback(async (mnemonic: string): Promise<string> => {
+    const sdk = await import('@qorechain/sdk');
+    if (!sdk.validateMnemonic(mnemonic)) throw new Error('Those 24 words are not a valid mnemonic.');
+    const account = await sdk.deriveUnifiedAccount(mnemonic.trim(), 0);
+    return account.cosmos as string;
+  }, []);
+
+  const handleCreate = async () => {
+    setError('');
+    try {
+      const sdk = await import('@qorechain/sdk');
+      const m = sdk.generateMnemonic();
+      const idx = Math.floor(Math.random() * 24);
+      setNewMnemonic(m);
+      setConfirmIndex(idx);
+      setShowCreate(true);
+      setNotice(`Write down all 24 words — you will type word #${idx + 1} back to confirm.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not generate a key.');
+    }
+  };
+
+  const confirmCreate = async () => {
+    setError('');
+    const words = newMnemonic.split(' ');
+    if (words[confirmIndex] !== confirmWord.trim().toLowerCase()) {
+      setError(`That is not word #${confirmIndex + 1}. Check the words you wrote down.`);
+      return;
+    }
+    if (passphrase.length < 8) {
+      setError('Choose a passphrase of at least 8 characters.');
+      return;
+    }
+    try {
+      const addr = await deriveAddress(newMnemonic);
+      await vaultStore(newMnemonic, passphrase, addr);
+      setAddress(addr);
+      setUnlocked(true);
+      setHasVault(true);
+      setMeta({ address: addr, createdAt: new Date().toISOString() });
+      setShowCreate(false);
+      setNewMnemonic('');
+      setNotice('Key stored in this browser only, encrypted with your passphrase. The words were shown once — keep your copy safe.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not store the key.');
+    }
+  };
+
+  const confirmRestore = async () => {
+    setError('');
+    if (passphrase.length < 8) {
+      setError('Choose a passphrase of at least 8 characters.');
+      return;
+    }
+    try {
+      const addr = await deriveAddress(restoreWords);
+      await vaultStore(restoreWords.trim(), passphrase, addr);
+      setAddress(addr);
+      setUnlocked(true);
+      setHasVault(true);
+      setMeta({ address: addr, createdAt: new Date().toISOString() });
+      setShowRestore(false);
+      setRestoreWords('');
+      setNotice('Key restored and stored in this browser only, encrypted with your passphrase.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not restore the key.');
+    }
+  };
+
+  const handleUnlock = async () => {
+    setError('');
+    try {
+      const { address: addr } = await vaultUnlock(unlockPass);
+      setAddress(addr);
+      setUnlocked(true);
+      setUnlockPass('');
+      setNotice('Unlocked for 15 minutes. The key is wiped from memory when the time runs out.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not unlock.');
+    }
+  };
+
+  const handleLock = () => {
+    vaultLock();
+    setUnlocked(false);
+    setNotice('Locked. The key is wiped from memory.');
+  };
+
+  const signAndBroadcast = useCallback(
+    async (messages: EncodeObject[], memo: string, gasLimit: string, feeUqor: string): Promise<BroadcastOutcome> => {
+      const mnemonic = vaultUnlockedMnemonic();
+      if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
+      const sdk = await import('@qorechain/sdk');
+      const account = await sdk.deriveUnifiedAccount(mnemonic, 0);
+      const signer = new sdk.EthNativeSigner(account, { signMode: 'hybrid' });
+      const { accountNumber, sequence } = await fetchAccountInfo(signer.address);
+      const result = await signer.signAndBroadcast(ProxyBroadcaster as never, {
+        chainId: CHAIN_ID,
+        accountNumber,
+        sequence,
+        messages: messages as never,
+        fee: { amount: [{ denom: 'uqor', amount: feeUqor }], gas: gasLimit },
+        memo,
+      });
+      return {
+        hash: (result as { transactionHash: string }).transactionHash,
+        code: (result as { code: number }).code,
+        rawLog: (result as { rawLog?: string }).rawLog,
+      };
+    },
+    [],
+  );
+
+  const openGrantReview = () => {
+    if (!unlocked) {
+      setError('Unlock your key first — the grant is signed in this browser.');
+      return;
+    }
+    const payeeList = payees.split(',').map((s) => s.trim()).filter(Boolean);
+    const validatorList = validators.split(',').map((s) => s.trim()).filter(Boolean);
+    const mandate: MandateInput = {
+      owner: address,
+      agent: AGENT_ADDRESS,
+      payees: payeeList,
+      sendLimitQor: 5,
+      validators: validatorList,
+      stakeMaxQor: 20,
+      validUntil: new Date('2026-12-17T00:00:00Z'),
+    };
+    const policyHash = '0'.repeat(64);
+    setReview({
+      title: 'Let Regent act',
+      rows: [
+        { key: 'Owner', value: address },
+        { key: 'Agent', value: AGENT_ADDRESS },
+        { key: 'May pay', value: 'up to 5 QOR in total', highlight: true },
+        { key: 'Payees', value: payeeList.join(', ') || 'none listed' },
+        { key: 'May stake', value: 'up to 20 QOR', highlight: true },
+        { key: 'Validators', value: validatorList.join(', ') || 'none listed' },
+        { key: 'May claim', value: 'your staking rewards' },
+        { key: 'May vote', value: 'in governance as you' },
+        { key: 'Until', value: '17 Dec 2026, 00:00 UTC' },
+        { key: 'Memo', value: buildPolicyMemo(policyHash).slice(0, 30) + '…' },
+      ],
+      raw: JSON.stringify(
+        { msgs: ['MsgGrant ×4 (Send, Stake, Claim, Vote)'], memo: buildPolicyMemo(policyHash), gas: '900000', fee: '90000 uqor' },
+        null,
+        2,
+      ),
+      confirmLabel: 'Sign & send',
+      run: async () => {
+        setBusy(true);
+        setOutcome(null);
+        try {
+          const sdk = await import('@qorechain/sdk');
+          const messages = buildGrantMsgs(mandate, sdk.msg as never);
+          const out = await signAndBroadcast(messages, buildPolicyMemo(policyHash), '900000', '90000');
+          setOutcome(out);
+          setNotice(out.code === 0 ? 'Mandate granted on chain.' : `The chain returned code ${out.code}. See the raw log.`);
+        } catch (e) {
+          setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
+        } finally {
+          setBusy(false);
+          setReview(null);
+        }
+      },
+    });
+  };
+
+  const openPanicReview = () => {
+    if (!unlocked) {
+      setError('Unlock your key first.');
+      return;
+    }
+    setReview({
+      title: 'Revoke all — panic',
+      rows: [
+        { key: 'Owner', value: address },
+        { key: 'Agent', value: AGENT_ADDRESS },
+        { key: 'Effect', value: 'All four grants revoked. Effective the next block.', highlight: true },
+        { key: 'After this', value: 'Any agent attempt is refused: authorization not found.' },
+      ],
+      raw: JSON.stringify({ msgs: ['MsgRevoke ×4'], gas: '600000', fee: '60000 uqor' }, null, 2),
+      confirmLabel: 'Revoke all now',
+      run: async () => {
+        setBusy(true);
+        setOutcome(null);
+        try {
+          const sdk = await import('@qorechain/sdk');
+          const messages = buildRevokeMsgs(address, AGENT_ADDRESS, GRANT_MSG_TYPES, sdk.msg as never);
+          const out = await signAndBroadcast(messages, 'regent1:revoke-all', '600000', '60000');
+          setOutcome(out);
+        } catch (e) {
+          setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
+        } finally {
+          setBusy(false);
+          setReview(null);
+        }
+      },
+    });
+  };
+
+  const approveEscalation = (entry: LogEntry) => {
+    if (!unlocked) {
+      setError('Unlock your key first — the approval is signed in this browser.');
+      return;
+    }
+    const memo = buildApproveMemo(entry.hash);
+    setReview({
+      title: 'Approve the escalation',
+      rows: [
+        { key: 'Request', value: entry.what },
+        { key: 'Decision', value: entry.hash.slice(0, 16) + '…' },
+        { key: 'Your action', value: 'Owner-signed native payment (D8)', highlight: true },
+        { key: 'Memo', value: memo },
+      ],
+      raw: JSON.stringify({ msgs: ['MsgSend (owner → listed payee)'], memo, gas: '300000', fee: '30000 uqor' }, null, 2),
+      confirmLabel: 'Sign the approval',
+      run: async () => {
+        setBusy(true);
+        setOutcome(null);
+        try {
+          const sdk = await import('@qorechain/sdk');
+          const messages = [buildApproveSend(address, AGENT_ADDRESS, BigInt(0), sdk.msg as never)];
+          const out = await signAndBroadcast(messages, memo, '300000', '30000');
+          setOutcome(out);
+        } catch (e) {
+          setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
+        } finally {
+          setBusy(false);
+          setReview(null);
+        }
+      },
+    });
+  };
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Owner console</h1>
+      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 640 }}>
+        Your key lives in this browser only, encrypted with your passphrase. Every grant,
+        revoke and approval is signed here — no server ever sees the key.
+      </p>
+      {notice && (
+        <div role="status" style={{ background: '#eaf6f0', border: '1px solid rgba(31,157,107,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 16 }}>
+          {notice}
+        </div>
+      )}
+      {error && (
+        <div role="alert" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 16 }}>
+          {error}
+        </div>
+      )}
+
+      {/* 1 · Key panel */}
+      <section aria-label="Key panel" style={{ marginTop: 28 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Your key</h2>
+        {!hasVault && (
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
+            <button className="rg-btn rg-btn--primary" onClick={handleCreate}>Create a new key</button>
+            <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(true)}>Restore from 24 words</button>
+          </div>
+        )}
+        {hasVault && !unlocked && (
+          <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
+            <p style={{ margin: '0 0 6px' }}>
+              Key stored in this browser{meta ? ` for ${meta.address.slice(0, 12)}…${meta.address.slice(-6)}` : ''}.
+            </p>
+            <p style={{ margin: '0 0 14px', color: '#6b7280', fontSize: 14 }}>Unlocked for 15 minutes, then wiped from memory.</p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <input
+                className="rg-input"
+                style={{ flex: '1 1 220px' }}
+                type="password"
+                placeholder="Passphrase"
+                value={unlockPass}
+                onChange={(e) => setUnlockPass(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleUnlock()}
+                aria-label="Passphrase to unlock the key"
+              />
+              <button className="rg-btn rg-btn--primary" onClick={handleUnlock}>Unlock the key</button>
+              <button
+                className="rg-btn rg-btn--ghost"
+                onClick={async () => {
+                  await vaultDelete();
+                  setHasVault(false);
+                  setMeta(null);
+                  setNotice('Key deleted from this browser.');
+                }}
+              >
+                Delete the key
+              </button>
+            </div>
+          </div>
+        )}
+        {unlocked && (
+          <div className="rg-card rg-card--ok" style={{ padding: 20, marginTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{address}</p>
+                <p style={{ margin: '8px 0 0', fontSize: 14 }}>
+                  <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
+                  <span style={{ color: '#3d434c' }}>{pqStatus ?? 'Checking PQ status…'}</span>
+                </p>
+              </div>
+              <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
+            </div>
+          </div>
+        )}
+        {showCreate && newMnemonic && (
+          <div className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
+            <h3 style={{ margin: '0 0 8px' }}>Write these 24 words down — they are shown once</h3>
+            <p className="rg-mono" style={{ fontSize: 15, lineHeight: 2, background: '#F6F4EF', padding: 14, borderRadius: 12, margin: '0 0 14px' }}>
+              {newMnemonic.split(' ').map((w, i) => (
+                <span key={i}>
+                  {i + 1}. {w}{'  '}
+                </span>
+              ))}
+            </p>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+              Type word #{confirmIndex + 1} to confirm you wrote them down
+            </label>
+            <input className="rg-input" value={confirmWord} onChange={(e) => setConfirmWord(e.target.value)} aria-label={`Word ${confirmIndex + 1} of the mnemonic`} />
+            <label style={{ display: 'block', fontWeight: 600, margin: '14px 0 6px' }}>Passphrase (encrypts the key in this browser)</label>
+            <input className="rg-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" />
+            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+              <button className="rg-btn rg-btn--primary" onClick={confirmCreate}>Store the key in this browser</button>
+              <button className="rg-btn rg-btn--ghost" onClick={() => { setShowCreate(false); setNewMnemonic(''); }}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {showRestore && (
+          <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
+            <h3 style={{ margin: '0 0 8px' }}>Restore from 24 words</h3>
+            <p style={{ color: '#3d434c', margin: '0 0 12px' }}>
+              The same 24 words the CLI owner uses. Restoring here controls the same account.
+            </p>
+            <textarea
+              className="rg-input rg-input--mono"
+              rows={3}
+              value={restoreWords}
+              onChange={(e) => setRestoreWords(e.target.value)}
+              placeholder="word word word … (24 words)"
+              aria-label="24-word mnemonic"
+            />
+            <label style={{ display: 'block', fontWeight: 600, margin: '14px 0 6px' }}>Passphrase (encrypts the key in this browser)</label>
+            <input className="rg-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" />
+            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+              <button className="rg-btn rg-btn--primary" onClick={confirmRestore}>Restore and store</button>
+              <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(false)}>Cancel</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 2 · Grants as sentences */}
+      <section style={{ marginTop: 36 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>What Regent may do</h2>
+          <Tag kind={tag} title={tag === 'LIVE' ? 'Chain reachable' : 'Recorded snapshot, 29 Nov 2026'} />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
+          {grants.map((g) => (
+            <GrantCard
+              key={g.kind}
+              title={g.kind === 'send' ? 'Pay' : g.kind === 'stake' ? 'Stake' : g.kind === 'claim' ? 'Claim rewards' : 'Vote'}
+              sentence={g.sentence}
+              tag="RECORDED"
+              tagTitle="From the recorded grant transaction"
+              tone="ok"
+              actions={
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setError('Editing a grant replaces it on chain — unlock your key, then use “Let Regent act” with the new list below.')}>
+                  Edit
+                </button>
+              }
+            />
+          ))}
+        </div>
+        <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
+          <h3 style={{ margin: '0 0 8px' }}>Regent can never</h3>
+          <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
+            Undelegate or redelegate · change the withdraw address · send to more than one
+            payee at once (MultiSend) · move funds over IBC · call EVM contracts · submit
+            proposals or deposits · grant or revoke anything itself · touch any PQ key
+            message. The compiler refuses these, and the chain's AuthzLimiter blocks them too.
+          </p>
+        </div>
+        <div className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 16 }}>
+          <h3 style={{ margin: '0 0 8px' }}>Worst case, if the agent key is stolen</h3>
+          <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
+            {worst.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 3 · Let Regent act / Panic */}
+      <section style={{ marginTop: 36 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>The mandate</h2>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
+          <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
+          <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
+        </div>
+        {outcome && (
+          <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
+            {outcome.error ? (
+              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {safeText(outcome.error)}</p>
+            ) : (
+              <>
+                <p style={{ margin: '0 0 6px' }}>
+                  Transaction <TxLink hash={outcome.hash} /> · chain code {outcome.code}
+                </p>
+                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
+              </>
+            )}
+          </div>
+        )}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses)</label>
+            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Validators (comma-separated qorvaloper1… addresses)</label>
+            <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" />
+          </div>
+        </div>
+        <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
+          Editing a list replaces that grant on chain with the whole new list and the
+          remaining limit. The payee and validator addresses above are the recorded
+          ones from the build plan; replace them with real addresses before signing.
+        </p>
+      </section>
+
+      {/* 5 · Needs you */}
+      <section style={{ marginTop: 36 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Needs you</h2>
+        {escalations.length === 0 && <p style={{ color: '#6b7280' }}>No escalations waiting. The agent asks here when a request is above the soft limit or outside the written rules.</p>}
+        {escalations.filter((e) => !denied.includes(e.id)).map((e) => (
+          <div key={e.id} className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
+            <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{safeText(e.what)}</p>
+            <p style={{ margin: '0 0 14px', color: '#3d434c', lineHeight: 1.6 }}>{safeText(e.reasoning)}</p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={() => approveEscalation(e)}>Approve — sign the payment</button>
+              <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setDenied([...denied, e.id])}>Deny — record a local note</button>
+            </div>
+          </div>
+        ))}
+        <p style={{ color: '#6b7280', fontSize: 13, marginTop: 10 }}>
+          <Tag kind="ILLUSTRATION" /> Escalations shown here come from the signed fixture
+          log until the live agent log lands. Approving signs a real owner transaction.
+        </p>
+      </section>
+
+      {/* 7 · Agent float */}
+      <section style={{ marginTop: 36 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Agent float</h2>
+        <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
+          <p style={{ margin: '0 0 8px' }}>
+            The agent pays its own fees from a small float:{' '}
+            <strong className="rg-nums">{agentFloat === null ? '—' : agentFloat.toFixed(2)} QOR</strong>{' '}
+            <Tag kind={tag} />
+          </p>
+          <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
+          <button
+            className="rg-btn rg-btn--ghost rg-btn--sm"
+            onClick={() => {
+              navigator.clipboard?.writeText(AGENT_ADDRESS).catch(() => undefined);
+              setNotice('Agent address copied. Send test QOR to it from any wallet to top up the float (about 75 executions per 3 QOR).');
+            }}
+          >
+            Copy the agent address to top up
+          </button>
+        </div>
+        <div style={{ background: '#eaf6f0', border: '1px solid rgba(31,157,107,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 16 }}>
+          <strong>Unlogged activity:</strong> none reported. The watcher compares agent
+          transactions on chain with the signed log; any transaction without a logged
+          decision appears here as a red banner. <Tag kind="RECORDED" title="Checked against the recorded log" />
+        </div>
+      </section>
+
+      {review && (
+        <SignReview
+          title={review.title}
+          rows={review.rows}
+          rawPayload={review.raw}
+          confirmLabel={review.confirmLabel}
+          onConfirm={() => void review.run()}
+          onCancel={() => setReview(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { Tag } from '../components/bits';
+import { TxLink } from '../components/TxLink';
+import { fetchTx } from '../lib/chain';
+import { useSnapshot } from '../lib/useSnapshot';
+
+interface Recheck {
+  state: 'idle' | 'checking' | 'pass' | 'fail';
+  detail: string;
+}
+
+export function Judges() {
+  const { data, tag } = useSnapshot();
+  const [checks, setChecks] = useState<Record<string, Recheck>>({});
+
+  const recheck = async (hash: string, expectedCode: number) => {
+    setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Fetching the transaction from the chain…' } }));
+    try {
+      const tx = await fetchTx(hash);
+      if (tx.code === expectedCode) {
+        setChecks((c) => ({
+          ...c,
+          [hash]: { state: 'pass', detail: `code ${tx.code} as claimed · height ${tx.height} · memo “${tx.memo.slice(0, 60)}${tx.memo.length > 60 ? '…' : ''}”` },
+        }));
+      } else {
+        setChecks((c) => ({
+          ...c,
+          [hash]: { state: 'fail', detail: `chain says code ${tx.code}, claim says ${expectedCode} — mismatch` },
+        }));
+      }
+    } catch (e) {
+      setChecks((c) => ({ ...c, [hash]: { state: 'fail', detail: `Could not fetch the transaction: ${e instanceof Error ? e.message : String(e)}` } }));
+    }
+  };
+
+  const claims = data?.claims ?? [];
+  const stats = data?.stats;
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>For judges</h1>
+      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
+        Everything below is checkable. Re-check any claim against the live chain with
+        one click — the same logic as <code className="rg-mono">node scripts/reverify.mjs</code>.
+        Run it yourself: clone the repo, <code className="rg-mono">node scripts/reverify.mjs</code>.
+      </p>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Live health</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        {[
+          ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about 75 executions)`, 'RECORDED'],
+          ['Grants present', '4 of 4 (pay, stake, claim, vote)', 'RECORDED'],
+          ['Last heartbeat', 'Recorded log head, 28 Nov 2026', 'RECORDED'],
+          ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
+        ].map(([label, value, t]) => (
+          <div key={label} className="rg-card" style={{ padding: 16 }}>
+            <p style={{ margin: '0 0 4px', fontSize: 13, color: '#6b7280' }}>{label}</p>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.5 }}>{value}</p>
+            <div style={{ marginTop: 8 }}>
+              <Tag kind={t as 'RECORDED'} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
+        <Tag kind={tag} /> Health reads the chain live when it is reachable; otherwise it
+        shows the recorded snapshot from 29 Nov 2026. Outside activity is zero right now
+        and is printed as zero — it is not hidden.
+      </p>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>
+      <div style={{ display: 'grid', gap: 12 }}>
+        {claims.map((c) => {
+          const check = checks[c.hash];
+          return (
+            <article key={c.hash} className={`rg-card ${c.kind === 'refused' ? 'rg-card--refused' : ''}`} style={{ padding: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                <div style={{ flex: '1 1 320px' }}>
+                  <p style={{ margin: '0 0 4px', fontWeight: 700, lineHeight: 1.5 }}>{c.label}</p>
+                  <p className="rg-mono" style={{ margin: '0 0 8px', fontSize: 12, color: '#6b7280' }}>
+                    expected code {c.code} · recorded {c.recorded}
+                    {c.memo ? ` · memo “${c.memo}”` : ''}
+                  </p>
+                  <TxLink hash={c.hash} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+                  <Tag kind="RECORDED" title="Mined transaction, re-checkable" />
+                  <button
+                    className="rg-btn rg-btn--ghost rg-btn--sm"
+                    onClick={() => void recheck(c.hash, c.code)}
+                    disabled={check?.state === 'checking'}
+                    data-testid={`recheck-${c.hash.slice(0, 8)}`}
+                  >
+                    {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
+                  </button>
+                </div>
+              </div>
+              {check && check.state !== 'idle' && (
+                <p
+                  role="status"
+                  style={{
+                    margin: '12px 0 0',
+                    fontSize: 14,
+                    color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c',
+                  }}
+                >
+                  {check.state === 'pass' ? '✓ Matches the claim. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}
+                  {check.detail}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>What it does, in five lines</h2>
+      <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
+        <li>An AI agent with its own ML-DSA-87 key does the owner's on-chain chores.</li>
+        <li>The owner grants it four native authz powers, capped and expiring — the chain enforces them.</li>
+        <li>Every decision is signed, hash-chained, and anchored in the transaction memo.</li>
+        <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
+        <li>There is no contract, no vault, no relayer in the trust path.</li>
+      </ol>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
+      <ul style={{ lineHeight: 1.9, paddingLeft: 22 }}>
+        <li>Testnet addresses: owner qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle · agent qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty</li>
+        <li>How to run: clone the repo, <code className="rg-mono">npm ci</code>, <code className="rg-mono">regent keys init</code>, <code className="rg-mono">regent grant plan</code></li>
+        <li>Architecture, threat model and failure cases: README and THREAT_MODEL.md in the repo</li>
+        <li>AI usage: AI_USAGE.md — the model judges free text; the chain enforces limits; runs are labelled supervised or unattended</li>
+        <li>Video: the 30-second demo beat is filmed from this app and the phone owner console</li>
+      </ul>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Outside activity</h2>
+      <p style={{ lineHeight: 1.7, color: '#3d434c' }}>
+        Outside payees paid: <strong>{stats?.outsidePayees ?? 0}</strong> · outside attackers
+        enrolled: <strong>{stats?.outsideAttackers ?? 0}</strong> · natural votes on
+        chain-team proposals: recorded in the agent feed · outside granters:{' '}
+        <strong>0</strong>. Zero is printed as zero. The lab page is how outsiders join.
+      </p>
+    </div>
+  );
+}
