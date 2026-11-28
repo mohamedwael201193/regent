@@ -33,8 +33,9 @@ export function Agent() {
         // verify in the browser, entry by entry
         let prev = '0'.repeat(64);
         const next: Record<string, { status: VerifyStatus; detail: string }> = {};
-        for (const e of parsed) {
-          next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX);
+        for (let idx = 0; idx < parsed.length; idx++) {
+          const e = parsed[idx]!;
+          next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX, idx);
           prev = e.hash;
         }
         if (alive) setStatuses(next);

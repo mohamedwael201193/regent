@@ -76,7 +76,8 @@ for (let i = 0; i < DECISIONS.length; i++) {
   };
   const hash = sha256Hex(canonicalize(entry));
   const sig = await mldsa87.sign(secretKey, new TextEncoder().encode(`regent-log-v1|qorechain-diana|${hash}`));
-  const full = { ...entry, hash, sig: bytesToHex(sig) };
+  // Core stores sig base64 (packages/core/src/log.ts). Match it exactly.
+  const full = { ...entry, hash, sig: Buffer.from(sig).toString('base64') };
   lines.push(JSON.stringify(full));
   prev = hash;
 }

@@ -60,15 +60,29 @@ function hexToBytes(hex: string): Uint8Array {
   return out;
 }
 
+/** Core stores ML-DSA-87 signatures base64 (4627 bytes); the fixture used hex
+ *  before the alignment. Accept both: a 9258-char hex string is hex, anything
+ *  else is base64. Same rule for the 2592-byte public key (5184 hex chars). */
+function decodeBytes(s: string): Uint8Array {
+  const isHex = /^[0-9a-fA-F]+$/.test(s) && s.length % 2 === 0 && (s.length === 9258 || s.length === 5184);
+  if (isHex) return hexToBytes(s);
+  const bin = atob(s.replace(/\s/g, ''));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
 /** Verify one entry against the previous hash. Returns the failing check, if any. */
 export async function verifyEntry(
   entry: LogEntry,
   prevHash: string,
   agentPublicKeyHex: string,
+  expectedSeq?: number,
 ): Promise<{ status: VerifyStatus; detail: string }> {
   const computed = await recomputeHash(entry);
   if (computed !== entry.hash) return { status: 'hash-mismatch', detail: `recomputed ${computed.slice(0, 12)}… ≠ stored ${entry.hash.slice(0, 12)}…` };
   if (entry.prev !== prevHash) return { status: 'chain-broken', detail: `prev ${entry.prev.slice(0, 12)}… ≠ previous hash ${prevHash.slice(0, 12)}…` };
+  if (expectedSeq !== undefined && entry.seq !== expectedSeq) {
+    return { status: 'chain-broken', detail: `seq ${entry.seq} ≠ expected ${expectedSeq}` };
+  }
   try {
     const pqc = await import('@qorechain/pqc');
     const verify = (pqc as unknown as { mldsa87?: { verify?: (...a: unknown[]) => Promise<boolean> | boolean } }).mldsa87?.verify;
@@ -76,7 +90,7 @@ export async function verifyEntry(
       return { status: 'sig-unavailable', detail: 'ML-DSA-87 verify not exported by the installed pqc package' };
     }
     const msg = new TextEncoder().encode(`regent-log-v1|qorechain-diana|${entry.hash}`);
-    const ok = await verify(hexToBytes(agentPublicKeyHex), msg, hexToBytes(entry.sig));
+    const ok = await verify(decodeBytes(agentPublicKeyHex), msg, decodeBytes(entry.sig));
     return ok
       ? { status: 'verified', detail: 'hash, chain link and ML-DSA-87 signature all check out' }
       : { status: 'sig-invalid', detail: 'ML-DSA-87 signature does not verify against the agent key' };
