@@ -104,10 +104,29 @@ export async function cosmosTx(acc, msgs, { gas, memo, mode = 'hybrid', feeGrant
     gas: String(gas),
     ...(feeGranter ? { granter: feeGranter } : {}),
   };
-  try {
+  // Broadcast with one sequence-mismatch retry (mirrors @regent/core sendTx).
+  const attempt = async (seq) => {
     const res = await signer.signAndBroadcast(client, {
-      chainId: CHAIN_ID, accountNumber, sequence, fee, messages: msgs, memo,
+      chainId: CHAIN_ID, accountNumber, sequence: seq, fee, messages: msgs, memo,
     });
+    return res;
+  };
+  let res;
+  try {
+    res = await attempt(sequence);
+  } catch (e) {
+    if (e instanceof Error && /sequence mismatch/i.test(e.message)) {
+      const fresh = await seqOf(acc.cosmos);
+      try {
+        res = await attempt(fresh.sequence);
+      } catch (e2) {
+        return { admitted: false, error: e2 instanceof Error ? e2.message : String(e2) };
+      }
+    } else {
+      return { admitted: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  try {
     const hash = res.transactionHash;
     for (let i = 0; i < 45; i++) {
       const tx = await txByHash(hash).catch(() => null);
@@ -126,25 +145,59 @@ export async function cosmosTx(acc, msgs, { gas, memo, mode = 'hybrid', feeGrant
   }
 }
 
-/** Register a fresh account with V2 + PoP (classical-signed first tx). */
-export async function registerWithPoP(acc) {
+/**
+ * Register a fresh account with V2 + proof-of-possession (classical-signed first tx).
+ * Real SDK flow, verified by introspection 2026-11-29:
+ *   signProofOfPossession({keypair, chainId, account}) -> 4627-byte ML-DSA-87 sig
+ *   verifyProofOfPossession({chainId, account, publicKey, proof})  // note: `proof`, not `proofOfPossession`
+ *   buildRegisterPqcKeyMsg(sender, {pqcKeypair, ecdsaPubkey, proofOfPossession})
+ *     -> /qorechain.pqc.v1.MsgRegisterPQCKeyV2 (ecdsaPubkey must be 33-byte compressed secp256k1;
+ *        acc.publicKey is a 0x-hex string, decoded with fromHex first)
+ * Returns { admitted, hash?, code?, alreadyRegistered? }. The on-chain
+ * registered flag is re-checked by the caller (PR1) via REST keyStatus.
+ */
+export async function registerWithPoP(acc, { gas = 400_000n } = {}) {
   const sdk = await loadSdk();
-  if (typeof sdk.registerPQCKeyV2 === 'function') return sdk.registerPQCKeyV2(acc);
-  if (sdk.pqc && typeof sdk.pqc.registerV2 === 'function') return sdk.pqc.registerV2(acc);
-  // Fall back to the documented SDK surface discovered in PR0; if none exists
-  // the probe records the exact missing API instead of faking a registration.
-  throw new Error(
-    `registerWithPoP: no V2+PoP registration helper found in @qorechain/sdk exports: ${Object.keys(sdk).join(',')}`,
-  );
+  const { fromHex } = await import('@cosmjs/encoding');
+  const st = await keyStatus(acc.cosmos);
+  if (st.registered) return { admitted: false, alreadyRegistered: true, status: st };
+  const pop = sdk.signProofOfPossession({ keypair: acc.pqc, chainId: CHAIN_ID, account: acc.cosmos });
+  const ok = sdk.verifyProofOfPossession({ chainId: CHAIN_ID, account: acc.cosmos, publicKey: acc.pqc.publicKey, proof: pop });
+  if (!ok) throw new Error('registerWithPoP: local PoP verification failed before broadcast — refusing to send');
+  const ecdsa = fromHex(acc.publicKey.startsWith('0x') ? acc.publicKey.slice(2) : acc.publicKey);
+  const msg = sdk.buildRegisterPqcKeyMsg(acc.cosmos, { pqcKeypair: acc.pqc, ecdsaPubkey: ecdsa, proofOfPossession: pop });
+  const res = await cosmosTx(acc, [msg], { gas, memo: 'regent:register-pqc-v2' });
+  return { ...res, popVerifiedLocally: ok, msgTypeUrl: msg.typeUrl };
 }
 
-/** Fresh random account record (mnemonic never printed; caller stores it). */
+/**
+ * Fresh random account record.
+ * The mnemonic is held ONLY in this closure — it is never a property of the
+ * returned object, so JSON.stringify(record) can never leak it (the old
+ * version returned { ..., mnemonic, account } and was unsafe to persist).
+ * Use saveKeystore(passphrase) to encrypt it to disk, and backupToFile(path)
+ * to write a 0600 backup file outside the repo. The UnifiedAccount itself
+ * (which also carries the mnemonic as .mnemonic) is NOT returned either;
+ * callers that need to sign must load the keystore through the lab CLI.
+ */
 export async function newAccountRecord(role) {
-  const { newMnemonic } = await import('@regent/core');
+  const { newMnemonic, createKeystore } = await import('@regent/core');
   const sdk = await loadSdk();
   const mnemonic = newMnemonic();
   const acc = await sdk.deriveUnifiedAccount(mnemonic, 0);
-  return { role, address: acc.cosmos, mnemonic, account: acc };
+  const address = acc.cosmos;
+  return {
+    role,
+    address,
+    async saveKeystore(passphrase) {
+      const ks = await createKeystore(role, mnemonic, passphrase, sdk.deriveUnifiedAccount);
+      return ks;
+    },
+    backupToFile(path) {
+      writeFileSync(path, mnemonic + '\n', { mode: 0o600 });
+      return path;
+    },
+  };
 }
 
 // --- Evidence writers ---
