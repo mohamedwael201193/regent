@@ -68,8 +68,17 @@ export function parseFrontMatter(text: string): Record<string, unknown> {
     const trimmed = line.trim();
     if (trimmed.startsWith('- ')) {
       const arr: unknown[] = [];
-      while (i < lines.length && indentOf(lines[i]!) === ind && lines[i]!.trim().startsWith('- ')) {
-        const item = lines[i]!.trim().slice(2).trim();
+      while (i < lines.length) {
+        const cur = lines[i]!;
+        if (indentOf(cur) === ind && cur.trim().startsWith('- ')) {
+          // (item handling below)
+        } else if (indentOf(cur) > ind) {
+          // Malformed/deeper continuation line with no colon: skip it and keep
+          // scanning for more items instead of silently dropping the list tail.
+          i++;
+          continue;
+        } else break;
+        const item = cur.trim().slice(2).trim();
         i++;
         if (item.startsWith('{')) arr.push(parseInlineMap(item));
         else if (item.includes(':')) {

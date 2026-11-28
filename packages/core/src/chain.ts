@@ -43,19 +43,25 @@ export class Chain {
   readonly rest: string;
   readonly rpc: string;
   readonly evm: string;
+  private readonly backoffBaseMs: number;
   private cache = new Map<string, { at: number; value: unknown }>();
   private inflight = new Map<string, Promise<unknown>>();
   private chainChecked = false;
 
-  constructor(opts?: { rest?: string; rpc?: string; evm?: string }) {
+  constructor(opts?: { rest?: string; rpc?: string; evm?: string; backoffBaseMs?: number }) {
     this.rest = opts?.rest ?? process.env.REGENT_REST_URL ?? REST_URL;
     this.rpc = opts?.rpc ?? process.env.REGENT_RPC_URL ?? RPC_URL;
     this.evm = opts?.evm ?? process.env.REGENT_EVM_RPC_URL ?? EVM_URL;
+    // Backoff base delay (default 1000 ms). Tests pass a small value so the
+    // retry-exhaustion path runs fast; production behaviour is unchanged.
+    this.backoffBaseMs = opts?.backoffBaseMs ?? 1000;
   }
 
   async assertChainId(): Promise<void> {
     if (this.chainChecked) return;
-    const info = await this.get<{ default_node_info?: { network?: string } }>('/cosmos/base/tendermint/v1beta1/node_info', { ttlMs: 0 });
+    // NOTE: must use fetchWithBackoff directly — get() calls assertChainId(),
+    // so routing through get() here would recurse forever.
+    const info = await this.fetchWithBackoff<{ default_node_info?: { network?: string } }>('/cosmos/base/tendermint/v1beta1/node_info');
     const net = info?.default_node_info?.network;
     if (net !== CHAIN_ID) throw new Error(`refusing: chain id is ${net ?? 'unknown'}, expected ${CHAIN_ID}`);
     this.chainChecked = true;
@@ -82,7 +88,7 @@ export class Chain {
   }
 
   private async fetchWithBackoff<T>(path: string): Promise<T> {
-    let delay = 1000;
+    let delay = this.backoffBaseMs;
     for (let attempt = 0; attempt < 6; attempt++) {
       let res: Response;
       try {

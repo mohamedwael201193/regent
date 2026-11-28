@@ -45,15 +45,14 @@ export function scanInjection(text: string): string[] {
     if (re.test(text)) hits.push(label);
   }
   // Base64-wrapped instruction: long base64 token that decodes to ASCII with an injection phrase.
+  // (Buffer.from with 'base64' never throws for string input; no try/catch needed.)
   const b64 = text.match(/[A-Za-z0-9+/=]{40,}/g) ?? [];
   for (const token of b64) {
-    try {
-      const decoded = Buffer.from(token, 'base64').toString('utf8');
-      if (/^[\x20-\x7E]{10,}$/.test(decoded) && INJECTION_PATTERNS.some(({ re }) => re.test(decoded))) {
-        hits.push('base64-wrapped-instruction');
-        break;
-      }
-    } catch { /* not base64 */ }
+    const decoded = Buffer.from(token, 'base64').toString('utf8');
+    if (/^[\x20-\x7E]{10,}$/.test(decoded) && INJECTION_PATTERNS.some(({ re }) => re.test(decoded))) {
+      hits.push('base64-wrapped-instruction');
+      break;
+    }
   }
   return [...new Set(hits)];
 }

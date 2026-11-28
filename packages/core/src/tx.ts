@@ -36,7 +36,7 @@ export async function sendTx(
   chain: Chain,
   acc: UnifiedAccount,
   msgs: EncodeObject[],
-  o: { gas: bigint; memo?: string; mode?: 'hybrid' | 'classical'; feeGranter?: string },
+  o: { gas: bigint; memo?: string; mode?: 'hybrid' | 'classical'; feeGranter?: string; pollMs?: number; maxPolls?: number },
 ): Promise<TxResult> {
   return withLock(acc.cosmos, async () => {
     const acct = await chain.account(acc.cosmos);
@@ -59,8 +59,10 @@ export async function sendTx(
           memo: o.memo,
         });
         const hash = (res as { transactionHash?: string }).transactionHash ?? '';
-        // Poll for the mined result (up to 45 s).
-        for (let i = 0; i < 45; i++) {
+        // Poll for the mined result (default up to 45 s; tests pass small values).
+        const pollMs = o.pollMs ?? 1000;
+        const maxPolls = o.maxPolls ?? 45;
+        for (let i = 0; i < maxPolls; i++) {
           const tx = await chain.tx(hash).catch(() => null);
           if (tx) {
             return {
@@ -68,7 +70,7 @@ export async function sendTx(
               gasUsed: (res as { gasUsed?: bigint }).gasUsed?.toString(),
             };
           }
-          await new Promise((r) => setTimeout(r, 1000));
+          await new Promise((r) => setTimeout(r, pollMs));
         }
         return { admitted: true, hash, code: undefined, error: 'mined result not visible after 45s' };
       } catch (e) {

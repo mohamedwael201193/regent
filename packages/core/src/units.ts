@@ -6,7 +6,7 @@ export const UQOR_PER_QOR = 1_000_000n;
 export function parseQor(s: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(s)) throw new Error(`invalid QOR amount: ${JSON.stringify(s)}`);
   const [whole, frac = ''] = s.split('.') as [string, string?];
-  return BigInt(whole!) * UQOR_PER_QOR + BigInt(frac.padEnd(6, '0') || '0');
+  return BigInt(whole!) * UQOR_PER_QOR + BigInt(frac.padEnd(6, '0'));
 }
 
 /** Format bigint uqor as a QOR string, trimming trailing zeros. */

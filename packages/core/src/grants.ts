@@ -138,13 +138,15 @@ export function describeGrant(g: Grant): string {
   const a = g.authorization;
   switch (a['@type']) {
     case T.SendAuthz: {
-      const limit = (a.spend_limit as { amount?: string }[] | undefined)?.[0]?.amount ?? '?';
+      const limit = (a.spend_limit as { amount?: string }[] | undefined)?.[0]?.amount;
       const allow = (a.allow_list as string[] | undefined)?.join(', ') ?? '';
+      if (limit === undefined) return `may send to ${allow} (limit unreadable)`;
       return `may send up to ${formatQor(BigInt(limit))} QOR in total to ${allow}`;
     }
     case T.StakeAuthz: {
-      const max = (a.max_tokens as { amount?: string } | undefined)?.amount ?? '?';
+      const max = (a.max_tokens as { amount?: string } | undefined)?.amount;
       const allow = ((a.allow_list as { address?: string[] } | undefined)?.address ?? []).join(', ');
+      if (max === undefined) return `may stake with ${allow} (limit unreadable)`;
       return `may stake up to ${formatQor(BigInt(max))} QOR with ${allow}`;
     }
     case T.GenericAuthz:
