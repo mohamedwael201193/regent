@@ -1,37 +1,146 @@
-/** Policy parsing + canonical hash (plan §2.5). Pure functions, unit-tested. */
+/** Policy parsing + canonical hash — ported from packages/core/src/policy.ts
+ *  so the browser computes the exact same policyHash as the CLI.
+ *  Canonical form: front-matter parsed to JSON, keys sorted recursively,
+ *  strings NFC, prose LF-normalised and trimmed;
+ *  policyHash = sha256(canonicalJSON({front, prose})) hex (lowercase, 64 chars). */
 
-export interface PolicyFront {
-  owner?: string;
-  agent?: string;
-  valid_until?: string;
-  [key: string]: unknown;
+export function parseFrontMatter(text: string): Record<string, unknown> {
+  const lines = text
+    .split('\n')
+    .map((l) => l.replace(/#.*$/, '').replace(/\s+$/, ''))
+    .filter((l) => l.trim() !== '');
+  let i = 0;
+
+  const parseScalar = (raw: string): unknown => {
+    const s = raw.trim();
+    if (s === 'true') return true;
+    if (s === 'false') return false;
+    if (/^-?\d+$/.test(s)) return Number(s);
+    if (/^-?\d+\.\d+$/.test(s)) return Number(s);
+    if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+    return s;
+  };
+  const parseInlineMap = (raw: string): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    const inner = raw.trim().replace(/^\{/, '').replace(/\}$/, '');
+    if (!inner.trim()) return out;
+    for (const part of splitTopLevel(inner, ',')) {
+      const idx = part.indexOf(':');
+      if (idx < 0) continue;
+      out[part.slice(0, idx).trim()] = parseScalar(part.slice(idx + 1));
+    }
+    return out;
+  };
+  const parseInlineList = (raw: string): unknown[] => {
+    const inner = raw.trim().replace(/^\[/, '').replace(/\]$/, '');
+    if (!inner.trim()) return [];
+    return splitTopLevel(inner, ',').map((x) => {
+      const t = x.trim();
+      return t.startsWith('{') ? parseInlineMap(t) : parseScalar(t);
+    });
+  };
+  function splitTopLevel(s: string, sep: string): string[] {
+    const parts: string[] = [];
+    let depth = 0;
+    let quote = '';
+    let cur = '';
+    for (const ch of s) {
+      if (quote) {
+        cur += ch;
+        if (ch === quote) quote = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        cur += ch;
+        continue;
+      }
+      if (ch === '{' || ch === '[') depth++;
+      if (ch === '}' || ch === ']') depth--;
+      if (ch === sep && depth === 0) {
+        parts.push(cur);
+        cur = '';
+        continue;
+      }
+      cur += ch;
+    }
+    parts.push(cur);
+    return parts;
+  }
+
+  const indentOf = (l: string): number => l.length - l.trimStart().length;
+
+  function parseBlock(indent: number): unknown {
+    if (i >= lines.length) return {};
+    const line = lines[i]!;
+    const ind = indentOf(line);
+    if (ind < indent) return {};
+    const trimmed = line.trim();
+    if (trimmed.startsWith('- ')) {
+      const arr: unknown[] = [];
+      while (i < lines.length && indentOf(lines[i]!) === ind && lines[i]!.trim().startsWith('- ')) {
+        const item = lines[i]!.trim().slice(2).trim();
+        i++;
+        if (item.startsWith('{')) arr.push(parseInlineMap(item));
+        else if (item.includes(':')) {
+          const obj: Record<string, unknown> = {};
+          const idx = item.indexOf(':');
+          obj[item.slice(0, idx).trim()] = parseScalar(item.slice(idx + 1));
+          while (i < lines.length && indentOf(lines[i]!) > ind && !lines[i]!.trim().startsWith('- ')) {
+            const cont = lines[i]!.trim();
+            const cIdx = cont.indexOf(':');
+            if (cIdx < 0) break;
+            obj[cont.slice(0, cIdx).trim()] = parseScalar(cont.slice(cIdx + 1));
+            i++;
+          }
+          arr.push(obj);
+        } else arr.push(parseScalar(item));
+      }
+      return arr;
+    }
+    const obj: Record<string, unknown> = {};
+    while (i < lines.length) {
+      const l = lines[i]!;
+      if (indentOf(l) !== ind || l.trim().startsWith('- ')) break;
+      const idx = l.indexOf(':');
+      if (idx < 0) throw new Error(`bad front-matter line: ${l.trim()}`);
+      const key = l.slice(0, idx).trim();
+      const rest = l.slice(idx + 1).trim();
+      i++;
+      if (rest === '') obj[key] = parseBlock(ind + 1);
+      else if (rest.startsWith('[')) obj[key] = parseInlineList(rest);
+      else if (rest.startsWith('{')) obj[key] = parseInlineMap(rest);
+      else obj[key] = parseScalar(rest);
+    }
+    return obj;
+  }
+
+  const out = parseBlock(0);
+  if (!out || typeof out !== 'object' || Array.isArray(out)) throw new Error('front-matter must be a mapping');
+  return out as Record<string, unknown>;
 }
 
 export interface ParsedPolicy {
-  front: PolicyFront;
+  front: Record<string, unknown>;
   prose: string;
   clauses: Record<string, string>;
 }
 
 export function parsePolicy(md: string): ParsedPolicy {
-  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(md.trim());
-  const front: PolicyFront = {};
-  let prose = md;
-  if (m) {
-    for (const line of m[1].split('\n')) {
-      const kv = /^([a-z_]+):\s*(.*)$/.exec(line.trim());
-      if (kv) front[kv[1]] = kv[2].replace(/^["']|["']$/g, '');
-    }
-    prose = m[2].trim();
-  }
+  const norm = md.replace(/\r\n/g, '\n');
+  const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(norm);
+  if (!m) throw new Error('policy.md must start with a YAML front-matter block delimited by ---');
+  const front = parseFrontMatter(m[1]!);
+  const prose = m[2]!.replace(/\n+$/, '');
   const clauses: Record<string, string> = {};
   for (const line of prose.split('\n')) {
-    const c = /^([A-Z]+\d+)\.\s+(.*)$/.exec(line.trim());
-    if (c) clauses[c[1]] = c[2];
+    const cm = /^([A-Z]+\d+)\.\s+(.*)$/.exec(line.trim());
+    if (cm) clauses[cm[1]!] = cm[2]!;
   }
   return { front, prose, clauses };
 }
 
+/** Canonical JSON: sort keys recursively (same as core canonicalJSON). */
 export function canonicalize(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;
@@ -42,6 +151,18 @@ export function canonicalize(value: unknown): string {
     .join(',')}}`;
 }
 
+export function canonicalizePolicy(p: ParsedPolicy): string {
+  const norm = (v: unknown): unknown => {
+    if (typeof v === 'string') return v.normalize('NFC');
+    if (Array.isArray(v)) return v.map(norm);
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, norm(x)]));
+    }
+    return v;
+  };
+  return canonicalize({ front: norm(p.front), prose: p.prose.normalize('NFC') });
+}
+
 export async function sha256Hex(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -49,5 +170,5 @@ export async function sha256Hex(text: string): Promise<string> {
 
 /** policyHash = sha256(canonicalJSON({front, prose})), lowercase hex. */
 export async function policyHash(policy: ParsedPolicy): Promise<string> {
-  return sha256Hex(canonicalize({ front: policy.front, prose: policy.prose }));
+  return sha256Hex(canonicalizePolicy(policy));
 }

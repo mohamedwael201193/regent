@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildActionMemo, buildApproveMemo, buildPolicyMemo, memoByteLength, parseMemo } from  './memo';
-import { canonicalize, parsePolicy } from  './policy';
+import { canonicalize, parsePolicy, policyHash } from './policy';
+import { hashPolicyMarkdown } from '../../../packages/core/src/policy';
 import { worstCaseSentences } from  './worstCase';
 import { safeText, truncate } from  './sanitize';
 import { parseLog, recomputeHash, verifyEntry } from  './verifyLog';
@@ -33,6 +34,29 @@ describe('policy parsing', () => {
   });
   it('canonicalizes with sorted keys', () => {
     expect(canonicalize({ b: 1, a: { d: 2, c: 3 } })).toBe('{"a":{"c":3,"d":2},"b":1}');
+  });
+  it('computes the same policyHash as packages/core', async () => {
+    const md = `---
+regent_policy: 1
+owner: qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle
+agent: qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty
+chain: qorechain-diana
+valid_until: 2026-12-17T00:00:00Z
+payments:
+  payees:
+    - { alias: Rent, address: qor1rent, origin: team }
+  budget_total: "5 QOR"
+  soft_limit_per_payment: "1 QOR"
+staking:
+  validators: [qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y]
+  max_total: "20 QOR"
+---
+# My mandate
+PAY1. Pay only the listed payees.
+G1. Vote YES on testnet housekeeping only.`;
+    const browserHash = await policyHash(parsePolicy(md));
+    expect(browserHash).toBe(hashPolicyMarkdown(md));
+    expect(browserHash).toMatch(/^[0-9a-f]{64}$/);
   });
 });
 
