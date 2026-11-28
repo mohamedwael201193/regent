@@ -1,0 +1,146 @@
+{
+  "_capture": {
+    "url": "https://api-testnet.qore.host/cosmos/staking/v1beta1/validators?status=BOND_STATUS_BONDED&pagination.limit=100",
+    "chainId": "qorechain-diana",
+    "height": "10937281",
+    "note": "real REST capture"
+  },
+  "data": {
+    "validators": [
+      {
+        "operator_address": "qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y",
+        "consensus_pubkey": {
+          "@type": "/cosmos.crypto.ed25519.PubKey",
+          "key": "EY055fzYCn56onqdB+X7LRzJvY0YYl6qHKzLaoNrsCc="
+        },
+        "jailed": false,
+        "status": "BOND_STATUS_BONDED",
+        "tokens": "84517687300695527",
+        "delegator_shares": "86233738700018680.225405405980820995",
+        "description": {
+          "moniker": "graviton",
+          "identity": "",
+          "website": "",
+          "security_contact": "",
+          "details": ""
+        },
+        "unbonding_height": "2500967",
+        "unbonding_time": "2026-08-31T18:47:41.117028760Z",
+        "commission": {
+          "commission_rates": {
+            "rate": "0.100000000000000000",
+            "max_rate": "0.200000000000000000",
+            "max_change_rate": "0.010000000000000000"
+          },
+          "update_time": "2026-07-01T20:28:30.435519983Z"
+        },
+        "min_self_delegation": "1",
+        "unbonding_on_hold_ref_count": "0",
+        "unbonding_ids": [
+          "1",
+          "3"
+        ]
+      },
+      {
+        "operator_address": "qorvaloper1vt8fhgf39aa0apysmf02gxxrcrwlkv30zfdnnh",
+        "consensus_pubkey": {
+          "@type": "/cosmos.crypto.ed25519.PubKey",
+          "key": "tjrbvSScU2eVbM+dsJXvR+LmfY+1cry5qw0rNR2tI5M="
+        },
+        "jailed": false,
+        "status": "BOND_STATUS_BONDED",
+        "tokens": "84517785940322705",
+        "delegator_shares": "86233839338993165.644481390703750037",
+        "description": {
+          "moniker": "lepton",
+          "identity": "",
+          "website": "",
+          "security_contact": "",
+          "details": ""
+        },
+        "unbonding_height": "2759131",
+        "unbonding_time": "2026-09-04T12:49:23.953123566Z",
+        "commission": {
+          "commission_rates": {
+            "rate": "0.100000000000000000",
+            "max_rate": "0.200000000000000000",
+            "max_change_rate": "0.010000000000000000"
+          },
+          "update_time": "2026-07-01T20:28:30.435519983Z"
+        },
+        "min_self_delegation": "1",
+        "unbonding_on_hold_ref_count": "0",
+        "unbonding_ids": [
+          "2",
+          "5"
+        ]
+      },
+      {
+        "operator_address": "qorvaloper1sdp60nv6wx4868lrav3aw7vh8mgcu6cr22dsg5",
+        "consensus_pubkey": {
+          "@type": "/cosmos.crypto.ed25519.PubKey",
+          "key": "37Vukh178calp9Y0SnhKXASbeqkXIcnWlibvxiPsNd4="
+        },
+        "jailed": false,
+        "status": "BOND_STATUS_BONDED",
+        "tokens": "84617684923325420",
+        "delegator_shares": "84617684923325420.000000000000000000",
+        "description": {
+          "moniker": "quark",
+          "identity": "",
+          "website": "",
+          "security_contact": "",
+          "details": "QoreChain testnet validator"
+        },
+        "unbonding_height": "0",
+        "unbonding_time": "1970-01-01T00:00:00Z",
+        "commission": {
+          "commission_rates": {
+            "rate": "0.100000000000000000",
+            "max_rate": "0.200000000000000000",
+            "max_change_rate": "0.010000000000000000"
+          },
+          "update_time": "2026-10-26T22:39:25.678046647Z"
+        },
+        "min_self_delegation": "1",
+        "unbonding_on_hold_ref_count": "0",
+        "unbonding_ids": []
+      },
+      {
+        "operator_address": "qorvaloper1hz907zyx2t9ax2fj0y8hhspc5rpnxueglvgg7t",
+        "consensus_pubkey": {
+          "@type": "/cosmos.crypto.ed25519.PubKey",
+          "key": "7reosTwupvzg8br9uxUiY4rfzoOmupe3CfEZ7Jjyrmg="
+        },
+        "jailed": false,
+        "status": "BOND_STATUS_BONDED",
+        "tokens": "84517686010047110",
+        "delegator_shares": "84517686010047110.000000000000000000",
+        "description": {
+          "moniker": "planck",
+          "identity": "",
+          "website": "",
+          "security_contact": "",
+          "details": ""
+        },
+        "unbonding_height": "0",
+        "unbonding_time": "1970-01-01T00:00:00Z",
+        "commission": {
+          "commission_rates": {
+            "rate": "0.100000000000000000",
+            "max_rate": "0.200000000000000000",
+            "max_change_rate": "0.010000000000000000"
+          },
+          "update_time": "2026-07-01T20:28:30.435519983Z"
+        },
+        "min_self_delegation": "1",
+        "unbonding_on_hold_ref_count": "0",
+        "unbonding_ids": []
+      }
+    ],
+    "pagination": {
+      "next_key": null,
+      "total": "0"
+    }
+  }
+}

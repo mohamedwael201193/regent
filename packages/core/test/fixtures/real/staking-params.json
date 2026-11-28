@@ -1,0 +1,18 @@
+{
+  "_capture": {
+    "url": "https://api-testnet.qore.host/cosmos/staking/v1beta1/params",
+    "chainId": "qorechain-diana",
+    "height": "10937281",
+    "note": "real REST capture"
+  },
+  "data": {
+    "params": {
+      "unbonding_time": "1814400s",
+      "max_validators": 100,
+      "max_entries": 7,
+      "historical_entries": 10000,
+      "bond_denom": "uqor",
+      "min_commission_rate": "0.000000000000000000"
+    }
+  }
+}

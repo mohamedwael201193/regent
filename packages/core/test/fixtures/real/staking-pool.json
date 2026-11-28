@@ -1,0 +1,14 @@
+{
+  "_capture": {
+    "url": "https://api-testnet.qore.host/cosmos/staking/v1beta1/pool",
+    "chainId": "qorechain-diana",
+    "height": "10937281",
+    "note": "real REST capture"
+  },
+  "data": {
+    "pool": {
+      "not_bonded_tokens": "629433364311295",
+      "bonded_tokens": "338170844174390762"
+    }
+  }
+}

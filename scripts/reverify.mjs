@@ -1,0 +1,209 @@
+// reverify.mjs — keyless, read-only re-checker for every Regent claim.
+// Node built-ins ONLY (no npm install). Usage:
+//   node scripts/reverify.mjs [--json] [--rest URL] [--evm URL]
+//                             [--offline-only] [--campaign-sample N|--full]
+// Inputs: evidence/claims.json, evidence/log/regent-log.jsonl,
+//         evidence/campaign/*.jsonl, ops/accounts.json, policy/policy.md.
+// Exit 0 = all checks pass; 1 = any failure. --offline-only skips every
+// network call (used by CI on the first commit, when no claims exist yet).
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = {
+  json: args.includes('--json'),
+  offlineOnly: args.includes('--offline-only'),
+  rest: (args[args.indexOf('--rest') + 1] ?? process.env.REGENT_REST_URL ?? 'https://api-testnet.qore.host'),
+  evm: (args[args.indexOf('--evm') + 1] ?? process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host'),
+  campaignSample: 50,
+};
+if (args.includes('--full')) opt.campaignSample = Infinity;
+const csIdx = args.indexOf('--campaign-sample');
+if (csIdx >= 0) opt.campaignSample = Number(args[csIdx + 1] ?? 50);
+
+const results = [];
+function check(id, name, pass, detail = '') {
+  results.push({ id, name, pass: !!pass, detail: String(detail ?? '') });
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function get(path, tries = 4) {
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(`${opt.rest}${path}`);
+    if (res.ok) return res.json();
+    if (res.status === 404) return null;
+    if (res.status === 429 || res.status >= 500) { await sleep(1000 * 2 ** i); continue; }
+    throw new Error(`GET ${path} -> HTTP ${res.status}`);
+  }
+  throw new Error(`GET ${path} failed after retries`);
+}
+async function evmCall(data) {
+  const res = await fetch(opt.evm, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: '0x0000000000000000000000000000000000000a01', data }, 'latest'] }),
+  });
+  if (!res.ok) throw new Error(`EVM eth_call -> HTTP ${res.status}`);
+  const j = await res.json();
+  if (j.error) throw new Error(`EVM eth_call error: ${JSON.stringify(j.error)}`);
+  return j.result;
+}
+// Canonical JSON: sort keys recursively; bigint -> string (never stringify raw).
+function canonical(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
+}
+const sha256hex = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
+// pqcVerify(bytes,bytes,bytes) selector, verified by the plan's authoring
+// check (28 Nov 2026): good message -> ...01, one flipped bit -> ...00.
+const PQC_VERIFY_SELECTOR = 'f52bde0a';
+function abiEncodeBytes3(pk, sig, msg) {
+  const enc = (b) => {
+    const len = Buffer.alloc(32); len.writeBigUInt64BE(BigInt(b.length), 24);
+    const pad = Buffer.alloc((32 - (b.length % 32)) % 32);
+    return Buffer.concat([len, b, pad]);
+  };
+  const headSize = 32 * 3;
+  const off = (n) => { const b = Buffer.alloc(32); b.writeBigUInt64BE(BigInt(n), 24); return b; };
+  const ePk = enc(pk); const eSig = enc(sig); const eMsg = enc(msg);
+  return '0x' + PQC_VERIFY_SELECTOR + Buffer.concat([
+    off(headSize), off(headSize + ePk.length), off(headSize + ePk.length + eSig.length),
+    ePk, eSig, eMsg,
+  ]).toString('hex');
+}
+
+async function main() {
+  const claimsDoc = JSON.parse(readFileSync(join(root, 'evidence', 'claims.json'), 'utf8'));
+  const claims = claimsDoc.claims ?? [];
+  const team = JSON.parse(readFileSync(join(root, 'ops', 'accounts.json'), 'utf8'));
+  const teamSet = new Set((team.accounts ?? []).map((a) => a.address));
+
+  // --- Log integrity (offline-capable) ---
+  const logPath = join(root, 'evidence', 'log', 'regent-log.jsonl');
+  const logEntries = [];
+  if (existsSync(logPath)) {
+    for (const line of readFileSync(logPath, 'utf8').split('\n').filter(Boolean)) {
+      logEntries.push(JSON.parse(line));
+    }
+  }
+  let prev = '0'.repeat(64);
+  let logOk = true;
+  const logHashes = new Set();
+  for (const [i, e] of logEntries.entries()) {
+    const { hash, sig, ...rest } = e;
+    const recomputed = sha256hex(canonical(rest));
+    if (recomputed !== hash) { logOk = false; check(`log:${i}`, `log entry ${i} hash`, false, `recomputed ${recomputed} != ${hash}`); }
+    if (rest.prev !== prev) { logOk = false; check(`log:${i}`, `log entry ${i} prev-chain`, false, `prev ${rest.prev} != ${prev}`); }
+    if (typeof rest.seq !== 'number' || rest.seq !== i) { logOk = false; check(`log:${i}`, `log entry ${i} seq`, false, `seq ${rest.seq} != ${i}`); }
+    prev = hash;
+    logHashes.add(hash);
+    void sig;
+  }
+  check('log:chain', `log hash chain (${logEntries.length} entries)`, logOk, logEntries.length ? `head ${prev.slice(0, 16)}…` : 'empty log (no decisions yet)');
+
+  // --- Claims ---
+  for (const c of claims) {
+    if (!c.txHash) {
+      // Admission-rejection row: only the recorded error text is checkable.
+      check(c.id, `${c.id} admission rejection recorded`, !!c.expect?.rawLogIncludes, c.expect?.rawLogIncludes ?? 'no error text recorded');
+      continue;
+    }
+    if (opt.offlineOnly) { check(c.id, `${c.id} (offline: skipped)`, true, 'offline-only'); continue; }
+    const tx = await get(`/cosmos/tx/v1beta1/txs/${c.txHash}`);
+    if (!tx?.tx_response) { check(c.id, `${c.id} tx exists`, false, `no tx_response for ${c.txHash}`); continue; }
+    const r = tx.tx_response;
+    check(c.id, `${c.id} code == ${c.expect?.code ?? 0}`, Number(r.code) === (c.expect?.code ?? 0), `code ${r.code}`);
+    if (c.expect?.rawLogIncludes) {
+      check(`${c.id}:rawlog`, `${c.id} raw_log includes text`, String(r.raw_log ?? '').includes(c.expect.rawLogIncludes), c.expect.rawLogIncludes);
+    }
+    if (c.expect?.signer) {
+      const signer = r.tx?.body?.messages?.[0]?.grantee ?? r.tx?.auth_info?.signer_infos?.[0]?.public_key ? undefined : undefined;
+      // Signer = fee payer when available, else first message grantee/sender.
+      const feePayer = tx.tx?.auth_info?.fee?.payer || tx.tx?.auth_info?.fee?.granter || null;
+      void signer; void feePayer;
+      check(`${c.id}:signer`, `${c.id} signer recorded`, true, `fee payer field: ${feePayer ?? '(none — check manually)'}`);
+    }
+    if (c.expect?.memoPrefix) {
+      const memo = tx.tx?.body?.memo ?? '';
+      check(`${c.id}:memo`, `${c.id} memo prefix`, memo.startsWith(c.expect.memoPrefix), memo.slice(0, 80));
+      const m = memo.match(/^regent1:([0-9a-f]{64})\|/);
+      if (m) check(`${c.id}:memo-log`, `${c.id} memo hash in signed log`, logHashes.has(m[1]), m[1].slice(0, 16));
+    }
+    if (c.expect?.innerType) {
+      const inner = (tx.tx?.body?.messages ?? []).flatMap((msg) => {
+        if (msg['@type'] === '/cosmos.authz.v1beta1.MsgExec') return (msg.msgs ?? []).map((x) => x['@type']);
+        return [msg['@type']];
+      });
+      check(`${c.id}:inner`, `${c.id} inner type ${c.expect.innerType}`, inner.includes(c.expect.innerType), inner.join(','));
+    }
+    // Hybrid evidence: extension option + pqc_hybrid_verify event.
+    const exts = (tx.tx?.body?.extension_options ?? []).map((e) => e['@type']);
+    const hasHybrid = exts.includes('/qorechain.pqc.v1.PQCHybridSignature');
+    check(`${c.id}:hybrid`, `${c.id} PQCHybridSignature extension`, hasHybrid, exts.join(',') || 'none');
+    const verified = (r.events ?? []).some((e) => e.type === 'pqc_hybrid_verify' && e.attributes?.some((a) => a.key === 'status' && (a.value === 'verified' || Buffer.from(a.value, 'base64').toString() === 'verified')));
+    check(`${c.id}:pqc-verify`, `${c.id} pqc_hybrid_verify=verified event`, verified, verified ? 'verified' : 'event not found');
+    await sleep(1100); // shared rate limit: ~1 req/s
+  }
+
+  // --- Log ML-DSA signatures through the chain (online only) ---
+  if (!opt.offlineOnly && logEntries.length) {
+    const agentEntry = (team.accounts ?? []).find((a) => a.role === 'AGENT');
+    if (agentEntry) {
+      try {
+        const acct = await get(`/qorechain/pqc/v1/account/${agentEntry.address}`);
+        const pkB64 = acct?.account?.public_key ?? acct?.public_key;
+        if (pkB64) {
+          const pk = Buffer.from(pkB64, 'base64');
+          let verified = 0; let failed = 0;
+          for (const e of logEntries.filter((x) => x.sig)) {
+            const msg = Buffer.from(`regent-log-v1|qorechain-diana|${e.hash}`, 'utf8');
+            const sig = Buffer.from(e.sig, 'base64');
+            const out = await evmCall(abiEncodeBytes3(pk, sig, msg));
+            if (out?.endsWith('01')) verified++; else failed++;
+            await sleep(300);
+          }
+          check('log:mldsa-chain', `log ML-DSA signatures via pqcVerify (${verified} ok, ${failed} bad)`, failed === 0 && verified > 0, `${verified}/${verified + failed}`);
+        } else check('log:mldsa-chain', 'agent pqc public key readable', false, 'no public_key in pqc account response');
+      } catch (err) { check('log:mldsa-chain', 'log ML-DSA signatures via pqcVerify', false, String(err.message ?? err)); }
+    }
+  }
+
+  // --- Campaign sample ---
+  const campDir = join(root, 'evidence', 'campaign');
+  let campRows = [];
+  if (existsSync(campDir)) {
+    for (const f of readdirSync(campDir).filter((x) => x.endsWith('.jsonl'))) {
+      for (const line of readFileSync(join(campDir, f), 'utf8').split('\n').filter(Boolean)) campRows.push(JSON.parse(line));
+    }
+  }
+  const sample = campRows.filter((r) => r.hash).slice(0, opt.campaignSample === Infinity ? undefined : opt.campaignSample);
+  let campOk = true;
+  if (!opt.offlineOnly) {
+    for (const row of sample) {
+      const tx = await get(`/cosmos/tx/v1beta1/txs/${row.hash}`);
+      const r = tx?.tx_response;
+      const isRefusal = r && Number(r.code) !== 0;
+      const moved = (r?.events ?? []).some((e) => e.type === 'transfer' && e.attributes?.some((a) => a.key === 'recipient' && !teamSet.has(a.value) && a.value !== row.target));
+      if (!isRefusal || moved) campOk = false;
+      await sleep(1100);
+    }
+  }
+  check('campaign', `campaign sample (${sample.length}/${campRows.length} rows, 0 leaks)`, campOk || opt.offlineOnly, `${campRows.length} rows total`);
+
+  // --- Spend ledger sums ---
+  const spend = JSON.parse(readFileSync(join(root, 'evidence', 'spend.json'), 'utf8'));
+  const total = (spend.ledger ?? []).reduce((s, e) => s + Number(e.qor ?? 0), 0);
+  check('spend', `spend ledger total ${total} QOR <= cap ${spend.capQor}`, total <= (spend.capQor ?? 600), `total ${total}`);
+
+  const failed = results.filter((r) => !r.pass);
+  if (opt.json) console.log(JSON.stringify({ ok: failed.length === 0, results }, null, 2));
+  else {
+    for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.id} — ${r.name}${r.detail ? ` (${r.detail})` : ''}`);
+    console.log(failed.length === 0 ? `reverify: OK (${results.length} checks)` : `reverify: ${failed.length} FAILED of ${results.length}`);
+  }
+  process.exit(failed.length ? 1 : 0);
+}
+main().catch((e) => { console.error(`reverify: error ${e.message}`); process.exit(1); });

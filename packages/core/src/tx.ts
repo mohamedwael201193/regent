@@ -1,0 +1,85 @@
+// tx.ts — the ONE place that signs/broadcasts (plan Phase 1).
+// Result distinguishes mined-with-failure (hash, code != 0) from
+// rejected-at-admission (no hash). Every bigint is converted to string
+// before it can reach JSON.
+import { StargateClient } from '@cosmjs/stargate';
+import { EthNativeSigner, type UnifiedAccount } from '@qorechain/sdk';
+import { CHAIN_ID } from './chain.js';
+import { minFee } from './units.js';
+import type { Chain } from './chain.js';
+import type { EncodeObject } from './msgs.js';
+
+export interface TxResult {
+  admitted: boolean;
+  hash?: string;
+  code?: number;
+  rawLog?: string;
+  height?: string;
+  gasUsed?: string;
+  error?: string;
+}
+
+const locks = new Map<string, Promise<unknown>>();
+
+/** Cross-process tx lock is enforced by the caller (lock file); this is the
+ *  in-process mutex per address so two awaits cannot race a sequence. */
+async function withLock<T>(addr: string, fn: () => Promise<T>): Promise<T> {
+  const prev = locks.get(addr) ?? Promise.resolve();
+  let release!: () => void;
+  const cur = new Promise<void>((r) => { release = r; });
+  locks.set(addr, prev.then(() => cur));
+  await prev;
+  try { return await fn(); } finally { release(); }
+}
+
+export async function sendTx(
+  chain: Chain,
+  acc: UnifiedAccount,
+  msgs: EncodeObject[],
+  o: { gas: bigint; memo?: string; mode?: 'hybrid' | 'classical'; feeGranter?: string },
+): Promise<TxResult> {
+  return withLock(acc.cosmos, async () => {
+    const acct = await chain.account(acc.cosmos);
+    if (!acct.exists) return { admitted: false, error: `account ${acc.cosmos} does not exist on chain` };
+    const signer = new EthNativeSigner(acc, { signMode: o.mode ?? 'hybrid', rest: chain.rest });
+    const client = await StargateClient.connect(chain.rpc);
+    const fee = {
+      amount: [{ denom: 'uqor', amount: minFee(o.gas).toString() }],
+      gas: o.gas.toString(),
+      ...(o.feeGranter ? { granter: o.feeGranter } : {}),
+    };
+    const attempt = async (sequence: bigint): Promise<TxResult> => {
+      try {
+        const res = await signer.signAndBroadcast(client, {
+          chainId: CHAIN_ID,
+          accountNumber: acct.accountNumber,
+          sequence,
+          fee,
+          messages: msgs as never,
+          memo: o.memo,
+        });
+        const hash = (res as { transactionHash?: string }).transactionHash ?? '';
+        // Poll for the mined result (up to 45 s).
+        for (let i = 0; i < 45; i++) {
+          const tx = await chain.tx(hash).catch(() => null);
+          if (tx) {
+            return {
+              admitted: true, hash, code: tx.code, rawLog: tx.rawLog, height: tx.height,
+              gasUsed: (res as { gasUsed?: bigint }).gasUsed?.toString(),
+            };
+          }
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+        return { admitted: true, hash, code: undefined, error: 'mined result not visible after 45s' };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (/account sequence mismatch/i.test(msg)) {
+          const fresh = await chain.account(acc.cosmos);
+          return attempt(fresh.sequence);
+        }
+        return { admitted: false, error: msg };
+      }
+    };
+    return attempt(acct.sequence);
+  });
+}

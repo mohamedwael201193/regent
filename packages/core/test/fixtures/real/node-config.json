@@ -1,0 +1,14 @@
+{
+  "_capture": {
+    "url": "https://api-testnet.qore.host/cosmos/base/node/v1beta1/config",
+    "chainId": "qorechain-diana",
+    "height": "10937281",
+    "note": "real REST capture"
+  },
+  "data": {
+    "minimum_gas_price": "0.100000000000000000uqor",
+    "pruning_keep_recent": "100000",
+    "pruning_interval": "10",
+    "halt_height": "0"
+  }
+}

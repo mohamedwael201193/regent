@@ -1,0 +1,1 @@
+{"accounts":[],"note":"PUBLIC: every team-controlled address, so outside counts are checkable. Populated as accounts are created. Format: { address, role, origin: 'team' }."}

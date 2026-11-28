@@ -1,0 +1,2143 @@
+{
+  "_capture": {
+    "url": "https://api-testnet.qore.host/qorechain/pqc/v1/protocol_features",
+    "chainId": "qorechain-diana",
+    "height": "10937281",
+    "note": "real REST capture"
+  },
+  "data": {
+    "features": [
+      {
+        "name": "evm-locked-balance-scaling",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "staking-redelegation-slash-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "inflation-epoch-scaling",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "burn-staker-share-to-stakers",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ai-tx-rate-limit",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-sign-bytes-v2",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-pqc-authorisation-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-7702-authority-consent",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-delegated-actor-settlement",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-7702-failed-tx-authorizations",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "multisig-signature-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "staking-admission-gate",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-swap-integrity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-protocol-fee",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-swap-impact-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-spending-policy",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-unprotected-tx-refusal",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-create-nonce-preserve",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "erc20-ibc-refund-isolation",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "module-account-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "bridge-validation",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "burn-failed-tx",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "inflation-emission-cap-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gov-proposer-reward-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-ecdsa-pubkey-validation",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "multilayer-params-route",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-integrity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-base58-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-ante-parity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gas-abstraction-fees",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "reputation-scoring",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rlconsensus-policy-validation",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ai-cosmos-anomaly",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "license-authority-update",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-keyed-account-maintenance-hybrid",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-registration-integrity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-rotation-replay-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-algorithm-governance-guards",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-hybrid-single-extension",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-keyless-extension-closed",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-pqc-window-targets",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-escrow-ledger",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-atomicity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-hardening",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stake-authz-canonical-validator",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "vesting-create-self-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "inflation-year-by-epoch-length",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-hardening",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rlconsensus-param-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-endblock-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "burn-record-pruning",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "lightnode-monthly-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "lightnode-registration-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-challenge-window-time",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-possession-flag",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "bridge-validator-key-pop",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "staking-tiers",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "inflation-target-apy",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gov-expedited-keeps-votes",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "burn-failed-tx-converted-fee",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gasabstraction-pool-type-pricing",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-spending-rule-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-config-governance",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-kem-registry",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-rotate-key-size-check",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-verify-once-per-signer",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-ai-anomaly-check-v2",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-window-scope",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-circuit",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-params-update",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-bridge-abi",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-lane-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-async-call-frame",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-processed-prune",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-challenge-settlement",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-rollup-params",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-params-route",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-withdrawals-binding",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-governed-deploy",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-deploy-rent-funded",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-execution-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-compute-gas",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-native-read-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-params-precompile-live",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ibc-rate-limit",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ibc-packet-forward",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ibc-wasm-light-client",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-agent-observable",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-circuit-breaker-per-block",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-history-retention",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-window-used-event",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-zk-verification-key",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-multisig",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-addr-canonical-identity",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-addr-map-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-call-limit-exact",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-internal-gas-accounting",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-selfdestruct-staking-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-panic-contained",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-address-shapes",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-verify-gas-calibrated",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-consent-authz-limiter",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-consent-outer-signer",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-rotation-ends-evm-consent",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-degenerate-key-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-create-no-overwrite",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-failed-execution-burns-nonce",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-value-rule-required",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stakingtier-expired-lock-own-shares",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stakingtier-base-net-of-community-tax",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "lightnode-monthly-elapsed-clamp",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gov-proposer-reward-own-deposit",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-stop-refund-legacy",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-max-batches-per-block",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-batch-compaction",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-post-rollup-data",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-based-sequencing",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-optimistic-reexec",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-stark-statement",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-private-rollups",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-ai-anomaly-check-reader",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-result-full-fields",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-debit-needs-signer",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-depth-bounded",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-token-owner-checks",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-auth-digest-signed",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-memcpy-no-overlap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pda-seed-limits",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-consensus-sysvars",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pqc-key-lane-gated",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-nonzero-return-fails",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gov-deposit-solvency",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-window-crossvm-bridge",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-zk-canonical-inputs",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "abstractaccount-authenticator-possession",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "bridge-msg-identifiers",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-code-filter",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-respects-send-enabled",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gasabstraction-depth-age-gate",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-gov-params",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-observation-inputs",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-relative-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-ai-risk-score-bytecode",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ai-flagged-tx-retention",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-apply-gas-floor",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gov-qdrw-tally",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rl-step-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-bridge-code-pin",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-dispatch-top-level-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-sender-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-failed-call-charged",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-error-text-plain",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-lazy-decode",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-float-ops-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-gas-calibrated",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "cosmos-tx-gas-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-response-charged",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-record-prune",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-async-funds-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-reentry-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-fifo",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-block-gas-budget",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-congestion-pricing",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-async-gas-priced",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-upload-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-async-escrow",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-code-load-priced",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-upload-compiled-size",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-module-shape-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-call-setup-priced",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-delegated-actor-in-frame",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-delegated-actor-scope",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-ecrecover-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-registration-ends-evm-consent",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-window-usable-key",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-native-allowance-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-consent-own-message",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-prague-precompiles",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-delegated-actor-charge-on-cost",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-window-validators",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-authority-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-window-staking-validators",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-method-allowlist",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-input-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-tx-gas-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-static-readonly",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-input-priced",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-tx-total-gas-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-claim-needs-signature",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-bytecode-loader-owned",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-host-privileges",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-unique-account-metas",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-token-spl-semantics",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-metadata-not-native",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-execute-result-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-wallet-key-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-zero-lamport-accounts-closed",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-ata-idempotent-verified",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-callee-rules",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-no-stranded-credits",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-cap-net",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-ata-prefunded-create",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-token-close-frozen-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-gross-outflow",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-identity-locked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-zero-lamport-touched-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-cap-rent-exempt",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-create-account-owner-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-no-stranded-zeroed-data",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-chain-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-liability-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-program-scope",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-no-credit-custody-or-program",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-caller-rules",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-composable",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-system-with-seed",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pqc-key-for-wallets",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-create-account-owner-writable",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pda-signing-metered",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-reentrancy-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-ata-payer-system",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-token-lamports-close-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-result-size-exact",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-attested-created-accounts",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-account-size-rent-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-liability-live-rent",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-system-with-seed-cpi",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-result-buffer-bounded",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-rent-state-transition",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-size-bound-on-growth",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-window-monitor",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-nested-attribution",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-seed-lock",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-hard-ceiling",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-native-allocation-charged",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-execution-thread-node-fault",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-simulation-bounded",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-no-credit-native-program",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-attested-owner-handoff",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-seed-lock-canonical-base",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-account-excess-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-rent-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-wallet-dust",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-simulation-memory-budget",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-deploy-fully-verified",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-deploy-thread-node-fault",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-liability-growth",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pda-signer-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-relayed-identity-lock-first",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-on-liability",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-dust-actual",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-cpi-registry-shared-charge",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-ceiling-alarm-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-library-flags-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-account-excess-alarm-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-custody-growth-signal",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-system-owner-checks",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-below-bridge-own-sender",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-on-behalf-evm-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-truncated-caller-no-value",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-height-index",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "erc20-convert-on-behalf-evm-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-queue-sender-round-robin",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-wire-tx",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pqc-authorisation-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-message-log-bounds",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-internal-run-refund-deferred",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stakingtier-unlock-early-self-bond-floor",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "reputation-gov-participation-complete",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-routes",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-withdrawals",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-legacy-lockdown",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-pqc-submitter",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-compute-budget",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-fee-covers-carrier",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-program-abi",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-logs-return-data",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-sysvar-accounts",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-sysvar-syscalls",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-crypto-syscalls",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "reputation-gov-participation-quorum",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-key-change-clears-evm-delegation",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-svm-window-key-proof",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-registration-ends-svm-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-window-key-usable-each-use",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "group-nil-decision-policy-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "reputation-quorum-from-gov-tally",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "canonical-message-addresses",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-lane-circuit-breaker",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-wap-range-guard",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-hardened-bridge-branch",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stakingtier-settle-work-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "lightnode-heartbeat-cursor",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "multilayer-anchor-height-monotonic",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-addr-map-prune",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-hybrid-embedded-key-degenerate",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "aa-allowed-denoms-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-nested-flat-fee",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-message-log-bounds-frame-scoped",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-precompile-addresses-canonical",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "wasm-instantiate-config-narrow-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-reentry-bytes",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ibc-wasm-light-client-code-checked",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-on-behalf-svm-refused",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-svm-return-own-program",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-pqc-submitter-own-message",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "qcb-legacy-attestation-lockdown",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-window-own-message",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-tx-top-level-only",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-svm-stable-error",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-execute-on-behalf-window",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-window-gross-outflow",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "burn-release-live-surplus-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "amm-stable-pool-equal-decimals",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "stakingtier-lockend-clamped",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-duplicate-accounts",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-fee-round-up",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-carrier-base-fee",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-carrier-surcharge",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-account-binary-encoding",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-upgradeable-loader",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-address-lookup-tables",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-v0-lookups",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-writable-demotion",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-heap-frame",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-tx-meta",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-account-owner-index",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-signed-carrier-bound",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-txhistory-unique-signature",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-failed-callee-units",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-v0-stack-gaps",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-crypto-syscall-surcharge",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-deploy-sbpf-versions",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-instruction-trace-cap",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-sibling-epoch-stake-syscalls",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-pda-search-per-attempt",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-compute-budget-at-call",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-runtime-work-surcharge",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "ai-solana-payer-rate-limit",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "lightnode-reward-streaming",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-key-registration-own-message",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-qledger-withdrawal-index-once",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "rdk-post-rollup-data-tx-visible",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "multilayer-anchor-possession-proven",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "aa-spending-limit-decimal",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "aa-authenticator-expiry-future",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "gasabstraction-unique-denoms",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "pqc-verify-empty-message",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "evm-global-min-gas-price-scaled",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "crossvm-bridge-svm",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-solana-key-credit-any-path",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-deploy-prefunded-address",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      },
+      {
+        "name": "svm-remaining-compute-units-staged",
+        "enabled": false,
+        "known": true,
+        "staged": true
+      },
+      {
+        "name": "svm-crypto-syscalls-staged",
+        "enabled": false,
+        "known": true,
+        "staged": true
+      },
+      {
+        "name": "svm-lane-governed",
+        "enabled": true,
+        "known": true,
+        "staged": false
+      }
+    ],
+    "height": "10937291"
+  }
+}
