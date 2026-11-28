@@ -4,7 +4,7 @@
 // the default 32 MB throws "memory limit exceeded" for N=2^17.
 import { randomBytes, scryptSync, createCipheriv, createDecipheriv } from 'node:crypto';
 import { entropyToMnemonic, mnemonicToEntropy } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english.js';
+import { wordlist } from '@scure/bip39/wordlists/english';
 import type { UnifiedAccount } from '@qorechain/sdk';
 
 export type KeystoreRole = 'owner' | 'agent' | 'drill' | 'camp' | 'probe';

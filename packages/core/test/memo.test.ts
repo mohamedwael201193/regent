@@ -18,7 +18,7 @@ describe('memo grammar', () => {
   });
   it('builds policy/head/approve memos', () => {
     expect(buildPolicyMemo(HASH)).toBe(`regent-policy:v1:${HASH}`);
-    expect(buildPolicyMemo(HASH).length).toBe(73);
+    expect(buildPolicyMemo(HASH).length).toBe(81); // "regent-policy:v1:" is 17 chars + 64 hex
     expect(buildHeadMemo(41, HASH)).toBe(`regent1:head:41:${HASH}`);
     expect(buildApproveMemo(HASH)).toBe(`regent1:approve:${HASH}`);
   });

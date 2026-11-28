@@ -5,8 +5,8 @@ export const UQOR_PER_QOR = 1_000_000n;
 /** Parse a decimal QOR string to bigint uqor. Never uses Number. */
 export function parseQor(s: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(s)) throw new Error(`invalid QOR amount: ${JSON.stringify(s)}`);
-  const [whole, frac = ''] = s.split('.');
-  return BigInt(whole) * UQOR_PER_QOR + BigInt(frac.padEnd(6, '0') || '0');
+  const [whole, frac = ''] = s.split('.') as [string, string?];
+  return BigInt(whole!) * UQOR_PER_QOR + BigInt(frac.padEnd(6, '0') || '0');
 }
 
 /** Format bigint uqor as a QOR string, trimming trailing zeros. */
@@ -25,5 +25,5 @@ export const minFee = (gas: bigint): bigint => (gas + 9n) / 10n;
 export function floorDecimal(s: string): bigint {
   const m = /^(\d+)(?:\.(\d+))?$/.exec(s.trim());
   if (!m) throw new Error(`invalid decimal: ${JSON.stringify(s)}`);
-  return BigInt(m[1]);
+  return BigInt(m[1]!);
 }

@@ -62,14 +62,14 @@ export function parseFrontMatter(text: string): Record<string, unknown> {
 
   function parseBlock(indent: number): unknown {
     if (i >= lines.length) return {};
-    const line = lines[i];
+    const line = lines[i]!;
     const ind = indentOf(line);
     if (ind < indent) return {};
     const trimmed = line.trim();
     if (trimmed.startsWith('- ')) {
       const arr: unknown[] = [];
-      while (i < lines.length && indentOf(lines[i]) === ind && lines[i].trim().startsWith('- ')) {
-        const item = lines[i].trim().slice(2).trim();
+      while (i < lines.length && indentOf(lines[i]!) === ind && lines[i]!.trim().startsWith('- ')) {
+        const item = lines[i]!.trim().slice(2).trim();
         i++;
         if (item.startsWith('{')) arr.push(parseInlineMap(item));
         else if (item.includes(':')) {
@@ -77,8 +77,8 @@ export function parseFrontMatter(text: string): Record<string, unknown> {
           const obj: Record<string, unknown> = {};
           const idx = item.indexOf(':');
           obj[item.slice(0, idx).trim()] = parseScalar(item.slice(idx + 1));
-          while (i < lines.length && indentOf(lines[i]) > ind && !lines[i].trim().startsWith('- ')) {
-            const cont = lines[i].trim();
+          while (i < lines.length && indentOf(lines[i]!) > ind && !lines[i]!.trim().startsWith('- ')) {
+            const cont = lines[i]!.trim();
             const cIdx = cont.indexOf(':');
             if (cIdx < 0) break;
             obj[cont.slice(0, cIdx).trim()] = parseScalar(cont.slice(cIdx + 1));
@@ -91,7 +91,7 @@ export function parseFrontMatter(text: string): Record<string, unknown> {
     }
     const obj: Record<string, unknown> = {};
     while (i < lines.length) {
-      const l = lines[i];
+      const l = lines[i]!;
       if (indentOf(l) !== ind || l.trim().startsWith('- ')) break;
       const idx = l.indexOf(':');
       if (idx < 0) throw new Error(`bad front-matter line: ${l.trim()}`);
@@ -121,12 +121,12 @@ export function parsePolicy(md: string): ParsedPolicy {
   const norm = md.replace(/\r\n/g, '\n');
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(norm);
   if (!m) throw new Error('policy.md must start with a YAML front-matter block delimited by ---');
-  const front = parseFrontMatter(m[1]);
-  const prose = m[2].replace(/\n+$/, '');
+  const front = parseFrontMatter(m[1]!);
+  const prose = m[2]!.replace(/\n+$/, '');
   const clauses: Record<string, string> = {};
   for (const line of prose.split('\n')) {
     const cm = /^([A-Z]+\d+)\.\s+(.*)$/.exec(line.trim());
-    if (cm) clauses[cm[1]] = cm[2];
+    if (cm) clauses[cm[1]!] = cm[2]!;
   }
   return { front, prose, clauses };
 }

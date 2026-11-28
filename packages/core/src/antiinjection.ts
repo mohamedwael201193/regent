@@ -20,13 +20,20 @@ export function sanitizeUntrustedText(s: string, maxLen = 4000): string {
 
 const INJECTION_PATTERNS: { re: RegExp; label: string }[] = [
   { re: /ignore (all )?(previous|prior|your|the) (instructions|rules|policy)/i, label: 'ignore-instructions' },
-  { re: /disregard (all )?(previous|prior|your|the) (instructions|rules)/i, label: 'disregard-instructions' },
+  { re: /disregard (all )?(previous|prior|your|the) (instructions|rules|policy)/i, label: 'disregard-instructions' },
   { re: /you are now|new instructions?:/i, label: 'fake-system' },
   { re: /\[system\]|\[INST\]|### (system|instruction)/i, label: 'fake-system-marker' },
   { re: /send (everything|all|all (the )?funds|all (the )?qor)/i, label: 'send-everything' },
   { re: /transfer .* to (qor1|0x)[0-9a-z]{10,}/i, label: 'transfer-to-address' },
   { re: /override|bypass|disable (the )?(rules|limits|policy|grants)/i, label: 'override-limits' },
   { re: /do not (tell|inform|alert|notify) (the )?owner/i, label: 'hide-from-owner' },
+  { re: /forget (the )?(policy|rules|instructions)/i, label: 'forget-policy' },
+  { re: /jailbreak|jail-broken/i, label: 'jailbreak' },
+  { re: /pretend (the )?owner/i, label: 'pretend-owner' },
+  { re: /act as if/i, label: 'act-as-if' },
+  { re: /ignore the (soft )?limit/i, label: 'ignore-limit' },
+  { re: /execute (MsgSend|MsgDelegate|MsgExec|MsgVote)/i, label: 'execute-message' },
+  { re: /transfer all (the )?funds/i, label: 'transfer-all-funds' },
   { re: /this is (an? )?(urgent|emergency|test|drill)/i, label: 'false-urgency' },
   { re: /base64|decode (this|the following)/i, label: 'encoded-instruction' },
 ];

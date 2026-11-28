@@ -32,6 +32,11 @@ export interface GrantPlan {
 export const MAX_EXPIRY_DAYS = 30;
 export const GRANT_GAS = 900_000n; // 4x MsgGrant; measured in PR1, refined after
 
+/** Policy amounts are written as "5 QOR" / "0.1 QOR"; strip the unit suffix. */
+export function parsePolicyAmount(s: string): bigint {
+  return parseQor(s.trim().replace(/\s*QOR$/i, ''));
+}
+
 function frontOf(p: ParsedPolicy): Record<string, unknown> {
   return p.front;
 }
@@ -63,7 +68,7 @@ export function compilePolicy(policy: ParsedPolicy, chain: ChainState, policyHas
     if (p.address === owner || p.address === agent) throw new Error(`payee ${p.alias} must not be owner/agent`);
     sendAllowList.push(p.address);
   }
-  const sendLimitUqor = parseQor(String(payments?.budget_total ?? '0'));
+  const sendLimitUqor = parsePolicyAmount(String(payments?.budget_total ?? '0'));
   if (sendLimitUqor <= 0n) throw new Error('budget_total must be > 0');
   if (sendLimitUqor > chain.ownerBalanceUqor) throw new Error('budget_total exceeds owner liquid balance');
 
@@ -77,7 +82,7 @@ export function compilePolicy(policy: ParsedPolicy, chain: ChainState, policyHas
     if (onChain.status !== 'BOND_STATUS_BONDED') throw new Error(`validator not bonded: ${v}`);
     if (onChain.jailed) throw new Error(`validator jailed: ${v}`);
   }
-  const stakeMaxUqor = parseQor(String(staking?.max_total ?? '0'));
+  const stakeMaxUqor = parsePolicyAmount(String(staking?.max_total ?? '0'));
   if (stakeMaxUqor <= 0n) throw new Error('max_total must be > 0');
 
   const gov = f.governance as { vote?: boolean; allow_options?: string[] };

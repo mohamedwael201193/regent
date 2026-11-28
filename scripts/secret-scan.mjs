@@ -25,7 +25,9 @@ const PATTERNS = [
     } },
   { name: 'BEGIN PRIVATE KEY', re: /-----BEGIN (?:[A-Z ]*)?PRIVATE KEY-----/ },
   { name: 'keystore JSON (ciphertext + kdf)', re: /"cipher"\s*:\s*\{[^}]*"name"\s*:\s*"aes-256-gcm"/ },
-  { name: 'passphrase assignment', re: /(?:passphrase|PASSPHRASE)\s*[:=]\s*['"][^'"]{4,}['"]/ },
+  // NOTE: `=` only (not `:`) — a colon match fires on prompt strings such as
+  // 'Repeat passphrase: ' in Builder 2's CLI, which is not a secret value.
+  { name: 'passphrase assignment', re: /(?:passphrase|PASSPHRASE)\s*=\s*['"][^'"]{4,}['"]/ },
   { name: 'github token', re: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/ },
   { name: 'generic api token assignment', re: /(?:GITHUB_TOKEN|VERCEL_TOKEN|API_KEY)\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]/ },
   { name: 'seed assignment', re: /\bseed\s*[:=]\s*['"][a-z ]{20,}['"]/ },

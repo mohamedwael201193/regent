@@ -1,1 +1,77 @@
-{"note":"Probe register (Phase 0.6). One entry per PR0-PR17: { id, question, procedure, result: PASS|FAIL|PARTIAL, txHashes, errorText, decision }.","probes":[]}
+{
+  "note": "Probe register (Phase 0.6). One entry per PR0-PR17: { id, question, procedure, result: PASS|FAIL|PARTIAL, txHashes, errorText, decision }.",
+  "probes": [
+    {
+      "id": "PR0",
+      "question": "Tooling: @qorechain/sdk 0.14.0, @qorechain/pqc 0.2.3, cosmjs 0.39.0 on Node 24.22.1",
+      "procedure": "import SDK/pqc/stargate; getNetwork(testnet); list authz/feegrant/gov helpers",
+      "result": "PASS",
+      "txHashes": [],
+      "errorText": "",
+      "decision": "Toolchain works on Node 24.22.1 (plan wanted >=20.11; no downgrade needed). Pin the installed versions.",
+      "extra": {
+        "nodeVersion": "v24.22.1",
+        "rest": "https://api-testnet.qore.host",
+        "nodeInfo": "qorechain-diana",
+        "checks": {
+          "chainId": "qorechain-diana",
+          "endpoints": {
+            "rest": "https://api-testnet.qore.host",
+            "rpc": "https://rpc-testnet.qore.host",
+            "evmRpc": "https://evm-testnet.qore.host",
+            "evmWs": "wss://evm-ws-testnet.qore.host"
+          },
+          "EthNativeSigner": "function",
+          "deriveUnifiedAccount": "function",
+          "authzKeys": [
+            "grant",
+            "revoke",
+            "exec"
+          ],
+          "feegrantKeys": [
+            "grant",
+            "revoke"
+          ],
+          "govKeys": [
+            "vote",
+            "voteWeighted",
+            "deposit",
+            "submitProposal"
+          ],
+          "pqcKeys": [
+            "HYBRID_SIGN_BYTES_DOMAIN",
+            "HYBRID_SIGN_BYTES_V2_DOMAIN",
+            "LEGACY_SIGN_BYTES_CHAINS",
+            "SIGN_BYTES_V2_UPGRADE",
+            "SIGN_BYTES_V2_UPGRADES",
+            "VERSION",
+            "batchVerify",
+            "hybridSignBytes",
+            "hybridSignBytesV1",
+            "hybridSignBytesV2",
+            "mldsa",
+            "mldsa44",
+            "mldsa65",
+            "mldsa87",
+            "mlkem",
+            "mlkem1024",
+            "mlkem512",
+            "mlkem768",
+            "pubkeyHash",
+            "shake256",
+            "signBytesVersionFor",
+            "signBytesVersionForApplied"
+          ],
+          "mldsa": [
+            "name",
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "stargateClient": "function"
+        }
+      },
+      "at": "2026-11-28T23:37:53.727Z"
+    }
+  ]
+}

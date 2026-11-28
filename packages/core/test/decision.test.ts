@@ -8,6 +8,7 @@ const HASH = 'c'.repeat(64);
 
 function base(): DecisionInput {
   return {
+    v: 1,
     id: '01J0000000000000000000001',
     ts: '2026-11-29T01:00:00.000Z',
     seq: 0,

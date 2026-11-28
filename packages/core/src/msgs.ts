@@ -2,12 +2,16 @@
 // directly (same bytes the SDK helpers produce), so builders are unit
 // testable offline and decode back to the exact type URLs.
 import { Any } from 'cosmjs-types/google/protobuf/any';
-import { MsgSend, SendAuthorization } from 'cosmjs-types/cosmos/bank/v1beta1/bank';
-import { MsgDelegate, StakeAuthorization, AuthorizationType } from 'cosmjs-types/cosmos/staking/v1beta1/authz';
+import { SendAuthorization } from 'cosmjs-types/cosmos/bank/v1beta1/authz';
+import { MsgSend } from 'cosmjs-types/cosmos/bank/v1beta1/tx';
+import { StakeAuthorization, AuthorizationType } from 'cosmjs-types/cosmos/staking/v1beta1/authz';
+import { MsgDelegate } from 'cosmjs-types/cosmos/staking/v1beta1/tx';
 import { MsgWithdrawDelegatorReward } from 'cosmjs-types/cosmos/distribution/v1beta1/tx';
-import { MsgVote, VoteOption } from 'cosmjs-types/cosmos/gov/v1/tx';
+import { MsgVote } from 'cosmjs-types/cosmos/gov/v1/tx';
+import { VoteOption } from 'cosmjs-types/cosmos/gov/v1/gov';
 import { MsgVote as MsgVoteV1beta1 } from 'cosmjs-types/cosmos/gov/v1beta1/tx';
-import { MsgGrant, MsgRevoke, MsgExec, GenericAuthorization } from 'cosmjs-types/cosmos/authz/v1beta1/authz';
+import { GenericAuthorization } from 'cosmjs-types/cosmos/authz/v1beta1/authz';
+import { MsgGrant, MsgRevoke, MsgExec } from 'cosmjs-types/cosmos/authz/v1beta1/tx';
 import { Timestamp } from 'cosmjs-types/google/protobuf/timestamp';
 
 export const T = {

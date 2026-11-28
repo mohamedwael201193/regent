@@ -134,12 +134,13 @@ export class Chain {
   }
 
   async proposals(status: 'voting' | 'deposit' | 'passed' | 'rejected' | 'all', limit = 20): Promise<Proposal[]> {
-    const code = { voting: 2, deposit: 1, passed: 3, rejected: 4 }[status];
+    const codeMap: Record<string, number> = { voting: 2, deposit: 1, passed: 3, rejected: 4 };
+    const code = codeMap[status];
     const q = code ? `/cosmos/gov/v1/proposals?proposal_status=${code}&pagination.limit=${limit}` : `/cosmos/gov/v1/proposals?pagination.limit=${limit}`;
     const out: Proposal[] = [];
     let key: string | null = null;
     do {
-      const page = await this.get<{ proposals?: Proposal[]; pagination?: { next_key?: string | null } }>(
+      const page: { proposals?: Proposal[]; pagination?: { next_key?: string | null } } = await this.get(
         `${q}${key ? `&pagination.key=${encodeURIComponent(key)}` : ''}`,
         { ttlMs: 30000 },
       );
@@ -243,7 +244,9 @@ export class Chain {
 
 export function isValidQorAddress(addr: string): boolean {
   try {
-    const { prefix } = fromBech32(addr);
+    // cosmjs 0.39 defaults fromBech32's limit to Infinity, which @scure/base
+    // rejects ("expected safe integer"); pass the BIP-173 max explicitly.
+    const { prefix } = fromBech32(addr, 90);
     return prefix === 'qor';
   } catch {
     return false;
@@ -252,7 +255,7 @@ export function isValidQorAddress(addr: string): boolean {
 
 export function isValidValidatorAddress(addr: string): boolean {
   try {
-    const { prefix } = fromBech32(addr);
+    const { prefix } = fromBech32(addr, 90);
     return prefix === 'qorvaloper';
   } catch {
     return false;

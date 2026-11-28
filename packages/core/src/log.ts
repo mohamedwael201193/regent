@@ -58,7 +58,7 @@ export function readLog(path: string): AnyLogEntry[] {
 export function logHead(path: string): { seq: number; hash: string } {
   const entries = readLog(path);
   if (entries.length === 0) return { seq: -1, hash: '0'.repeat(64) };
-  const last = entries[entries.length - 1];
+  const last = entries[entries.length - 1]!;
   return { seq: last.seq, hash: last.hash };
 }
 

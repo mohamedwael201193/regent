@@ -66,7 +66,7 @@ describe('policy', () => {
     expect(() => parsePolicy('# no front matter')).toThrow();
   });
   it('parses the real repo policy file', () => {
-    const md = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'policy', 'policy.md'), 'utf8');
+    const md = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'policy', 'policy.md'), 'utf8');
     const p = parsePolicy(md);
     expect(p.front.chain).toBe('qorechain-diana');
     expect(Object.keys(p.clauses)).toContain('PAY1');

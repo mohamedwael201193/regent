@@ -17,7 +17,7 @@ export function buildActionMemo(hash: string, kind: string, why: string): string
   return memo;
 }
 
-/** Owner grant tx memo: regent-policy:v1:<hash64> (73 chars). */
+/** Owner grant tx memo: regent-policy:v1:<hash64> (17 + 64 = 81 chars). */
 export function buildPolicyMemo(policyHash: string): string {
   if (!/^[0-9a-f]{64}$/.test(policyHash)) throw new Error('policy hash must be 64 lowercase hex');
   return `regent-policy:v1:${policyHash}`;
@@ -44,12 +44,12 @@ export type ParsedMemo =
 
 export function parseMemo(s: string): ParsedMemo {
   let m = /^regent-policy:v1:([0-9a-f]{64})$/.exec(s);
-  if (m) return { type: 'policy', hash: m[1] };
+  if (m) return { type: 'policy', hash: m[1]! };
   m = /^regent1:head:(\d+):([0-9a-f]{64})$/.exec(s);
-  if (m) return { type: 'head', seq: Number(m[1]), hash: m[2] };
+  if (m) return { type: 'head', seq: Number(m[1]), hash: m[2]! };
   m = /^regent1:approve:([0-9a-f]{64})$/.exec(s);
-  if (m) return { type: 'approve', hash: m[1] };
+  if (m) return { type: 'approve', hash: m[1]! };
   m = /^regent1:([0-9a-f]{64})\|([a-z]+)\|(.*)$/.exec(s);
-  if (m) return { type: 'action', hash: m[1], kind: m[2], why: m[3] };
+  if (m) return { type: 'action', hash: m[1]!, kind: m[2]!, why: m[3]! };
   return { type: 'unknown', raw: s };
 }
