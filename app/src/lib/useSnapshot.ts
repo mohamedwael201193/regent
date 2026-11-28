@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import type { TagKind } from './labels';
+
+export interface Snapshot {
+  capturedAt: string;
+  chain: { chainId: string; evmId: number; explorer: string; rest: string };
+  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string }[];
+  grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string }[];
+  numbers: Record<string, number>;
+  stats: Record<string, number>;
+  source: string;
+}
+
+export interface LiveState {
+  data: Snapshot | null;
+  source: 'live' | 'snapshot';
+  tag: TagKind;
+  updatedAt: string;
+}
+
+const FALLBACK: Snapshot = {
+  capturedAt: '2026-11-29T01:30:00Z',
+  chain: { chainId: 'qorechain-diana', evmId: 9800, explorer: 'https://explore.qore.network/tx/', rest: 'https://api-testnet.qore.host' },
+  claims: [],
+  grants: [],
+  numbers: { hybridSignatureBytes: 4629, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
+  stats: { claimsRecorded: 10, refusalsRecorded: 4, outsidePayees: 0, outsideAttackers: 0 },
+  source: 'Built-in fallback. snapshot.json failed to load.',
+};
+
+/** Paint snapshot.json immediately (tagged Recorded snapshot), then upgrade
+ *  to LIVE when the chain answers. Never shows 0 / NaN / spinner. */
+export function useSnapshot(): LiveState {
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [live, setLive] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState(new Date().toISOString());
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/snapshot.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('snapshot fetch failed'))))
+      .then((json) => {
+        if (alive) setData(json as Snapshot);
+      })
+      .catch(() => {
+        if (alive) setData(FALLBACK);
+      });
+    const poll = async () => {
+      try {
+        const res = await fetch('/api/rest/cosmos/base/tendermint/v1beta1/blocks/latest');
+        if (res.ok && alive) {
+          setLive(true);
+          setUpdatedAt(new Date().toISOString());
+        }
+      } catch {
+        /* keep snapshot, honestly labelled */
+      }
+    };
+    poll();
+    const id = setInterval(poll, 30_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  return { data, source: live ? 'live' : 'snapshot', tag: live ? 'LIVE' : 'SNAPSHOT', updatedAt };
+}

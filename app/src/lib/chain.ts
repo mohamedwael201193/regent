@@ -1,0 +1,55 @@
+/** Read-only chain access through the same-origin proxy (/api/rest). Never direct. */
+
+export interface TxRead {
+  hash: string;
+  code: number;
+  height: string;
+  memo: string;
+  rawLog: string;
+  messages: string[];
+  hybridVerified: boolean;
+}
+
+async function restJson(path: string): Promise<unknown> {
+  const res = await fetch(`/api/rest${path}`, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`REST ${res.status} for ${path}`);
+  return res.json();
+}
+
+export async function fetchTx(hash: string): Promise<TxRead> {
+  const data = (await restJson(`/cosmos/tx/v1beta1/txs/${hash}`)) as {
+    tx_response?: { code?: number; height?: string; raw_log?: string; tx?: { body?: { memo?: string; messages?: { '@type'?: string }[] } } };
+    tx?: { body?: { memo?: string; messages?: { '@type'?: string }[] } };
+  };
+  const resp = data.tx_response ?? {};
+  const body = resp.tx?.body ?? data.tx?.body ?? {};
+  const rawLog = resp.raw_log ?? '';
+  return {
+    hash,
+    code: resp.code ?? -1,
+    height: resp.height ?? '',
+    memo: body.memo ?? '',
+    rawLog,
+    messages: (body.messages ?? []).map((m) => m['@type'] ?? ''),
+    hybridVerified: rawLog.includes('pqc_hybrid_verify') && rawLog.includes('verified'),
+  };
+}
+
+export async function fetchGrants(granter: string, grantee: string): Promise<unknown> {
+  return restJson(`/cosmos/authz/v1beta1/grants/granter/${granter}/grantee/${grantee}`);
+}
+
+export async function fetchBalance(address: string): Promise<number> {
+  const data = (await restJson(`/cosmos/bank/v1beta1/balances/${address}`)) as {
+    balances?: { denom: string; amount: string }[];
+  };
+  const uqor = data.balances?.find((b) => b.denom === 'uqor');
+  return uqor ? Number(uqor.amount) / 1_000_000 : 0;
+}
+
+export async function fetchLatestHeight(): Promise<number> {
+  const data = (await restJson('/cosmos/base/tendermint/v1beta1/blocks/latest')) as {
+    block?: { header?: { height?: string } };
+  };
+  return Number(data.block?.header?.height ?? 0);
+}

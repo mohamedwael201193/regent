@@ -1,0 +1,94 @@
+/** In-browser ML-DSA log verification (plan §4, verifyLog.ts).
+ *  Per entry: recompute sha256(canonicalJSON(entry minus hash,sig)), check the
+ *  hash chain (prev), verify the ML-DSA-87 signature over
+ *  `regent-log-v1|qorechain-diana|<hash>` with @qorechain/pqc.
+ *  A card shows "verified in your browser" ONLY when every check passes. */
+
+export interface LogEntry {
+  v: number;
+  id: string;
+  ts: string;
+  seq: number;
+  agent: string;
+  keyId: string;
+  kind: string;
+  what: string;
+  why: string;
+  reasoning: string;
+  clauses: string[];
+  riskFlags: string[];
+  injectionDetected: boolean;
+  decider: { mode: string; run: string; model?: string };
+  policyHash: string;
+  prev: string;
+  hash: string;
+  sig: string;
+  txHash?: string;
+  txCode?: number;
+}
+
+export type VerifyStatus = 'verified' | 'hash-mismatch' | 'chain-broken' | 'sig-invalid' | 'sig-unavailable';
+
+export function canonicalize(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${canonicalize(obj[k])}`)
+    .join(',')}}`;
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function entryWithoutHashSig(entry: LogEntry): Record<string, unknown> {
+  const { hash: _h, sig: _s, ...rest } = entry as LogEntry & { hash: string; sig: string };
+  return rest as Record<string, unknown>;
+}
+
+export async function recomputeHash(entry: LogEntry): Promise<string> {
+  return sha256Hex(canonicalize(entryWithoutHashSig(entry)));
+}
+
+function hexToBytes(hex: string): Uint8Array {
+  const clean = hex.startsWith('0x') ? hex.slice(2) : hex;
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+/** Verify one entry against the previous hash. Returns the failing check, if any. */
+export async function verifyEntry(
+  entry: LogEntry,
+  prevHash: string,
+  agentPublicKeyHex: string,
+): Promise<{ status: VerifyStatus; detail: string }> {
+  const computed = await recomputeHash(entry);
+  if (computed !== entry.hash) return { status: 'hash-mismatch', detail: `recomputed ${computed.slice(0, 12)}… ≠ stored ${entry.hash.slice(0, 12)}…` };
+  if (entry.prev !== prevHash) return { status: 'chain-broken', detail: `prev ${entry.prev.slice(0, 12)}… ≠ previous hash ${prevHash.slice(0, 12)}…` };
+  try {
+    const pqc = await import('@qorechain/pqc');
+    const verify = (pqc as unknown as { mldsa87?: { verify?: (...a: unknown[]) => Promise<boolean> | boolean } }).mldsa87?.verify;
+    if (typeof verify !== 'function') {
+      return { status: 'sig-unavailable', detail: 'ML-DSA-87 verify not exported by the installed pqc package' };
+    }
+    const msg = new TextEncoder().encode(`regent-log-v1|qorechain-diana|${entry.hash}`);
+    const ok = await verify(hexToBytes(agentPublicKeyHex), msg, hexToBytes(entry.sig));
+    return ok
+      ? { status: 'verified', detail: 'hash, chain link and ML-DSA-87 signature all check out' }
+      : { status: 'sig-invalid', detail: 'ML-DSA-87 signature does not verify against the agent key' };
+  } catch (err) {
+    return { status: 'sig-unavailable', detail: `verifier failed to load: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
+export function parseLog(text: string): LogEntry[] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as LogEntry);
+}

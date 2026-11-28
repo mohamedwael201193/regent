@@ -1,0 +1,14 @@
+/** Render untrusted text as text nodes only. Strip control + bidi characters. */
+const BIDI = /[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\u180E]/g;
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+export function safeText(input: string): string {
+  return String(input ?? '').replace(BIDI, '').replace(CONTROL, '');
+}
+
+export function truncate(input: string, max = 280): { text: string; truncated: boolean } {
+  const clean = safeText(input);
+  if (clean.length <= max) return { text: clean, truncated: false };
+  return { text: `${clean.slice(0, max)}…`, truncated: true };
+}
