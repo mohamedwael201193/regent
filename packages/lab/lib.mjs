@@ -146,6 +146,30 @@ export async function cosmosTx(acc, msgs, { gas, memo, mode = 'hybrid', feeGrant
 }
 
 /**
+ * Load a team account: keystore from ~/.regent or ~/.regent-probes, passphrase
+ * from ~/.regent-probes/passphrases.env (0600). Returns { acc, address }.
+ * Never prints secrets. The mnemonic lives only in this function's scope.
+ */
+export async function loadTeamAccount(role) {
+  const { openKeystoreMnemonic } = await import('@regent/core');
+  const sdk = await loadSdk();
+  const home = process.env.HOME ?? '';
+  const ksPath = [join(home, '.regent'), join(home, '.regent-probes')]
+    .map((d) => join(d, `${role}.keystore.json`))
+    .find((p) => existsSync(p));
+  if (!ksPath) throw new Error(`loadTeamAccount: no keystore for role ${role} (looked in ~/.regent and ~/.regent-probes)`);
+  const passFile = join(home, '.regent-probes', 'passphrases.env');
+  const envKey = `REGENT_${role.toUpperCase().replaceAll('-', '_')}_PASSPHRASE`;
+  const lines = existsSync(passFile) ? readFileSync(passFile, 'utf8') : '';
+  const m = lines.match(new RegExp(`^${envKey}=(.+)$`, 'm'));
+  if (!m) throw new Error(`loadTeamAccount: no ${envKey} in ~/.regent-probes/passphrases.env`);
+  const ks = JSON.parse(readFileSync(ksPath, 'utf8'));
+  const mnemonic = openKeystoreMnemonic(ks, m[1].trim());
+  const acc = await sdk.deriveUnifiedAccount(mnemonic, 0);
+  return { acc, address: acc.cosmos, keystorePath: ksPath };
+}
+
+/**
  * Register a fresh account with V2 + proof-of-possession (classical-signed first tx).
  * Real SDK flow, verified by introspection 2026-11-29:
  *   signProofOfPossession({keypair, chainId, account}) -> 4627-byte ML-DSA-87 sig
