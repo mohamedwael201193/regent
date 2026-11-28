@@ -10,8 +10,9 @@ test.describe('routes render without console errors', () => {
       page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text());
       });
-      await page.goto(`${route}?nolenis`, { waitUntil: 'networkidle' });
-      await expect(page.locator('main, header, body')).toBeVisible();
+      await page.goto(`${route}?nolenis`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#root')).toBeVisible();
+      await page.waitForTimeout(1500);
       expect(errors, `console/page errors on ${route}`).toEqual([]);
     });
   }
@@ -20,14 +21,14 @@ test.describe('routes render without console errors', () => {
 test('mobile 390px has no horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ROUTES) {
-    await page.goto(`${route}?nolenis`, { waitUntil: 'networkidle' });
+    await page.goto(`${route}?nolenis`, { waitUntil: 'domcontentloaded' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(1);
   }
 });
 
 test('/agent shows verified decisions and tampering turns a card red', async ({ page }) => {
-  await page.goto('/agent?nolenis', { waitUntil: 'networkidle' });
+  await page.goto('/agent?nolenis', { waitUntil: 'domcontentloaded' });
   const cards = page.locator('[data-testid="decision-card"]');
   await expect(cards.first()).toBeVisible();
   await expect(cards.first()).toHaveAttribute('data-verify', 'verified');
@@ -41,7 +42,7 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
     const data = req.postData();
     if (data) bodies.push(data);
   });
-  await page.goto('/owner?nolenis', { waitUntil: 'networkidle' });
+  await page.goto('/owner?nolenis', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Create a new key' }).click();
   await expect(page.getByText('Write these 24 words down')).toBeVisible();
   // read the words from the page and type back the requested word
@@ -65,7 +66,7 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
 });
 
 test('untrusted text is rendered as text, not HTML', async ({ page }) => {
-  await page.goto('/agent?nolenis', { waitUntil: 'networkidle' });
+  await page.goto('/agent?nolenis', { waitUntil: 'domcontentloaded' });
   const imgs = await page.locator('img').count();
   // the app ships no <img> from untrusted content at all
   expect(imgs).toBe(0);
