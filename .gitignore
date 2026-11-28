@@ -1,0 +1,12 @@
+node_modules
+dist
+.env*
+.secrets
+.regent
+*.keystore.json
+*.mnemonic*
+*passphrase*
+.probe_secrets*
+coverage
+.vercel
+test-results
