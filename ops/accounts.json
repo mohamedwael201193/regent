@@ -1,1 +1,35 @@
-{"accounts":[],"note":"PUBLIC: every team-controlled address, so outside counts are checkable. Populated as accounts are created. Format: { address, role, origin: 'team' }."}
+{
+  "accounts": [
+    {
+      "address": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+      "role": "probe",
+      "origin": "team"
+    },
+    {
+      "address": "qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h",
+      "role": "owner",
+      "origin": "team"
+    },
+    {
+      "address": "qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a",
+      "role": "agent",
+      "origin": "team"
+    },
+    {
+      "address": "qor1v74xu6d2vutfjar09lk2p67f0vnefd32glajg4",
+      "role": "drill-owner",
+      "origin": "team"
+    },
+    {
+      "address": "qor1p7luvhq88vx8eumxhk4jfl8gq9kwrm49vdj992",
+      "role": "drill-agent",
+      "origin": "team"
+    },
+    {
+      "address": "qor12p9thaurlxsm5jlqty9ez0nw2pmxxpkm52pex4",
+      "role": "camp",
+      "origin": "team"
+    }
+  ],
+  "note": "PUBLIC: every team-controlled address, so outside counts are checkable. Populated as accounts are created. Format: { address, role, origin: 'team' }."
+}
