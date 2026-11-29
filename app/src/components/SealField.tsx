@@ -85,8 +85,24 @@ export function SealField({ className }: { className?: string }) {
   const lastPointerTypeRef = useRef<string | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   // Unpark hook for the JSX pointer handlers (J2-R4-B4): the canvas effect
-  // owns park/unpark, the wrap div owns the events.
-  const unparkRef = useRef<() => void>(() => {});
+  // owns park/unpark, the wrap div owns the events. Unpark reports
+  // whether the canvas was actually parked (R2 wake pulse): the snapshot
+  // and the live canvas are pixel-identical at rest, so entering a parked
+  // seal used to show nothing until the pointer moved onto a cell — the
+  // probe read that as "no visible live restore". A real unpark fires one
+  // expanding ring at the entry point, so the restore is visible.
+  const unparkRef = useRef<() => boolean>(() => false);
+  // Wake-pulse state (R2): one expanding ring at the pointerenter point,
+  // cleared after its 450 ms animation. DOM, not canvas — the live canvas
+  // must not be touched for decoration (see the hover-flicker fix above).
+  const [wake, setWake] = useState<{ x: number; y: number; key: number } | null>(null);
+  const wakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (wakeTimerRef.current) clearTimeout(wakeTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -123,7 +139,8 @@ export function SealField({ className }: { className?: string }) {
     // even when its loop draws nothing. Parked only once the entry
     // animation finished (entered) and the bitmap is cached (settled),
     // with no hover active; any pointer over the seal unparks it first,
-    // so the hover highlight + tooltip work exactly as before.
+    // so the hover highlight + tooltip work exactly as before — and the
+    // unpark fires the wake pulse (R2), so the restore itself is visible.
     let parked = false;
     let parkTimer = 0;
     const park = () => {
@@ -146,8 +163,8 @@ export function SealField({ className }: { className?: string }) {
       cancelAnimationFrame(raf);
       raf = 0;
     };
-    const unpark = () => {
-      if (!parked || destroyed) return;
+    const unpark = (): boolean => {
+      if (!parked || destroyed) return false;
       const wrap = wrapRef.current;
       if (wrap) wrap.style.backgroundImage = '';
       cv.style.visibility = '';
@@ -156,6 +173,7 @@ export function SealField({ className }: { className?: string }) {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(loop);
       }
+      return true;
     };
     unparkRef.current = unpark;
     const t0 = performance.now();
@@ -290,6 +308,18 @@ export function SealField({ className }: { className?: string }) {
     };
   }, [bytes]);
 
+  const onEnter = (e: React.PointerEvent) => {
+    // A real unpark (canvas was parked) fires the wake pulse at the entry
+    // point; entering an already-live seal shows nothing extra — the red
+    // cell highlight on the next move is the live feedback there.
+    if (!unparkRef.current()) return;
+    const r = wrapRef.current?.getBoundingClientRect();
+    if (!r) return;
+    if (wakeTimerRef.current) clearTimeout(wakeTimerRef.current);
+    setWake({ x: e.clientX - r.left, y: e.clientY - r.top, key: Date.now() });
+    wakeTimerRef.current = setTimeout(() => setWake(null), 500);
+  };
+
   const onMove = (e: React.PointerEvent) => {
     // The canvas may be parked (hidden): a move over the seal wakes it
     // first, then the hover highlight draws on the live canvas.
@@ -387,8 +417,9 @@ export function SealField({ className }: { className?: string }) {
     // receives no pointer events — the wrap does, and it shares the
     // canvas's box, so hover coordinates are unchanged. Entering wakes
     // the live canvas before the first move is processed.
-    <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={onLeave} onPointerEnter={() => unparkRef.current()}>
+    <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={onLeave} onPointerEnter={onEnter}>
       <canvas ref={canvasRef} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
+      {wake && <span key={wake.key} className="rg-seal-wake" style={{ left: wake.x, top: wake.y }} aria-hidden />}
       {tip && (
         <div
           data-seal-tip

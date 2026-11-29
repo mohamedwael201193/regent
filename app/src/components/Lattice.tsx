@@ -19,10 +19,15 @@ const PALETTES: Record<Variant, { dot: string; edge: string; hot: string }> = {
  *  while a pixel-identical static-image snapshot of the same bitmaps
  *  held ~37 fps — the cost is the live canvas surface in the scrolling
  *  layer tree, not the bitmaps. Hovering the section (pointerenter)
- *  restores the live canvas instantly, so parting + shockwaves work
- *  exactly as before; leaving re-snapshots after 800 ms idle. Only
- *  applies when scrollFollow is false (both current uses): a
- *  scroll-drifting lattice cannot be a static picture. */
+ *  restores the live canvas instantly — and fires ONE shockwave ring at
+ *  the entry point (R2): the static snapshot and the live canvas are
+ *  pixel-identical until the pointer moves or clicks, so entering used
+ *  to show nothing at all and a probe read "no parting, no shockwave".
+ *  The entry ring is the same ring machinery as a click, so the restore
+ *  is visible within a frame; leaving re-snapshots after 800 ms idle
+ *  (a ring still animating defers the snapshot). Only applies when
+ *  scrollFollow is false (both current uses): a scroll-drifting lattice
+ *  cannot be a static picture. */
 export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollow = true }: {
   variant?: Variant;
   spacing?: number;
@@ -260,8 +265,19 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       // (parting + shockwaves work), leaving parks it again after 800 ms
       // idle. Scroll alone fires no pointer events, so a scroll never
       // wakes the live canvas.
-      const onEnter = () => {
+      const onEnter = (e: PointerEvent) => {
         hovering = true;
+        // Visible live restore (R2): fire one shockwave ring at the entry
+        // point — entering a parked section otherwise shows nothing (the
+        // snapshot and the live canvas are pixel-identical at rest), and
+        // the probe read that as "no parting, no shockwave". Same ring
+        // machinery as a click; a ring still animating defers the next
+        // snapshot, so the wake is never snapshotted mid-flight.
+        const p = local(e);
+        if (p.inside && rings.length < 4) {
+          rings.push({ x: p.x, y: p.y, t: performance.now() });
+          dirty = true;
+        }
         goLive();
       };
       const onLeave = () => {

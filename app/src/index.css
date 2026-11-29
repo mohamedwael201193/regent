@@ -533,6 +533,37 @@ summary::-webkit-details-marker {
     opacity: 0;
   }
 }
+/* Seal wake pulse (R2): the parked seal is a static snapshot and the live
+   canvas is pixel-identical at rest, so entering it used to show nothing
+   until the pointer moved onto a cell. Unparking now fires one expanding
+   ring at the entry point — the restore is visible within a frame. */
+.rg-seal-wake {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid rgba(214, 69, 61, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: rg-wake 0.45s ease-out forwards;
+}
+@keyframes rg-wake {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(9);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-seal-wake {
+    animation: none;
+    display: none;
+  }
+}
+
 /* ---- marquee ---- */
 /* One forward marquee (harsh review R1): the edge fade mask stops pills
    clipping hard at the screen edges; the loop's second half is aria-hidden. */
