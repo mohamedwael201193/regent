@@ -15,6 +15,7 @@ import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock
 import { worstCaseSentences } from '../lib/worstCase';
 import { LIVE_AGENT } from '../lib/liveAgent';
 import { readPqAccount } from '../lib/pqStatus';
+import { fetchOwnGrants, type OwnGrant } from '../lib/ownGrants';
 import type { LogEntry } from '../lib/verifyLog';
 import { safeText } from '../lib/sanitize';
 
@@ -37,6 +38,9 @@ export function Owner() {
   const [pqStatus, setPqStatus] = useState<string | null>(null);
   const [pqRegistered, setPqRegistered] = useState<boolean | null>(null);
   const [pqRefresh, setPqRefresh] = useState(0);
+  const [pqWatching, setPqWatching] = useState(false);
+  const [ownGrants, setOwnGrants] = useState<OwnGrant[] | null>(null);
+  const [grantRefresh, setGrantRefresh] = useState(0);
   // Paint the recorded float first (harsh review R1: the line read "— QOR"
   // until the balance fetch returned). The live chain read upgrades it
   // when it succeeds; on failure the recorded figure stays, labelled so.
@@ -92,7 +96,9 @@ export function Owner() {
   const escalations: LogEntry[] = []; // no fixture escalations: nothing fake may sign a real transaction
   const [denied, setDenied] = useState<string[]>([]);
 
-  const grants = data?.grants ?? [];
+  const isOtherOwner = !!address && !!data?.identity?.current.owner && address !== data.identity.current.owner;
+  const showOwn = isOtherOwner && !!ownGrants && ownGrants.length > 0;
+  const grants = showOwn ? ownGrants : (data?.grants ?? []);
   const worst = useMemo(
     () =>
       worstCaseSentences(
@@ -114,23 +120,65 @@ export function Owner() {
 
   useEffect(() => {
     if (!address) return;
-    fetch(`/api/rest/qorechain/pqc/v1/account/${address}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('pq lookup failed'))))
-      .then((j) => {
-        // The chain answers {found, account:{public_key, algorithm_name, possession_proven}}; there is no "registered" field.
-        const { registered, algorithm, possession } = readPqAccount(j);
-        setPqRegistered(registered);
-        setPqStatus(
-          registered
-            ? `post-quantum key registered · ${algorithm} · possession ${possession ? 'proven' : 'not proven'}`
-            : 'no post-quantum key registered on chain yet. Register it below before signing anything.',
-        );
-      })
-      .catch(() => {
-        setPqRegistered(null);
-        setPqStatus('PQ status unavailable — chain unreachable');
-      });
-  }, [address, pqRefresh]);
+    let alive = true;
+    let tries = 0;
+    const read = () => {
+      fetch(`/api/rest/qorechain/pqc/v1/account/${address}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('pq lookup failed'))))
+        .then((j) => {
+          if (!alive) return;
+          // The chain answers {found, account:{public_key, algorithm_name, possession_proven}}; there is no "registered" field.
+          const { registered, algorithm, possession } = readPqAccount(j);
+          // Right after a registration the key is not queryable for a few blocks: keep polling instead of offering the button again.
+          if (!registered && pqWatching && tries++ < 12) {
+            setPqStatus('registration sent, waiting for the chain to show the key…');
+            setTimeout(read, 2500);
+            return;
+          }
+          setPqWatching(false);
+          setPqRegistered(registered);
+          setPqStatus(
+            registered
+              ? `post-quantum key registered · ${algorithm} · possession ${possession ? 'proven' : 'not proven'}`
+              : 'no post-quantum key registered on chain yet. Register it with the button here before signing anything.',
+          );
+        })
+        .catch(() => {
+          if (!alive) return;
+          setPqRegistered(null);
+          setPqStatus('PQ status unavailable — chain unreachable');
+        });
+    };
+    read();
+    return () => {
+      alive = false;
+    };
+  }, [address, pqRefresh, pqWatching]);
+
+  // The owner's own grants, read live (the snapshot cards are the recorded demo owner's, not this key's).
+  useEffect(() => {
+    if (!address || !isOtherOwner) {
+      setOwnGrants(null);
+      return;
+    }
+    let alive = true;
+    let tries = 0;
+    const read = () =>
+      fetchOwnGrants(address, AGENT_ADDRESS)
+        .then((g) => {
+          if (!alive) return;
+          if (g.length === 0 && grantRefresh > 0 && tries++ < 12) {
+            setTimeout(read, 2500);
+            return;
+          }
+          setOwnGrants(g);
+        })
+        .catch(() => alive && setOwnGrants(null));
+    void read();
+    return () => {
+      alive = false;
+    };
+  }, [address, isOtherOwner, grantRefresh]);
 
   const deriveAddress = useCallback(async (mnemonic: string): Promise<string> => {
     const sdk = await import('@qorechain/sdk');
@@ -309,6 +357,7 @@ export function Owner() {
           const msg = sdk.buildRegisterPqcKeyMsg(account.cosmos, { pqcKeypair: account.pqc, ecdsaPubkey, proofOfPossession: proof });
           const out = await signAndBroadcast([msg as unknown as EncodeObject], 'regent:register-pqc-v2', '400000', '40000');
           setOutcome(out);
+          if (out.code === 0) setPqWatching(true);
           setPqRefresh((n) => n + 1);
         } catch (e) {
           setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
@@ -387,6 +436,7 @@ export function Owner() {
           const messages = buildGrantMsgs(mandate, sdk.msg as never);
           const out = await signAndBroadcast(messages, buildPolicyMemo(policyHashValue), '900000', '90000');
           setOutcome(out);
+          setGrantRefresh((n) => n + 1);
           setNotice(out.code === 0 ? 'Mandate granted on chain.' : `The chain returned code ${out.code}. See the raw log.`);
         } catch (e) {
           setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
@@ -422,6 +472,7 @@ export function Owner() {
           const messages = buildRevokeMsgs(address, AGENT_ADDRESS, GRANT_MSG_TYPES, sdk.msg as never);
           const out = await signAndBroadcast(messages, 'regent1:revoke-all', '600000', '60000');
           setOutcome(out);
+          setTimeout(() => setGrantRefresh((n) => n + 1), 4000);
         } catch (e) {
           setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
         } finally {
@@ -541,7 +592,7 @@ export function Owner() {
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {pqRegistered === false && <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={registerPqKey}>Register post-quantum key</button>}
+                {pqRegistered === false && !pqWatching && <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={registerPqKey}>Register post-quantum key</button>}
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
               </div>
             </div>
@@ -601,10 +652,19 @@ export function Owner() {
             top-right of this section is gone — the status now rides as a
             sentence attached to the heading, not an orphaned chip. */}
         <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
-          <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
-          {address && data?.identity?.current.owner && address !== data.identity.current.owner
-            ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-            : '4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
+          {showOwn ? (
+            <>
+              <Tag kind="LIVE" title="Read from the chain (cosmos authz grants for your key and the live agent)" />{' '}
+              Your grants on chain, read just now. Nothing here is the demo owner’s.
+            </>
+          ) : (
+            <>
+              <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
+              {isOtherOwner
+                ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
+                : '4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
+            </>
+          )}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
           {grants.map((g) => (
@@ -612,8 +672,8 @@ export function Owner() {
               key={g.kind}
               title={g.kind === 'send' ? 'Pay' : g.kind === 'stake' ? 'Stake' : g.kind === 'claim' ? 'Claim rewards' : 'Vote'}
               sentence={g.sentence}
-              tag="AS WRITTEN"
-              tagTitle="Mandate as written — sign it from this console to put it on chain"
+              tag={showOwn ? 'LIVE' : 'AS WRITTEN'}
+              tagTitle={showOwn ? 'Read from the chain' : 'Mandate as written — sign it from this console to put it on chain'}
               tone="ok"
               actions={
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => editGrant(g.kind)}>
@@ -623,6 +683,7 @@ export function Owner() {
             />
           ))}
         </div>
+        {!showOwn && (
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
@@ -631,6 +692,7 @@ export function Owner() {
             (“Let Regent act”) when they need renewing.
           </p>
         </div>
+        )}
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Regent can never</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>

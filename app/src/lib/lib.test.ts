@@ -249,4 +249,18 @@ describe('live agent and log parsing', () => {
     const hybrid = buildOwnerSigner(sdk, account, [send as { typeUrl: string }], { signBytesVersion: 'v2' }).sign(params([send]));
     expect(TxBody.decode(hybrid.bodyBytes).extensionOptions.length).toBeGreaterThan(0);
   });
+  it('parseOwnGrants reads the real authz response for the throwaway owner', async () => {
+    const { parseOwnGrants, untilText } = await import('./ownGrants');
+    const raw = JSON.parse(fs.readFileSync(new URL('./testdata/own-grants.json', import.meta.url), 'utf8'));
+    const g = parseOwnGrants(raw);
+    expect(g.map((x) => x.kind)).toEqual(['send', 'stake', 'claim', 'vote']);
+    expect(g[0]).toMatchObject({ limitQor: 5, allowList: ['qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns'] });
+    expect(g[0]!.sentence).toContain('until 17 Dec 00:00 UTC');
+    expect(g[1]).toMatchObject({ limitQor: 20, allowList: ['qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y'] });
+    expect(parseOwnGrants({ grants: [], pagination: { total: '0' } })).toEqual([]);
+    expect(parseOwnGrants(null)).toEqual([]);
+    expect(parseOwnGrants({ grants: [{ authorization: { '@type': '/cosmos.authz.v1beta1.GenericAuthorization', msg: '/cosmos.bank.v1beta1.MsgSend' } }] })).toEqual([]);
+    expect(untilText('2026-12-17T00:00:00Z')).toBe('until 17 Dec 00:00 UTC');
+    expect(untilText(null)).toBe('with no expiry');
+  });
 });
