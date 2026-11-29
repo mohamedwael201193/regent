@@ -1,0 +1,12 @@
+# Trim the Vercel upload: these dirs are never read by the Vercel build
+# (app reads policy/evidence only via raw.githubusercontent; the build
+# needs package.json, packages/, app/, scripts/, api/).
+# Restored by the post-deploy coordinator 2026-11-29: without this file the
+# upload is ~119 MB (design/ alone 86 MB); with it ~10 MB.
+design
+contracts
+docs
+evidence
+ops
+policy
+services
