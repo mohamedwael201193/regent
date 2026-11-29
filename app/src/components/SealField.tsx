@@ -188,7 +188,7 @@ export function SealField({ className }: { className?: string }) {
 
   return (
     <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }}>
-      <canvas ref={canvasRef} onPointerMove={onMove} onPointerLeave={() => setHover(null)} style={{ display: 'block', margin: '0 auto' }} aria-hidden />
+      <canvas ref={canvasRef} onPointerMove={onMove} onPointerLeave={() => setHover(null)} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
       {hover && (
         <div
           className="rg-mono"

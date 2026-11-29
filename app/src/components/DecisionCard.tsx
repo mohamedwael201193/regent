@@ -6,7 +6,7 @@ import { TxLink } from './TxLink';
 import type { LogEntry, VerifyStatus } from '../lib/verifyLog';
 
 export const STATUS_COPY: Record<VerifyStatus, { label: string; tone: string }> = {
-  verified: { label: 'ML-DSA log signature verified in your browser', tone: '#1F9D6B' },
+  verified: { label: 'ML-DSA signature verified in this browser', tone: '#1F9D6B' },
   'hash-mismatch': { label: 'Hash mismatch — entry was changed', tone: '#D6453D' },
   'chain-broken': { label: 'Chain link broken — prev does not match', tone: '#D6453D' },
   'sig-invalid': { label: 'Signature invalid — does not verify', tone: '#D6453D' },
@@ -89,13 +89,13 @@ export function DecisionCard({
           </div>
         )}
         {memoText !== undefined && (
-          <div className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere', color: '#3d434c' }}>
+          <div className="rg-mono rg-memo-row" style={{ fontSize: 12, overflowWrap: 'anywhere', color: '#3d434c' }}>
             On-chain memo: {memoText ? safeText(memoText) : 'not read back yet'}
             {memoMatches === true && <span style={{ color: '#1F9D6B' }}> · memo hash matches log</span>}
             {memoMatches === false && <span style={{ color: '#D6453D' }}> · memo does NOT match log</span>}
           </div>
         )}
-        {copy && (
+        {copy ? (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <span
               aria-hidden
@@ -108,6 +108,11 @@ export function DecisionCard({
               }}
             />
             <strong style={{ color: copy.tone }}>{copy.label}</strong>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', background: '#9aa0a6', flexShrink: 0 }} />
+            <span style={{ color: '#6b7280' }}>Checking the signature…</span>
           </div>
         )}
         {detail && status !== 'verified' && (

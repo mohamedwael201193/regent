@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { TagKind } from './labels';
+import bundledSnapshot from '../../public/snapshot.json';
 
 export interface Snapshot {
   capturedAt: string;
@@ -29,9 +30,13 @@ const FALLBACK: Snapshot = {
 };
 
 /** Paint snapshot.json immediately (tagged Recorded snapshot), then upgrade
- *  to LIVE when the chain answers. Never shows 0 / NaN / spinner. */
+ *  to LIVE when the chain answers. Never shows 0 / NaN / spinner.
+ *  The first paint already carries the bundled snapshot as its initial state,
+ *  so data-dependent sections exist from the start instead of appearing when
+ *  the fetch lands — that swap was the whole CLS budget (0.17–0.58). The
+ *  fetch still refreshes it in place if the served file differs. */
 export function useSnapshot(): LiveState {
-  const [data, setData] = useState<Snapshot | null>(null);
+  const [data, setData] = useState<Snapshot | null>(bundledSnapshot as Snapshot);
   const [live, setLive] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(new Date().toISOString());
 

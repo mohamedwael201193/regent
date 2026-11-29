@@ -317,7 +317,24 @@ body {
   }
 }
 
-/* ---- rise masks ---- */
+/* ---- CLS reservations: heights that must not move after async data lands ---- */
+/* The agent status row is one line by construction: the Tag plus a short
+   status that truncates with an ellipsis instead of wrapping, and the agent
+   address on its own fixed line below. Nothing in the header changes height
+   while the log loads and verifies. */
+.rg-agent-status {
+  min-height: 28px;
+}
+/* A decision memo reads back after the log loads: "not read back yet" is one
+   line, a real memo wraps to two on phones. Reserve both. */
+.rg-memo-row {
+  min-height: 18px;
+}
+@media (max-width: 640px) {
+  .rg-memo-row {
+    min-height: 36px;
+  }
+}
 .rg-rise {
   margin: 0;
   letter-spacing: -0.02em;

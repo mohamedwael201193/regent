@@ -128,17 +128,18 @@ export function Agent() {
         browser — not by a server. The chain's own verification covers the same hash
         through the transaction memo.
       </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 16 }}>
+      <div className="rg-agent-status" style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', marginTop: 16 }}>
         <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />
-        <span style={{ fontSize: 14, color: '#3d434c' }}>
+        <span style={{ fontSize: 14, color: '#3d434c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flex: '1 1 auto' }}>
           {entries.length === 0
             ? 'Loading the signed log…'
             : verifying
               ? `Verifying signatures… ${verifiedSoFar} of ${entries.length}`
-              : `${verifiedCount} of ${entries.length} signatures verified in this browser`}{' '}
-          · agent{' '}
-          <span className="rg-mono" style={{ fontSize: 13 }}>{FIXTURE_AGENT.slice(0, 14)}…</span>
+              : `${verifiedCount} of ${entries.length} signatures verified`}
         </span>
+      </div>
+      <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
+        agent {FIXTURE_AGENT.slice(0, 14)}… · verified in this browser, not by a server
       </div>
       {logSource === 'fixture' && (
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
@@ -187,27 +188,31 @@ export function Agent() {
             status={tampered && vi === 3 ? (tamperStatus?.status ?? null) : (statuses[e.id]?.status ?? null)}
             detail={tampered && vi === 3 ? tamperStatus?.detail : statuses[e.id]?.detail}
             refused={e.txCode === 4}
-            memoText={memos[e.id]?.memo}
+            memoText={e.txHash ? (memos[e.id]?.memo ?? null) : undefined}
             memoMatches={memos[e.id]?.matches ?? null}
           />
         ))}
-        {visible.length === 0 && <p style={{ color: '#6b7280' }}>No decisions match this filter yet.</p>}
+        {visible.length === 0 && entries.length > 0 && <p style={{ color: '#6b7280' }}>No decisions match this filter yet.</p>}
       </div>
 
-      <h2 style={{ fontSize: 22, fontWeight: 800, margin: '36px 0 4px' }}>Refused attempts — the chain said no</h2>
-      <p style={{ color: '#3d434c', margin: '0 0 16px' }}>
-        These are mined refusal transactions. A refusal is a success of the design, not a failure.
-      </p>
-      <div style={{ display: 'grid', gap: 16 }}>
-        {refusedClaims.map((c) => (
-          <RefusedCard key={c.hash} label={c.label} rawLog={c.rawLog ?? ''} hash={c.hash} />
-        ))}
-      </div>
-      <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
-        Vote weight: the owner stakes 400 QOR against 338,170,844 QOR bonded across 4
-        validators — about one millionth of the vote. The claim is never missing a window
-        and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />
-      </p>
+      {entries.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 22, fontWeight: 800, margin: '36px 0 4px' }}>Refused attempts — the chain said no</h2>
+          <p style={{ color: '#3d434c', margin: '0 0 16px' }}>
+            These are mined refusal transactions. A refusal is a success of the design, not a failure.
+          </p>
+          <div style={{ display: 'grid', gap: 16 }}>
+            {refusedClaims.map((c) => (
+              <RefusedCard key={c.hash} label={c.label} rawLog={c.rawLog ?? ''} hash={c.hash} />
+            ))}
+          </div>
+          <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
+            Vote weight: the owner stakes 400 QOR against 338,170,844 QOR bonded across 4
+            validators — about one millionth of the vote. The claim is never missing a window
+            and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />
+          </p>
+        </>
+      )}
     </div>
   );
 }
