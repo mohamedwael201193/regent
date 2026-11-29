@@ -239,7 +239,7 @@ export function Owner() {
       if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
       const sdk = await import('@qorechain/sdk');
       const account = await sdk.deriveUnifiedAccount(mnemonic, 0);
-      const signer = new sdk.EthNativeSigner(account, { signMode: 'hybrid' });
+      const signer = new sdk.EthNativeSigner(account, { signMode: 'hybrid', rest: `${window.location.origin}/api/rest` });
       const { accountNumber, sequence } = await fetchAccountInfo(signer.address);
       const result = await signer.signAndBroadcast(ProxyBroadcaster as never, {
         chainId: CHAIN_ID,
@@ -503,13 +503,14 @@ export function Owner() {
         {showCreate && newMnemonic && (
           <div className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
             <h3 style={{ margin: '0 0 8px' }}>Write these 24 words down — they are shown once</h3>
-            <p className="rg-mono" data-testid="mnemonic-words" style={{ fontSize: 15, lineHeight: 2, background: '#F6F4EF', padding: 14, borderRadius: 12, margin: '0 0 14px' }}>
+            <ol className="rg-mono" data-testid="mnemonic-words" style={{ listStyle: 'none', margin: '0 0 14px', padding: 14, background: '#F6F4EF', borderRadius: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '8px 14px', fontSize: 15 }}>
               {newMnemonic.split(' ').map((w, i) => (
-                <span key={i}>
-                  {i + 1}. {w}{'  '}
-                </span>
+                <li key={i} style={{ display: 'flex', gap: 8 }}>
+                  <span style={{ color: '#6b7280', minWidth: 22, textAlign: 'right' }}>{i + 1}</span>
+                  <span>{w}</span>
+                </li>
               ))}
-            </p>
+            </ol>
             <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
               Type word #{confirmIndex + 1} to confirm you wrote them down
             </label>
@@ -554,7 +555,9 @@ export function Owner() {
             sentence attached to the heading, not an orphaned chip. */}
         <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
           <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
-          4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.
+          {address && data?.identity?.current.owner && address !== data.identity.current.owner
+            ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
+            : '4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
           {grants.map((g) => (
