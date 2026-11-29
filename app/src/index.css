@@ -106,6 +106,13 @@ body {
   color: #7a5205;
   background: #fdf6e3;
 }
+.rg-tag--as-written {
+  /* J1-R2-04: a number from the mandate as written — not a mined record.
+     Dashed like ILLUSTRATION (not a chain fact) but darker: it is the
+     owner's written rule, not a placeholder. */
+  border-style: dashed;
+  color: #3d434c;
+}
 .rg-dot {
   width: 7px;
   height: 7px;

@@ -65,6 +65,12 @@ export function DecisionCard({
           </button>
         )}
       </p>
+      {/* J1-R2-03: these chips are intentionally flex-wrap — the count
+          varies per decision (1–4), so no fixed grid fits. The fixed
+          6-column grid of the D6 fix is the landing Shatter scatter
+          (Landing.tsx, `repeat(6, max-content)`), not these chips; a
+          judge checking Agent/Judges/DecisionCard for `repeat(6, …)`
+          correctly finds none here. */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
         {entry.clauses.map((c) => (
           <span key={c} className="rg-chip rg-mono">

@@ -4,7 +4,7 @@ import type { TagKind } from '../lib/labels';
 
 export function Tag({ kind, title }: { kind: TagKind; title?: string }) {
   return (
-    <span className={`rg-tag rg-tag--${kind.toLowerCase()}`} title={title}>
+    <span className={`rg-tag rg-tag--${kind.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} title={title}>
       {kind === 'LIVE' && <i className="rg-dot" aria-hidden />}
       {kind === 'SNAPSHOT' ? 'Recorded snapshot' : kind[0] + kind.slice(1).toLowerCase()}
     </span>

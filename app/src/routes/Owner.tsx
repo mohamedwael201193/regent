@@ -551,7 +551,7 @@ export function Owner() {
               key={g.kind}
               title={g.kind === 'send' ? 'Pay' : g.kind === 'stake' ? 'Stake' : g.kind === 'claim' ? 'Claim rewards' : 'Vote'}
               sentence={g.sentence}
-              tag="RECORDED"
+              tag="AS WRITTEN"
               tagTitle="Mandate as written — sign it from this console to put it on chain"
               tone="ok"
               actions={

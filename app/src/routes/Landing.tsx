@@ -377,7 +377,7 @@ export function Landing() {
         <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 1, background: 'rgba(11,15,20,.12)' }}>
           {[
             { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
-            { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'RECORDED' as const },
+            { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'AS WRITTEN' as const },
             { to: 0, label: 'QOR that can ever reach an address outside the list', tag: 'RECORDED' as const },
             { to: 1, label: 'recorded MsgGrant in the cited grant tx — 0.1 QOR send-only, expired 29 Nov 2026', tag: 'RECORDED' as const },
           ].map((s) => (
@@ -608,7 +608,7 @@ post-revoke     code 2 · refused
             </table>
           </div>
           <p style={{ marginTop: 12 }}>
-            <Tag kind="RECORDED" /> Bounds from the mandate as written (build plan §2.3).
+            <Tag kind="AS WRITTEN" /> Bounds from the mandate as written (build plan §2.3).
             The grant tx recorded on chain so far holds a single 0.1 QOR MsgGrant,
             expired 29 Nov 2026 — the full four-grant mandate is granted from the
             owner console when the owner re-grants.

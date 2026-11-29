@@ -1,5 +1,5 @@
 /** Evidence tags. Every number/claim on the site carries one of these. */
-export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT';
+export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT' | 'AS WRITTEN';
 
 export const EXPLORER = 'https://explore.qore.network/tx/';
 export const CHAIN_ID = 'qorechain-diana';
