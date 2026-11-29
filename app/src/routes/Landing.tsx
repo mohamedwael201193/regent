@@ -515,7 +515,7 @@ export function Landing() {
           <Rise as="h2" text="Every claim is a mined transaction." className="" />
           <p style={{ fontSize: 18, color: '#3d434c', maxWidth: 640, lineHeight: 1.6 }}>
             Click any hash to open it on the explorer. The same rows are re-checkable from{' '}
-            <Link to="/judges">/judges</Link>.
+            <Link to="/judges">the Proof page</Link>.
           </p>
         </div>
         <div className="rg-marquee" style={{ marginTop: 32 }}>
@@ -536,14 +536,14 @@ export function Landing() {
           <div>
             <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Check it yourself</h2>
             {[
-              { to: '/agent', text: 'every decision carries a browser-verified ML-DSA signature.' },
-              { to: '/judges', text: 're-check any claim against the live chain.' },
-              { to: '/lab', text: 'fire a forbidden transfer and watch the chain refuse it.' },
-            ].map(({ to, text }) => (
+              { to: '/agent', label: 'the Agent feed', text: 'every decision carries a browser-verified ML-DSA signature.' },
+              { to: '/judges', label: 'the Proof page', text: 're-check any claim against the live chain.' },
+              { to: '/lab', label: 'the Lab', text: 'fire a forbidden transfer and watch the chain refuse it.' },
+            ].map(({ to, label, text }) => (
               <div key={to} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0' }}>
                 <SvgCheck on />
                 <p style={{ margin: 0, lineHeight: 1.55 }}>
-                  Open <Link to={to}>{to}</Link>: {text}
+                  Open <Link to={to}>{label}</Link>: {text}
                 </p>
               </div>
             ))}
@@ -649,7 +649,7 @@ excerpt of ${claims.length} recorded claims`}
               Every answer above is a claim with a mined transaction behind it. Pick any
               hash on this page, open it on the explorer, and read the code, the height
               and the raw log yourself — or re-check all {claims.length} from{' '}
-              <Link to="/judges">/judges</Link> in one click each.
+              <Link to="/judges">the Proof page</Link> in one click each.
             </p>
             <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/judges">Re-check the claims →</Link>
             <div style={{ borderTop: '1px solid rgba(11,15,20,.12)', marginTop: 20, paddingTop: 16 }}>

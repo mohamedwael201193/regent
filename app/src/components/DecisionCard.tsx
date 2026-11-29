@@ -59,7 +59,7 @@ export function DecisionCard({
         {reasoning.truncated && (
           <button
             onClick={() => setExpanded(!expanded)}
-            style={{ background: 'none', border: 'none', color: '#5B3DF5', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 15 }}
+            style={{ background: 'none', border: 'none', color: '#5B3DF5', fontWeight: 600, cursor: 'pointer', padding: '8px 0', minHeight: 40, fontSize: 15 }}
           >
             {expanded ? 'Show less' : 'Read the full reasoning'}
           </button>

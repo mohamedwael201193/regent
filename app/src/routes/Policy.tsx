@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { GrantCard } from '../components/GrantCard';
 import { Tag } from '../components/bits';
 import { TxLink } from '../components/TxLink';
@@ -82,7 +83,7 @@ export function Policy() {
         means a different mandate — the owner must sign a new grant transaction before
         it takes effect. Comments in the front-matter and trailing blank lines are ignored before hashing, so they don't move it.
         Signing here needs the owner key unlocked in{' '}
-        <a href="/owner">the owner console</a>.
+        <Link to="/owner">the owner console</Link>.
       </p>
       <textarea
         className="rg-input rg-input--mono"
