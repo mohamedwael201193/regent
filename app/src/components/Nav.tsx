@@ -51,7 +51,8 @@ export function Nav() {
             <i className="rg-dot" aria-hidden /> Diana testnet
           </span>
           <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/owner">
-            <span>Open the owner console</span>
+            <span className="rg-nav__cta-long">Open the owner console</span>
+            <span className="rg-nav__cta-short">Owner console</span>
             <span className="rg-btn__arrow" aria-hidden>
               →
             </span>
