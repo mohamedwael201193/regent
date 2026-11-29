@@ -1,0 +1,32 @@
+# Keyless liveness monitor (plan 5.4). Calls <app>/api/health every 30 min;
+# on failure scripts/liveness.mjs opens/updates the "Regent liveness" issue
+# and pings ntfy. Holds no chain key and no agent key. The app URL comes
+# from the REGENT_APP_URL repo variable (or the workflow_dispatch input);
+# while it is unset the script skips cleanly so no issue spam fires before
+# the first deploy.
+name: Liveness
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'App URL to check (overrides REGENT_APP_URL)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+  issues: write
+jobs:
+  liveness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check liveness
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node scripts/liveness.mjs --app "${{ inputs.app_url || vars.REGENT_APP_URL }}"
