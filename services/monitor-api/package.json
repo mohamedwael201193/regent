@@ -1,0 +1,1 @@
+{"description":"Regent monitor-api: keyless read-only public backend (claims feed with live on-chain re-verification, decision-log mirror, independent health). No dependencies, Node built-ins only.","engines":{"node":">=20.11"},"name":"regent-monitor-api","private":true,"scripts":{"start":"node server.mjs"},"type":"module","version":"0.1.0"}
