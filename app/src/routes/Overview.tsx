@@ -18,6 +18,7 @@ export function Overview() {
     { done: localStorage.getItem('rg-visited-lab') === '1', title: 'Try to steal it', text: 'Fire a forbidden transfer in the lab and watch the chain refuse it.', cta: 'Open the lab', to: '/lab' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
+  const nextIdx = steps.findIndex((s) => !s.done);
 
   return (
     <div>
@@ -45,9 +46,9 @@ export function Overview() {
           <div style={{ height: 6, borderRadius: 999, background: 'rgba(11,15,20,.1)', margin: '14px 0 20px', overflow: 'hidden' }}>
             <div style={{ width: `${(doneCount / 3) * 100}%`, height: '100%', background: '#5B3DF5', transition: 'width .5s cubic-bezier(.16,1,.3,1)' }} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }} className="rg-steps">
             {steps.map((s, i) => (
-              <div key={s.title} style={{ border: '1px solid rgba(11,15,20,.12)', borderRadius: 16, padding: 18, background: '#fff' }}>
+              <div key={s.title} className="rg-step" style={{ border: '1px solid rgba(11,15,20,.12)', borderRadius: 16, padding: 18, background: '#fff' }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <span
                     style={{
@@ -67,9 +68,9 @@ export function Overview() {
                   </span>
                   <strong>{s.title}</strong>
                 </div>
-                <p style={{ color: '#3d434c', lineHeight: 1.6, margin: '10px 0 14px' }}>{s.text}</p>
-                <Link className="rg-btn rg-btn--ghost rg-btn--sm" to={s.to}>
-                  {s.cta} →
+                <p className="rg-step__text" style={{ color: '#3d434c', lineHeight: 1.6, margin: '10px 0 14px' }}>{s.text}</p>
+                <Link className={`rg-btn rg-btn--sm ${i === nextIdx ? 'rg-btn--accent' : 'rg-btn--ghost'}`} to={s.to}>
+                  {i === nextIdx ? `Start: ${s.cta}` : s.cta} →
                 </Link>
               </div>
             ))}

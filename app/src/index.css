@@ -727,3 +727,18 @@ summary::-webkit-details-marker {
     min-height: 40px;
   }
 }
+
+/* Overview on phones: the start-here steps stay compact so the live cards
+   below them are reachable without a long scroll; each step keeps its own
+   button, one row each. */
+@media (max-width: 640px) {
+  .rg-step {
+    padding: 12px 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rg-step__text {
+    display: none;
+  }
+}
