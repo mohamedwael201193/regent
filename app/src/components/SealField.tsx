@@ -196,6 +196,13 @@ export function SealField({ className }: { className?: string }) {
     ro.observe(cv.parentElement!);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      // Seal scrolled out of view: drop the tooltip, never show a stale
+      // byte when it comes back (J2-R3-B2).
+      if (!e.isIntersecting) {
+        hoverRef.current = null;
+        tipRef.current = null;
+        setTip(null);
+      }
     });
     io.observe(cv);
     if (still) {
@@ -272,6 +279,20 @@ export function SealField({ className }: { className?: string }) {
       );
     }
   };
+
+  // J2-R3-B2: a tooltip that survives scrolling shows a stale byte — the
+  // cell under the cursor moved, but the readout still names the old one
+  // (byte #325 persisted after a 200 px scroll). Any scroll clears the
+  // hover readout immediately, and so does the seal leaving the viewport.
+  useEffect(() => {
+    const clear = () => {
+      hoverRef.current = null;
+      tipRef.current = null;
+      setTip(null);
+    };
+    window.addEventListener('scroll', clear, { capture: true, passive: true });
+    return () => window.removeEventListener('scroll', clear, { capture: true });
+  }, []);
 
   const onLeave = () => {
     // After a touch tap Chromium fires pointerleave when the touch ends —
