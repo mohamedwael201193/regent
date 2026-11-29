@@ -159,6 +159,14 @@ export function innerVoteV1beta1(voter: string, proposalId: bigint, option: Vote
   );
 }
 
+/**
+ * MsgExec: the grantee (agent) executes inner messages. There is NO granter
+ * field in the proto — x/authz matches the grant by
+ * (msg.signers[0], grantee, MsgTypeURL(msg)), i.e. the granter is whoever
+ * SIGNS the outer tx. Do NOT add a granter parameter here: a 3-arg form
+ * silently mis-encodes (the inner array lands in the wrong slot) and the
+ * signer chokes with "object.msgs?.map is not a function" (seen in PR5).
+ */
 export function execMsg(grantee: string, inner: Any[]): EncodeObject {
   return {
     typeUrl: T.Exec,

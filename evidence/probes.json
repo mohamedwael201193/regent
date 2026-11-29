@@ -161,6 +161,53 @@
       "errorText": "fetch failed (VM egress proxy blocks ntfy.sh: curl CONNECT tunnel failed, 403; probe error: fetch failed)",
       "decision": "Not proven from this VM: the egress proxy blocks ntfy.sh. Re-run from an unproxied machine, or skip alerting per the plan fallback (skip).",
       "at": "2026-11-29T00:01:27.101Z"
+    },
+    {
+      "id": "PR5",
+      "question": "Simulate a failing MsgExec: does the response carry the authz error text (no broadcast, no fee)?",
+      "procedure": "offline-sign MsgExec(inner MsgSend granter->stranger, no grant) with probe account; POST TxRaw base64 to /cosmos/tx/v1beta1/simulate",
+      "result": "PARTIAL",
+      "txHashes": [],
+      "errorText": "{\"http\":500,\"logHead\":\"\",\"err\":\"empty address string is not allowed with gas used: '4429'\"}",
+      "decision": "Simulate did not return an authz verdict yet (probe account unfunded/unregistered — the chain likely stopped earlier). Re-run after the faucet claim; until then the campaign uses real broadcasts only and LIVE dry-run stays hidden.",
+      "extra": {
+        "http": 500,
+        "gasInfo": null,
+        "resultCode": null,
+        "logHead": "",
+        "err": "empty address string is not allowed with gas used: '4429'",
+        "accountNumber": "0",
+        "sequence": "0"
+      },
+      "at": "2026-11-29T00:06:47.373Z"
+    },
+    {
+      "id": "PR8",
+      "question": "PQ multisig granter: can MsgRegisterPQCMultisig be built without the release binary?",
+      "procedure": "runtime check for an SDK builder; read the proto definition from qorechain/qorechain-core via gh api; GET /qorechain/pqc/v1/multisig/{probe}",
+      "result": "PARTIAL",
+      "txHashes": [],
+      "errorText": "",
+      "decision": "Lighter path VERIFIED at the definition level: the message is public in qorechain-core multisig.proto, the REST route is live, and the SDK has no builder (as the plan expected). The binary is NOT needed for the message. Live registration (classical 2-of-3 multisig + register tx) still needs funded member accounts — it runs as PR8-live after the faucet claims. The binary download is NOT approved and NOT needed on this path.",
+      "extra": {
+        "sdkHasBuilder": false,
+        "multisigRoute": {
+          "found": false,
+          "multisig": null
+        },
+        "protoRepo": "qorechain/qorechain-core",
+        "protoFile": "proto/qorechain/pqc/v1/multisig.proto",
+        "message": "MsgRegisterPQCMultisig { sender, algorithm_id, threshold, public_keys[] }",
+        "typeUrl": "/qorechain.pqc.v1.MsgRegisterPQCMultisig",
+        "binary": {
+          "file": "qorechaind-v3.2.7-b3-linux-amd64.tar.gz",
+          "bytes": 99472930,
+          "sha256": "d4b2f166a75900d2354759b067b3e21c6fbd96003ac056163791cf4b7fb242b5",
+          "source": "docs.qorechain.io version history (v3.2.7)",
+          "downloadApproved": false
+        }
+      },
+      "at": "2026-11-29T00:02:18.971Z"
     }
   ]
 }

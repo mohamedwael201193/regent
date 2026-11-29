@@ -46,6 +46,7 @@ describe('msgs', () => {
     const e = execMsg(AGENT, [innerSend(OWNER, PAYEE, 500_000n)]);
     expect(e.typeUrl).toBe(T.Exec);
     const ed = decode.exec(e.value as Uint8Array);
+    // MsgExec has no granter field: the granter is the outer tx signer.
     expect(ed.grantee).toBe(AGENT);
     expect(ed.msgs[0].typeUrl).toBe(T.Send);
   });
