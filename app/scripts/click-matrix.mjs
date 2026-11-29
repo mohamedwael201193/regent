@@ -35,6 +35,10 @@ async function clickables(page) {
       tag: el.tagName.toLowerCase(),
       name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 70),
       disabled: el.disabled === true,
+      // Read the toggle state here, atomically with the list: a locator
+      // getAttribute on the fresh load can starve when the page re-renders
+      // under it (the /lab broadcast timeout in the last run).
+      pressed: el.getAttribute('aria-pressed'),
     }));
   });
 }
@@ -116,9 +120,9 @@ for (const [vpName, vp, mobile] of [
         // bug — the summary clicks fine directly).
         const el = page.locator('button:visible, summary:visible').nth(i);
         // An already-active toggle (e.g. the agent feed's "All" filter) has
-        // nothing to do when clicked — that is correct, not a NO-OP.
-        const pressed = await el.getAttribute('aria-pressed');
-        if (pressed === 'true') {
+        // nothing to do when clicked — that is correct, not a NO-OP. The
+        // state comes from the collected item, not a fresh locator read.
+        if (item.pressed === 'true') {
           r.buttons.push({ ...item, result: 'already-active' });
           continue;
         }

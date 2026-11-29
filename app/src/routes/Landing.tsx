@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
+import { MechanismFlow } from '../components/MechanismFlow';
 import { Nav } from '../components/Nav';
 import { SealField } from '../components/SealField';
 import { TxLink } from '../components/TxLink';
@@ -196,9 +197,10 @@ export function Landing() {
     <div>
       <Nav />
       <main id="main" tabIndex={-1}>
-      {/* 1 · Artefact hero */}
-      <header id="top" style={{ position: 'relative', padding: '130px var(--rg-gut) 60px', overflow: 'hidden' }}>
-        <Lattice variant="paper" intensity={0.7} />
+      {/* 1 · Artefact hero — the generated paper backdrop (hero-bg.webp,
+          text-free, palette-locked) replaces the lattice here; the paper
+          colour underneath means the hero is never an empty ground. */}
+      <header id="top" style={{ position: 'relative', padding: '130px var(--rg-gut) 60px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-bg.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 40, alignItems: 'center' }}>
           <div>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="" />
@@ -206,6 +208,8 @@ export function Landing() {
               Regent is an AI agent with its own post-quantum key. It pays your bills,
               compounds your staking and votes in governance for you — and cannot do
               anything your chain-enforced grants do not allow, even if its key is stolen.
+              The seal is built from the real grant and refusal transactions: every cell,
+              one byte. Hover a cell to inspect it.
             </p>
             <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
               <Magnetic>
@@ -228,12 +232,9 @@ export function Landing() {
           </div>
           <div>
             <SealField className="" />
-            <p style={{ fontSize: 14, color: '#6b7280', lineHeight: 1.6, maxWidth: 420, margin: '8px auto 0', textAlign: 'center' }}>
-              <Tag kind="RECORDED" title="Bytes rooted in recorded transactions" /> Each cell is one
-              byte rooted in the real grant and refusal transactions. Hover a cell to inspect it.
-            </p>
           </div>
         </div>
+        <MechanismFlow />
       </header>
 
       {/* 2 · Big-number strip */}

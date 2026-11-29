@@ -117,10 +117,17 @@ body {
   font-size: 16px;
   white-space: nowrap;
   line-height: 1.2;
-  transition: color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease), background-color 0.35s var(--rg-ease);
+  transition: color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease), background-color 0.35s var(--rg-ease), transform 0.15s ease;
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
+}
+/* taste-skill rule 5: buttons step on hover and press on click. */
+.rg-btn:hover {
+  transform: translateY(-1px);
+}
+.rg-btn:active {
+  transform: translateY(0) scale(0.98);
 }
 .rg-btn::before {
   content: '';
@@ -381,6 +388,62 @@ body {
    header when jumped to by keyboard or anchor (focus-not-obscured). */
 :where(section, footer, main)[id] {
   scroll-margin-top: 96px;
+}
+/* ---- mechanism flow (hero diagram) ---- */
+/* The connector line draws itself in on load; the pulse dot travels it
+   forever (taste-skill: small diagram visuals, pulses along the lines). */
+.rg-flow-line {
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+  animation: rg-flow-draw 1.1s ease-out 0.2s forwards;
+}
+@keyframes rg-flow-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rg-flow-pulse {
+  animation: rg-flow-pulse 2.7s linear infinite;
+}
+@keyframes rg-flow-pulse {
+  0% {
+    cx: 6;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    cx: 50;
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) {
+  /* The flow stacks vertically; each connector rotates to a vertical line
+     and the pulse travels down it, centred between the stacked steps. */
+  .rg-flow > div {
+    flex-direction: column;
+  }
+  .rg-flow-conn-wrap {
+    justify-content: center;
+    padding: 6px 0 !important;
+  }
+  .rg-flow-conn {
+    transform: rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-flow-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .rg-flow-pulse {
+    animation: none;
+    opacity: 0;
+  }
 }
 .rg-rise-mask {
   display: inline-block;

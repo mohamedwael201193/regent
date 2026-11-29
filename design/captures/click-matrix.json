@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:12:24.736Z",
+  "generatedAt": "2026-11-29T03:10:48.605Z",
   "viewports": {
     "desktop": {
       "routes": {
@@ -9,34 +9,44 @@
               "tag": "summary",
               "name": "What if the agent key is stolen?",
               "disabled": false,
-              "result": "click-failed: locator.click: Timeout 5000ms exceeded."
+              "pressed": null,
+              "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "What if the model is prompt-injected?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "Is this mainnet money?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "Why no contract or vault?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "What does the AI do that rules cannot?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -60,11 +70,6 @@
             {
               "href": "/lab",
               "text": "Lab",
-              "result": "internal"
-            },
-            {
-              "href": "/owner",
-              "text": "Open the owner consoleOwner console→",
               "result": "internal"
             },
             {
@@ -158,16 +163,23 @@
               "tag": "button",
               "name": "Collapse sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Dismiss the start-here card",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -175,32 +187,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             },
             {
@@ -244,76 +256,107 @@
               "tag": "button",
               "name": "Expand sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Create a new key",
               "disabled": false,
-              "result": "NO-OP"
+              "pressed": null,
+              "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Restore from 24 words",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Let Regent act",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Panic: revoke all",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Approve — sign the payment",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Deny — record a local note",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Approve — sign the payment",
+              "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Deny — record a local note",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Copy the agent address to top up",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "",
@@ -321,32 +364,32 @@
             },
             {
               "href": "/app",
-              "text": "▦",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗",
+              "text": "",
               "result": "internal"
             }
           ],
@@ -360,58 +403,72 @@
               "tag": "button",
               "name": "Collapse sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "All",
               "disabled": false,
-              "result": "text-changed"
+              "pressed": "true",
+              "result": "already-active"
             },
             {
               "tag": "button",
               "name": "Pay",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Stake",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Vote",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Refused",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Flagged",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Tamper one byte (test)",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Read the full reasoning",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -419,32 +476,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             },
             {
@@ -468,6 +525,11 @@
               "result": "external-ok"
             },
             {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
               "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
               "text": "4D4E0C…EC35 ↗",
               "result": "external-ok"
@@ -475,11 +537,6 @@
             {
               "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
               "text": "9E61D0…632A ↗",
-              "result": "external-ok"
-            },
-            {
-              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
-              "text": "6FFFCB…2B05 ↗",
               "result": "external-ok"
             }
           ],
@@ -493,10 +550,16 @@
               "tag": "button",
               "name": "Expand sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "",
@@ -504,32 +567,32 @@
             },
             {
               "href": "/app",
-              "text": "▦",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗",
+              "text": "",
               "result": "internal"
             },
             {
@@ -553,70 +616,86 @@
               "tag": "button",
               "name": "Collapse sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -624,38 +703,43 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             },
             {
               "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
               "text": "77652E…7B8B ↗",
               "result": "external-ok"
+            },
+            {
+              "href": "/policy",
+              "text": "Policy page",
+              "result": "internal"
             },
             {
               "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
@@ -713,46 +797,93 @@
               "tag": "button",
               "name": "Expand sidebar",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Fire the forced transfer",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "",
@@ -760,32 +891,32 @@
             },
             {
               "href": "/app",
-              "text": "▦",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓",
+              "text": "",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗",
+              "text": "",
               "result": "internal"
             },
             {
@@ -828,48 +959,54 @@
               "tag": "button",
               "name": "Menu",
               "disabled": false,
-              "result": "click-failed: locator.click: Timeout 5000ms exceeded."
+              "pressed": null,
+              "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "What if the agent key is stolen?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "What if the model is prompt-injected?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "Is this mainnet money?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "Why no contract or vault?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
               "name": "What does the AI do that rules cannot?",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
             {
-              "href": "/",
-              "text": "Regent",
+              "href": "#main",
+              "text": "Skip to content",
               "result": "internal"
             },
             {
-              "href": "/owner",
-              "text": "Open the owner consoleOwner console→",
+              "href": "/",
+              "text": "Regent",
               "result": "internal"
             },
             {
@@ -973,10 +1110,16 @@
               "tag": "button",
               "name": "Dismiss the start-here card",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1014,32 +1157,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
@@ -1053,70 +1196,100 @@
               "tag": "button",
               "name": "Create a new key",
               "disabled": false,
-              "result": "NO-OP"
+              "pressed": null,
+              "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Restore from 24 words",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Edit",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Let Regent act",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Panic: revoke all",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Approve — sign the payment",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Deny — record a local note",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Approve — sign the payment",
+              "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Deny — record a local note",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Copy the agent address to top up",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1124,32 +1297,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
@@ -1163,52 +1336,65 @@
               "tag": "button",
               "name": "All",
               "disabled": false,
-              "result": "NO-OP"
+              "pressed": "true",
+              "result": "already-active"
             },
             {
               "tag": "button",
               "name": "Pay",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Stake",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Vote",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Refused",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Flagged",
               "disabled": false,
+              "pressed": "false",
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Tamper one byte (test)",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Read the full reasoning",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1235,6 +1421,11 @@
               "result": "external-ok"
             },
             {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
               "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
               "text": "4D4E0C…EC35 ↗",
               "result": "external-ok"
@@ -1245,38 +1436,33 @@
               "result": "external-ok"
             },
             {
-              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
-              "text": "6FFFCB…2B05 ↗",
-              "result": "external-ok"
-            },
-            {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
@@ -1287,6 +1473,11 @@
         "/policy": {
           "buttons": [],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1304,32 +1495,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
@@ -1343,64 +1534,79 @@
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Re-check now",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1410,6 +1616,11 @@
               "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
               "text": "77652E…7B8B ↗",
               "result": "external-ok"
+            },
+            {
+              "href": "/policy",
+              "text": "Policy page",
+              "result": "internal"
             },
             {
               "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
@@ -1458,32 +1669,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
@@ -1497,40 +1708,86 @@
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Simulate the attempt",
               "disabled": false,
+              "pressed": null,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Broadcast for a real hash",
+              "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "button",
               "name": "Fire the forced transfer",
               "disabled": false,
+              "pressed": null,
               "result": "text-changed"
             }
           ],
           "links": [
+            {
+              "href": "#main",
+              "text": "Skip to content",
+              "result": "internal"
+            },
             {
               "href": "/",
               "text": "Regent",
@@ -1563,32 +1820,32 @@
             },
             {
               "href": "/app",
-              "text": "▦Overview",
+              "text": "Overview",
               "result": "internal"
             },
             {
               "href": "/owner",
-              "text": "◈Owner",
+              "text": "Owner",
               "result": "internal"
             },
             {
               "href": "/agent",
-              "text": "≡Agent",
+              "text": "Agent",
               "result": "internal"
             },
             {
               "href": "/policy",
-              "text": "§Policy",
+              "text": "Policy",
               "result": "internal"
             },
             {
               "href": "/judges",
-              "text": "✓Judges",
+              "text": "Judges",
               "result": "internal"
             },
             {
               "href": "/lab",
-              "text": "⚗Lab",
+              "text": "Lab",
               "result": "internal"
             }
           ],
