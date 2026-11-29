@@ -379,7 +379,7 @@ export function Landing() {
             { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
             { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'AS WRITTEN' as const },
             { to: 0, label: 'QOR that can ever reach an address outside the list', tag: 'RECORDED' as const },
-            { to: 1, label: 'recorded MsgGrant in the cited grant tx — 0.1 QOR send-only, expired 29 Nov 2026', tag: 'RECORDED' as const },
+            { to: 4, label: 'recorded MsgGrants in the cited grant tx — all four powers, expiring 17 Dec 2026', tag: 'RECORDED' as const },
           ].map((s) => (
             <div key={s.label} style={{ background: '#F6F4EF', padding: '28px 24px' }}>
               <div className="rg-nums" style={{ fontSize: 44, fontWeight: 800, letterSpacing: '-0.02em' }}>
@@ -462,8 +462,7 @@ export function Landing() {
                     The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
                     <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
                     <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
-                    Recorded on chain so far: a single 0.1 QOR MsgGrant, expired 29 Nov 2026 —
-                    1 of the 4 powers; the other three are the mandate as written until signed.
+                    Recorded on chain: all 4 powers, signed by the current owner in one transaction on 29 Nov 2026.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
@@ -561,7 +560,7 @@ export function Landing() {
                 line states what the cited tx actually holds (J2-R3-N2). */}
             <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.8, margin: 0, color: '#F6F4EF' }}>
               {`$ node scripts/reverify.mjs
-grant tx        code 0 · one MsgGrant, 0.1 QOR, expired 29 Nov 2026
+grant tx        code 0 · earlier identity, one MsgGrant, 0.1 QOR, expired 29 Nov 2026
 allowed pay     code 0
 stranger pay    code 4 · refused
 over-limit pay  code 5 · refused
@@ -609,9 +608,7 @@ post-revoke     code 2 · refused
           </div>
           <p style={{ marginTop: 12 }}>
             <Tag kind="AS WRITTEN" /> Bounds from the mandate as written (build plan §2.3).
-            The grant tx recorded on chain so far holds a single 0.1 QOR MsgGrant,
-            expired 29 Nov 2026 — the full four-grant mandate is granted from the
-            owner console when the owner re-grants.
+            The current owner's grant tx holds all four MsgGrants and expires 17 Dec 2026.
           </p>
         </div>
       </section>
@@ -700,7 +697,7 @@ post-revoke     code 2 · refused
                 grant without repeating the hash, and the line states what
                 the recorded tx actually holds (J2-R3-N2). */}
             <p className="rg-mono" style={{ color: '#7d8894', fontSize: 13, margin: '0 0 28px' }}>
-              Recorded grant: one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
+              Earlier identity's grant (history): one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
               <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
             </p>
             <Link className="rg-btn rg-btn--light" to="/owner">

@@ -88,8 +88,7 @@ export function Overview() {
           </p>
           <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
             Total payment budget to listed payees. Staking up to 20 QOR with Graviton.
-            Four grants, expiring 17 Dec 2026 — the mandate as written. Recorded on
-            chain so far: one 0.1 QOR MsgGrant, expired 29 Nov 2026.
+            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed by the current owner on 29 Nov 2026.
           </p>
           <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/owner" style={{ marginTop: 14 }}>
             Open the owner console →

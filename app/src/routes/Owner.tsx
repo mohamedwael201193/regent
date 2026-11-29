@@ -94,7 +94,7 @@ export function Owner() {
   // and the recipient of the mined pay tx 6B261D…8140 (0.04 QOR, code 0,
   // height 10890452) — not a placeholder. The old zero-padded
   // qor1rent/qor1alice addresses were placeholders, never real accounts.
-  const [payees, setPayees] = useState('qor12kkvs9gplrqec0knklh9wqppgsqar8p9nj2v6r');
+  const [payees, setPayees] = useState('qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns');
   const [validators, setValidators] = useState('qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y');
   const [escalations, setEscalations] = useState<LogEntry[]>([]);
   const [denied, setDenied] = useState<string[]>([]);
@@ -554,7 +554,7 @@ export function Owner() {
             sentence attached to the heading, not an orphaned chip. */}
         <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
           <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
-          1 of 4 powers on chain — a single 0.1 QOR send-only MsgGrant, expired 29 Nov 2026. The other three are the mandate as written.
+          4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
           {grants.map((g) => (
@@ -576,9 +576,9 @@ export function Owner() {
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
-            A single 0.1 QOR MsgGrant (send-only), expired 29 Nov 2026. The four
-            grants above are the mandate as written — sign them from this console
-            (“Let Regent act”) to put them on chain.
+            Four MsgGrants in one hybrid transaction (BF9859F9…), signed by the current
+            owner on 29 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
+            (“Let Regent act”) when they need renewing.
           </p>
         </div>
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>

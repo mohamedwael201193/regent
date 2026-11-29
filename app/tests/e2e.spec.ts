@@ -83,7 +83,7 @@ test('owner buttons answer visibly with no key unlocked, and Rent is pre-filled'
   await page.goto('/owner?nolenis', { waitUntil: 'domcontentloaded' });
   // D2 fix-back R2: the Pay card's "to Rent" has its payee listed —
   // Rent's real address from the recorded grant / mined pay tx.
-  await expect(page.getByLabel('Payee addresses')).toHaveValue('qor12kkvs9gplrqec0knklh9wqppgsqar8p9nj2v6r');
+  await expect(page.getByLabel('Payee addresses')).toHaveValue('qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns');
   // "Let Regent act" with no key: a visible answer under the button,
   // not silence and not only a top-of-page banner.
   await page.getByRole('button', { name: 'Let Regent act' }).click();
