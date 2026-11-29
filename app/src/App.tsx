@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import { setLenis } from './lib/scroll';
 import { AppShell } from './components/AppShell';
 import { Landing } from './routes/Landing';
 // Eager imports, NO lazy routes, NO Suspense "Loading…" fallback (harsh
@@ -41,6 +42,10 @@ export function App() {
     if (!noLenis) {
       // Lenis smooths wheel/touch scrolling only.
       lenis = new Lenis({ lerp: 0.1 });
+      // J2-R5-N2: Lab + Owner scroll through scrollToElement, which needs
+      // this instance instead of calling native scrollIntoView (Lenis
+      // drags a native jump back to its own target).
+      setLenis(lenis);
       const raf = (t: number) => {
         // Idle skip (J2-R3-B4): the loop used to run a full smooth-scroll
         // step every frame forever, even at rest — pure main-thread cost
@@ -83,6 +88,7 @@ export function App() {
       document.removeEventListener('click', onClick);
       cancelAnimationFrame(r);
       lenis?.destroy();
+      setLenis(null);
     };
   }, []);
 

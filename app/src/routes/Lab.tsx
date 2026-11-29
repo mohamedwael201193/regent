@@ -3,6 +3,7 @@ import { RefusedCard } from '../components/DecisionCard';
 import { Tag } from '../components/bits';
 import { TxLink } from '../components/TxLink';
 import { useSnapshot } from '../lib/useSnapshot';
+import { scrollToElement } from '../lib/scroll';
 
 const ATTEMPTS = [
   { id: 'a', label: 'Pay a stranger', detail: 'Send 1 QOR from the drill agent to an address outside the drill allow-list.' },
@@ -73,7 +74,10 @@ export function Lab() {
   }, [toast]);
   const scrollToId = (id: string) => {
     requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      // J2-R5-N2: Lenis owns window scroll — a native scrollIntoView here
+      // was dragged back to Lenis's target after real wheel scrolling.
+      const el = document.getElementById(id);
+      if (el) scrollToElement(el, 'nearest');
     });
   };
 

@@ -6,6 +6,8 @@ import { hashPolicyMarkdown } from '../../../packages/core/src/policy';
 import { worstCaseSentences } from  './worstCase';
 import { safeText, truncate } from  './sanitize';
 import { parseLog, recomputeHash, verifyEntry } from  './verifyLog';
+import { scrollToElement, setLenis } from './scroll';
+import type Lenis from 'lenis';
 import { FIXTURE_PUBLIC_KEY_HEX } from  './fixtureKey';
 import fs from 'node:fs';
 
@@ -68,6 +70,21 @@ G1. Vote YES on testnet housekeeping only.`;
     expect(hash).toBe(hashPolicyMarkdown(POLICY_MD));
     expect(buildPolicyMemo(hash)).toBe(`regent-policy:v1:${hash}`);
   });
+  it('a trailing unrecognized prose line moves the hash; comments and trailing blank lines do not (J2-R5-N1)', async () => {
+    // J2-R5-N1 reported a trailing `# probe note` leaving the hash at
+    // ebe6c42e… — not reproducible: the prose is hashed verbatim, so the
+    // line moves it (browser and core agree). Pin that, plus the two
+    // inputs that genuinely do not move it: front-matter comments are
+    // stripped by the YAML-subset parser, and trailing newlines are
+    // trimmed before hashing. The page copy now says exactly this.
+    const base = await policyHash(parsePolicy(POLICY_MD));
+    expect(base).toBe('ebe6c42e72a7de4466d656cd50abddc18884dab75c70569f109a5d89b2d9680c');
+    const probed = await policyHash(parsePolicy(`${POLICY_MD}\n# probe note`));
+    expect(probed).not.toBe(base);
+    expect(probed).toBe(hashPolicyMarkdown(`${POLICY_MD}\n# probe note`));
+    expect(await policyHash(parsePolicy(`${POLICY_MD}\n\n`))).toBe(base);
+    expect(await policyHash(parsePolicy(POLICY_MD.replace('regent_policy: 1', 'regent_policy: 1 # version')))).toBe(base);
+  });
 });
 
 describe('worst-case maths', () => {
@@ -119,5 +136,48 @@ describe('signed log verification', () => {
     const tampered = { ...entries[3], why: `${entries[3].why} (tampered)` };
     const v = await verifyEntry(tampered, entries[2].hash, FIXTURE_PUBLIC_KEY_HEX);
     expect(v.status).toBe('hash-mismatch');
+  });
+});
+
+describe('lenis-aware scrolling (J2-R5-N2)', () => {
+  const fakeEl = (rect: { top: number; bottom: number; height: number }, native: unknown[]) =>
+    ({
+      scrollIntoView: (o: unknown) => native.push(o),
+      getBoundingClientRect: () => rect,
+    }) as unknown as HTMLElement;
+
+  it('falls back to native smooth scrollIntoView when Lenis is absent', () => {
+    const native: unknown[] = [];
+    setLenis(null);
+    scrollToElement(fakeEl({ top: 0, bottom: 100, height: 100 }, native), 'nearest');
+    expect(native).toEqual([{ behavior: 'smooth', block: 'nearest' }]);
+  });
+  it('routes through lenis.scrollTo when Lenis is present, never native', () => {
+    const native: unknown[] = [];
+    const lenisCalls: unknown[][] = [];
+    const fakeLenis = { scrollTo: (...a: unknown[]) => lenisCalls.push(a) } as unknown as Lenis;
+    setLenis(fakeLenis);
+    try {
+      scrollToElement(fakeEl({ top: 0, bottom: 100, height: 100 }, native), 'center');
+      expect(native).toEqual([]);
+      expect(lenisCalls).toHaveLength(1);
+    } finally {
+      setLenis(null);
+    }
+  });
+  it('nearest is a no-op when the element is already fully visible', () => {
+    const native: unknown[] = [];
+    const lenisCalls: unknown[][] = [];
+    const fakeLenis = { scrollTo: (...a: unknown[]) => lenisCalls.push(a) } as unknown as Lenis;
+    (globalThis as Record<string, unknown>).window = { innerHeight: 800, scrollY: 0 };
+    setLenis(fakeLenis);
+    try {
+      scrollToElement(fakeEl({ top: 10, bottom: 100, height: 90 }, native), 'nearest');
+      expect(native).toEqual([]);
+      expect(lenisCalls).toEqual([]);
+    } finally {
+      setLenis(null);
+      delete (globalThis as Record<string, unknown>).window;
+    }
   });
 });

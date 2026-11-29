@@ -10,6 +10,7 @@ import { parsePolicy, policyHash } from '../lib/policy';
 import { POLICY_MD } from '../lib/policyText';
 import { fetchAccountInfo, ProxyBroadcaster } from '../lib/browserSigning';
 import { useSnapshot } from '../lib/useSnapshot';
+import { scrollToElement } from '../lib/scroll';
 import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock, vaultUnlockedMnemonic } from '../lib/vault';
 import { worstCaseSentences } from '../lib/worstCase';
 import { FIXTURE_AGENT } from '../lib/fixtureKey';
@@ -74,11 +75,19 @@ export function Owner() {
   const escalationMsgRef = useRef<HTMLDivElement>(null);
   const showMandateMsg = (msg: string) => {
     setMandateMsg(msg);
-    window.setTimeout(() => mandateMsgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    // J2-R5-N2: via Lenis when it exists — native scrollIntoView was
+    // dragged back to Lenis's target after real wheel scrolling.
+    window.setTimeout(() => {
+      const el = mandateMsgRef.current;
+      if (el) scrollToElement(el, 'nearest');
+    }, 50);
   };
   const showEscalationMsg = (msg: string) => {
     setEscalationMsg(msg);
-    window.setTimeout(() => escalationMsgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    window.setTimeout(() => {
+      const el = escalationMsgRef.current;
+      if (el) scrollToElement(el, 'nearest');
+    }, 50);
   };
   // Pre-filled with the recorded payee (D2 fix-back R2): Rent's real
   // address is the send allow-list of the recorded grant tx 77652E…7B8B
@@ -258,11 +267,13 @@ export function Owner() {
   const editGrant = (kind: string) => {
     setError('');
     if (kind === 'send') {
-      payeesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const el = payeesRef.current;
+      if (el) scrollToElement(el, 'center');
       payeesRef.current?.focus({ preventScroll: true });
       setNotice('Edit the payee list below, then sign the whole new list with “Let Regent act”.');
     } else if (kind === 'stake') {
-      validatorsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const el = validatorsRef.current;
+      if (el) scrollToElement(el, 'center');
       validatorsRef.current?.focus({ preventScroll: true });
       setNotice('Edit the validator list below, then sign the whole new list with “Let Regent act”.');
     } else {
