@@ -66,3 +66,57 @@ Desktop sidebar (256px / 76px rail) · mobile bottom tab bar (Owner, Agent,
 Policy, Judges, Lab) · `/app` overview with a 3-step StartHere card.
 Owner key vault: WebCrypto PBKDF2 (600k) + AES-GCM in IndexedDB, 15-minute
 in-memory unlock, never localStorage, never in any request body.
+
+## Visual world (2026-11-29) — "The Four Rings"
+One world, committed, drawn from the six user references (2026-11-29 design bar).
+Regent's claim: an AI agent holds an ML-DSA key with EXACTLY 4 owner-granted
+permissions (pay allowlisted addresses, stake at allowlisted validators,
+withdraw rewards, vote). The world that embodies it:
+
+**Four concentric stipple rings around the key.** The Mandate Seal — the key
+cut from real grant/refusal transaction bytes — sits at the centre, and four
+rings radiate from it, one per permission (PAY · STAKE · CLAIM · VOTE). Every
+dot in every ring is placed by a real byte: the rings are stipple/dot-art
+rendered live from the recorded grant hash
+`77652EC1…17B8B`, the refusal hash `DF91D0E7…EB9423` and the decision-log
+entries (SHA-256 stream, deterministic — the same bytes the chain verified).
+Data drawn as art, Regent's own, impossible to clone.
+
+Why this world, and what each reference gave it:
+- Ref 2 (cyan ASCII angel in targeting circles): the composition — a sacred
+  figure at the centre of concentric targeting circles, code drawn as the
+  figure. Regent's figure is the key, its circles are the four permissions.
+- Ref 6 (stippled blue ripples, lone figure at the centre): the texture —
+  stipple dots radiating outward from a single centre. Regent's ripples are
+  the permissions radiating from the key; the dot density of a ring is the
+  byte stream of that permission's grant.
+- Ref 1 (ASCII/dot-art digit mountains on cream): the proof that data-as-art
+  works on a light paper ground at huge scale, and the bar for type — HUGE,
+  centred, one line carrying the claim, no clutter around it.
+- Ref 3 (real dashboard over a blurred backdrop): REJECTED for the hero. The
+  owner console is the product to use, not a picture to show — a screenshot
+  hero would duplicate the real console and could carry no real bytes.
+- Ref 4 (one cinematic image IS the argument): REJECTED as the hero. The
+  skull/nun is Sentry's argument ("we see nothing"), not Regent's; a
+  generated image cannot be byte-true to the mandate, and Regent's argument
+  is verifiability, not mood.
+- Ref 5 (pantheon + workflow dashboard): REJECTED. Timelessness is not
+  Regent's claim — enforceability is. No classical backdrop, no borrowed
+  grandeur.
+
+Rules of the world (hard):
+- Paper ground `#F6F4EF`, ink dots, ONE thin flat regent `#5B3DF5` ring line
+  per permission boundary — purple only as a flat accent, never a gradient,
+  glow or wash (brand lock above).
+- Hero: full-bleed rings canvas behind huge centred type
+  (`clamp(54px, 9.5vw, 108px)`), one sub-line, two buttons, the Seal at the
+  centre of the rings. Nothing else in the first screen.
+- No generated raster imagery anywhere on the site. The previous hero
+  backdrop (`hero-bg.webp`, a generated paper texture) is DELETED — the live
+  data-art replaces it, and the hero is never bare because the rings + seal
+  are drawn from real bytes on every load. `og.png` / `og.svg` / `seal.svg`
+  are kept: they are on-palette brand assets carrying real tx hashes and the
+  seal mark, not filler.
+- Every other image on the site is audited against the same bar: deliberate,
+  sharp, on-palette, making the product felt — anything that does not earn
+  its place is deleted. No filler imagery, no stock, no second visual world.
