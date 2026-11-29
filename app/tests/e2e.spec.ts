@@ -88,7 +88,8 @@ test('lab broadcast button reports the missing drill keys honestly', async ({ pa
   // the page intro, so an unscoped getByText resolves to 2 elements and
   // Playwright strict mode fails the test (J2-R3-B9).
   await expect(page.locator('#lab-broadcast-a')).toContainText('The drill keys are not published yet', { timeout: 10_000 });
-  // no invented hash: the attempt's result never claims a mined refusal
-  const card = page.locator('article', { has: page.getByTestId('lab-broadcast-a') });
-  await expect(card.locator('p[role="status"]').last()).not.toContainText('Mined refusal');
+  // no invented hash: the attempt's result never claims a mined refusal.
+  // The result panel is a <div role="status"> (id lab-broadcast-a), not a
+  // <p role="status"> — the earlier locator matched nothing in the article.
+  await expect(page.locator('#lab-broadcast-a')).not.toContainText('Mined refusal');
 });
