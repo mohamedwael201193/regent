@@ -14,7 +14,9 @@ async function restJson(path: string): Promise<unknown> {
   // No explicit Accept header: with one, vite preview skips its SPA fallback
   // and answers 404 for /api/*; without one it serves index.html, which the
   // content-type guard below rejects so callers fall back to the snapshot.
-  const res = await fetch(`/api/rest${path}`);
+  // 15 s timeout: a hung upstream used to hang the caller forever (harsh
+  // review R1 — the /judges first-visit hang had a fetch with no timeout).
+  const res = await fetch(`/api/rest${path}`, { signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`REST ${res.status} for ${path}`);
   const type = res.headers.get('content-type') ?? '';
   if (!type.includes('json')) throw new Error(`REST ${path} returned ${type || 'non-JSON'}`);

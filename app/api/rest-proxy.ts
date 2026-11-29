@@ -1,4 +1,10 @@
-// GET-only REST proxy to the QoreChain testnet REST endpoint (plan 4).
+// GET-only REST proxy to the QoreChain testnet REST endpoint.
+// Static file (not a [...path] catch-all): the catch-all
+// app/api/rest/[...path].ts never routed in production — Vercel answered
+// platform 404 (NOT_FOUND) for every /api/rest/* path while the static
+// health.ts / rpc.ts next to it served fine. This file is reached by an
+// explicit rewrite in vercel.json (root and app):
+//   /api/rest/(.*) -> /api/rest-proxy?path=/$1
 // Forwards only allow-listed path prefixes to UPSTREAM_REST_URL, with size
 // caps and cache headers. No credentials are attached; no key material is
 // ever accepted or logged here. A POST to exactly
@@ -59,19 +65,23 @@ export default async function handler(req: any, res: any): Promise<void> {
     return;
   }
   const rawUrl = String(req.url ?? '');
+  // The rewrite passes the upstream path as ?path=/cosmos/... ; any other
+  // query params on the original request are forwarded, minus `path`.
+  // Parse the query from the raw URL (callers/tests may carry it only
+  // there, not in req.query).
+  const rawPath = req.query?.path;
+  const pathStr = Array.isArray(rawPath) ? `/${rawPath.join('/')}` : String(rawPath ?? '');
+  // Keep empty/dot segments for validation (badPath rejects them) — only
+  // the leading empty from the leading slash is dropped.
+  const segments = pathStr.split('/').slice(pathStr.startsWith('/') ? 1 : 0);
   const qIndex = rawUrl.indexOf('?');
-  const query = qIndex >= 0 ? rawUrl.slice(qIndex + 1) : '';
+  const forwarded = new URLSearchParams(qIndex >= 0 ? rawUrl.slice(qIndex + 1) : '');
+  forwarded.delete('path');
+  const query = forwarded.toString();
   if (query.length > MAX_QUERY_CHARS) {
     json(res, 400, { error: 'query string over 1 KB' });
     return;
   }
-  const segments = (
-    Array.isArray(req.query?.path)
-      ? req.query.path
-      : req.query?.path !== undefined
-        ? [req.query.path]
-        : []
-  ).map(String);
   const path = `/${segments.join('/')}`;
   const pathProblem = badPath(rawUrl, segments);
   if (pathProblem) {

@@ -3,7 +3,7 @@
 // shape and truthfulness, not a green state: with no grants/float/log yet,
 // health must report 503 with the right failing checks.
 import { describe, expect, it } from 'vitest';
-import restHandler, { isAllowedRestPath } from './rest/[...path].js';
+import restHandler, { isAllowedRestPath } from './rest-proxy.js';
 import rpcHandler, { isAllowedRpcMethod } from './rpc.js';
 import healthHandler from './health.js';
 

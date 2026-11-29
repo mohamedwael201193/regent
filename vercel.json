@@ -1,1 +1,36 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npm run build && npm --prefix app run build","framework":null,"headers":[{"headers":[{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://evm-testnet.qore.host https://regent-monitor-api.onrender.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"}],"source":"/(.*)"}],"installCommand":"npm ci && npm --prefix app ci","outputDirectory":"app/dist","rewrites":[{"destination":"/index.html","source":"/((?!api/).*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build && npm --prefix app run build",
+  "framework": null,
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://evm-testnet.qore.host https://regent-monitor-api.onrender.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "installCommand": "npm ci && npm --prefix app ci",
+  "outputDirectory": "app/dist",
+  "rewrites": [
+    {
+      "destination": "/api/rest-proxy?path=/$1",
+      "source": "/api/rest/(.*)"
+    },
+    {
+      "destination": "/index.html",
+      "source": "/((?!api/).*)"
+    }
+  ]
+}

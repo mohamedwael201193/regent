@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag } from '../components/bits';
 import { TxLink } from '../components/TxLink';
+import { fetchBackendFeed } from '../lib/backend';
 import { fetchTx } from '../lib/chain';
 import { useSnapshot } from '../lib/useSnapshot';
 
@@ -14,8 +15,33 @@ export function Judges() {
   const { data, tag } = useSnapshot();
   const [checks, setChecks] = useState<Record<string, Recheck>>({});
 
+  // Re-check a claim against the chain. Primary path: the Render monitor
+  // feed (https://regent-monitor-api.onrender.com/feed), which re-verifies
+  // every claim live against the testnet REST and returns the on-chain code
+  // + height + verbatim raw log per claim. The old path — fetchTx through
+  // the Vercel /api/rest proxy — 404s in production (platform NOT_FOUND),
+  // so all three re-checks failed live with "REST 404" even though the
+  // explorer proves the transactions exist. Fallback: fetchTx (works once
+  // the /api/rest-proxy routing lands, and in local dev against the chain).
   const recheck = async (hash: string, expectedCode: number) => {
-    setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Fetching the transaction from the chain…' } }));
+    setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Re-verifying the transaction against the chain…' } }));
+    const feed = await fetchBackendFeed();
+    const claim = feed?.claims.find((c) => c.hash.toUpperCase() === hash.toUpperCase());
+    if (claim && claim.onChainCode !== null) {
+      const memo = claim.memo ? ` · memo “${claim.memo.slice(0, 60)}${claim.memo.length > 60 ? '…' : ''}”` : '';
+      if (claim.onChainCode === expectedCode) {
+        setChecks((c) => ({
+          ...c,
+          [hash]: { state: 'pass', detail: `code ${claim.onChainCode} as claimed · height ${claim.height ?? '—'} · re-verified live by the monitor feed${memo}` },
+        }));
+      } else {
+        setChecks((c) => ({
+          ...c,
+          [hash]: { state: 'fail', detail: `chain says code ${claim.onChainCode}, claim says ${expectedCode} — mismatch` },
+        }));
+      }
+      return;
+    }
     try {
       const tx = await fetchTx(hash);
       if (tx.code === expectedCode) {
@@ -46,7 +72,7 @@ export function Judges() {
         Run it yourself: clone the repo, <code className="rg-mono">node scripts/reverify.mjs</code>.
       </p>
 
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Live health</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-verified live</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
           ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about 75 executions)`, 'RECORDED'],
@@ -64,9 +90,11 @@ export function Judges() {
         ))}
       </div>
       <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
-        <Tag kind={tag} /> Health reads the chain live when it is reachable; otherwise it
-        shows the recorded snapshot from 29 Nov 2026. Outside activity is zero right now
-        and is printed as zero — it is not hidden.
+        <Tag kind={tag} /> These are recorded figures from the 29 Nov 2026 snapshot.
+        The claim proofs below are re-verified live against the chain by the
+        monitor feed on every re-check; if the feed is unreachable the recorded
+        values stay, honestly labelled. Outside activity is zero right now and
+        is printed as zero — it is not hidden.
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>

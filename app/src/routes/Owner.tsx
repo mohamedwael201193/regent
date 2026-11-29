@@ -43,6 +43,10 @@ export function Owner() {
   const [unlocked, setUnlocked] = useState(false);
   const [address, setAddress] = useState('');
   const [pqStatus, setPqStatus] = useState<string | null>(null);
+  // Paint the recorded float first (harsh review R1: the line read "— QOR"
+  // until the balance fetch returned). The live chain read upgrades it
+  // when it succeeds; on failure the recorded figure stays, labelled so.
+  const recordedFloat = data?.numbers.agentFloatQor ?? 3;
   const [agentFloat, setAgentFloat] = useState<number | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showRestore, setShowRestore] = useState(false);
@@ -512,7 +516,7 @@ export function Owner() {
       <section style={{ marginTop: 36 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
           <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>What Regent may do</h2>
-          <Tag kind={tag} title={tag === 'LIVE' ? 'Chain reachable' : 'Recorded snapshot, 29 Nov 2026'} />
+          <Tag kind={tag} title="Recorded grants from the 29 Nov 2026 snapshot, re-verified live by the monitor feed" />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
           {grants.map((g) => (
@@ -615,8 +619,8 @@ export function Owner() {
         <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
           <p style={{ margin: '0 0 8px' }}>
             The agent pays its own fees from a small float:{' '}
-            <strong className="rg-nums">{agentFloat === null ? '—' : agentFloat.toFixed(2)} QOR</strong>{' '}
-            <Tag kind={tag} />
+            <strong className="rg-nums">{(agentFloat ?? recordedFloat).toFixed(2)} QOR</strong>{' '}
+            <Tag kind={agentFloat !== null ? 'LIVE' : 'RECORDED'} title={agentFloat !== null ? 'Live balance read from the chain' : 'Recorded float from the 29 Nov 2026 snapshot; the live read upgrades it when it succeeds'} />
           </p>
           <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
           <button
