@@ -24,6 +24,10 @@ write product code.
   preview; anything that needs `/api/*` (Vercel serverless functions) is marked
   ENV, not app failure — `vite preview` does not run serverless functions, so
   `/api/rest/*` and `/api/rpc` return 404 there.
+  [Update 2026-11-29: the canonical live URL is now
+  `https://regent-app-five.vercel.app` (200, auto-deploy on push to main).
+  The "pending" line above is the historical record of the state at
+  capture time and is left as written.]
 - **Run 1** (`/tmp/regent-r2-matrix.mjs`, 2026-11-29 ~00:52–01:02 UTC): 120 element
   rows + 76 gate rows. **Re-probes** (`/tmp/regent-r2-reprobe2.mjs`, ~01:06–01:09
   UTC): every run-1 FAIL/CHECK re-tested in isolation, plus header geometry at

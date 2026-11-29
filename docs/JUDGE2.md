@@ -141,6 +141,12 @@ No deployment. `https://regent-app.vercel.app` → 404. Vercel re-link is owned
 by the coordinator; do not deploy from this tree until the project is
 re-linked under the user's own account (OPERATIONS.md).
 
+Update 2026-11-29: the canonical live URL is now
+`https://regent-app-five.vercel.app` (200, auto-deploy on push to main).
+`regent-app.vercel.app` remains squatted by the wrong-account project and
+is NOT the live URL. The J2-R1-B2 finding above is the historical record
+of the state at round-1 time and is left as written.
+
 ### Basis change during the round (must be re-tested in round 3)
 
 While this matrix ran, origin/main moved `952837e` → `5bd3864`

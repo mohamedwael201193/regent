@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T03:10:48.605Z",
+  "generatedAt": "2026-11-29T05:36:14.633Z",
   "viewports": {
     "desktop": {
       "routes": {
@@ -7,35 +7,35 @@
           "buttons": [
             {
               "tag": "summary",
-              "name": "What if the agent key is stolen?",
+              "name": "▸What if the agent key is stolen?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "What if the model is prompt-injected?",
+              "name": "▸What if the model is prompt-injected?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "Is this mainnet money?",
+              "name": "▸Is this mainnet money?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "Why no contract or vault?",
+              "name": "▸Why no contract or vault?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "What does the AI do that rules cannot?",
+              "name": "▸What does the AI do that rules cannot?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
@@ -129,13 +129,38 @@
             },
             {
               "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
-              "text": "MINED50E58554…45EA2935",
+              "text": "FAILED50E58554…45EA2935",
               "result": "external-ok"
             },
             {
               "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
               "text": "MINED05EFBF51…98006916",
               "result": "external-ok"
+            },
+            {
+              "href": "/agent",
+              "text": "/agent",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "/lab",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "Re-check the claims →",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "re-check the grant on chain ↗ ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "Open the app",
+              "result": "internal"
             },
             {
               "href": "/owner",
@@ -151,9 +176,21 @@
               "href": "/policy",
               "text": "Policy",
               "result": "internal"
+            },
+            {
+              "href": "https://github.com/mohamedwael201193/regent/issues",
+              "text": "report an issue",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://github.com/mohamedwael201193/regent",
+              "text": "github.com/mohamedwael201193/regent",
+              "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Give your AI a mandate, not your key. "
         },
@@ -246,7 +283,9 @@
               "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Overview"
         },
@@ -393,7 +432,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Owner console"
         },
@@ -540,7 +581,9 @@
               "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Agent feed"
         },
@@ -606,7 +649,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Policy"
         },
@@ -787,7 +832,9 @@
               "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "For judges"
         },
@@ -945,7 +992,9 @@
               "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Steal this agent"
         }
@@ -964,35 +1013,35 @@
             },
             {
               "tag": "summary",
-              "name": "What if the agent key is stolen?",
+              "name": "▸What if the agent key is stolen?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "What if the model is prompt-injected?",
+              "name": "▸What if the model is prompt-injected?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "Is this mainnet money?",
+              "name": "▸Is this mainnet money?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "Why no contract or vault?",
+              "name": "▸Why no contract or vault?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
             },
             {
               "tag": "summary",
-              "name": "What does the AI do that rules cannot?",
+              "name": "▸What does the AI do that rules cannot?",
               "disabled": false,
               "pressed": null,
               "result": "text-changed"
@@ -1066,13 +1115,38 @@
             },
             {
               "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
-              "text": "MINED50E58554…45EA2935",
+              "text": "FAILED50E58554…45EA2935",
               "result": "external-ok"
             },
             {
               "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
               "text": "MINED05EFBF51…98006916",
               "result": "external-ok"
+            },
+            {
+              "href": "/agent",
+              "text": "/agent",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "/lab",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "Re-check the claims →",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "re-check the grant on chain ↗ ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "Open the app",
+              "result": "internal"
             },
             {
               "href": "/owner",
@@ -1098,9 +1172,21 @@
               "href": "/lab",
               "text": "Lab",
               "result": "internal"
+            },
+            {
+              "href": "https://github.com/mohamedwael201193/regent/issues",
+              "text": "report an issue",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://github.com/mohamedwael201193/regent",
+              "text": "github.com/mohamedwael201193/regent",
+              "result": "external-ok"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Give your AI a mandate, not your key. "
         },
@@ -1186,7 +1272,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Overview"
         },
@@ -1326,7 +1414,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Owner console"
         },
@@ -1466,7 +1556,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Agent feed"
         },
@@ -1524,7 +1616,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Policy"
         },
@@ -1698,7 +1792,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "For judges"
         },
@@ -1849,7 +1945,9 @@
               "result": "internal"
             }
           ],
-          "errors": [],
+          "errors": [
+            "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+          ],
           "overflow": 0,
           "h1": "Steal this agent"
         }

@@ -96,7 +96,12 @@ function Shatter() {
   );
 }
 
-function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string }; hidden?: boolean }) {
+function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string; code: number }; hidden?: boolean }) {
+  // Status from the on-chain code, not just the kind: a mined transaction
+  // with a non-zero code is a FAILED action, not a success — the vote
+  // 50E58554 (code 3, proposal inactive) used to read MINED.
+  const failed = c.code !== 0;
+  const status = !failed ? 'MINED' : c.kind === 'refused' ? 'REFUSED' : 'FAILED';
   return (
     <a
       href={`https://explore.qore.network/tx/${c.hash}`}
@@ -110,7 +115,7 @@ function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string };
         gap: 10,
         alignItems: 'center',
         background: '#fff',
-        border: `1px solid ${c.kind === 'refused' ? 'rgba(214,69,61,.5)' : 'rgba(11,15,20,.15)'}`,
+        border: `1px solid ${failed ? 'rgba(214,69,61,.5)' : 'rgba(11,15,20,.15)'}`,
         borderRadius: 12,
         padding: '10px 14px',
         fontSize: 13,
@@ -119,13 +124,13 @@ function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string };
         whiteSpace: 'nowrap',
       }}
     >
-      <span style={{ color: c.kind === 'refused' ? '#D6453D' : '#1F9D6B', fontWeight: 700 }}>{c.kind === 'refused' ? 'REFUSED' : 'MINED'}</span>
+      <span style={{ color: failed ? '#D6453D' : '#1F9D6B', fontWeight: 700 }}>{status}</span>
       {shortHash(c.hash, 8, 8)}
     </a>
   );
 }
 
-function DarkStage({ claims }: { claims: { hash: string; label: string; kind: string }[] }) {
+function DarkStage({ claims }: { claims: { hash: string; label: string; kind: string; code: number }[] }) {
   return (
     <section data-dark style={{ background: '#0B0F14', color: '#F6F4EF', padding: '90px var(--rg-gut)', position: 'relative', overflow: 'hidden' }}>
       <Lattice variant="dark" intensity={0.5} scrollFollow={false} />
@@ -143,8 +148,8 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
             </div>
             {claims.slice(0, 4).map((c) => (
               <div key={c.hash} style={{ padding: '10px 0', borderTop: '1px solid #222c36', fontSize: 14, lineHeight: 1.5 }}>
-                <span className="rg-mono" style={{ color: c.kind === 'refused' ? '#ff8a80' : '#4ade80', fontSize: 12 }}>
-                  {c.kind === 'refused' ? 'REFUSED' : 'MINED'}
+                <span className="rg-mono" style={{ color: c.code !== 0 ? '#ff8a80' : '#4ade80', fontSize: 12 }}>
+                  {c.code === 0 ? 'MINED' : c.kind === 'refused' ? 'REFUSED' : 'FAILED'}
                 </span>{' '}
                 {c.label}
                 <br />
@@ -205,7 +210,7 @@ export function Landing() {
           bytes, the Mandate Seal (the key) at their centre, huge type.
           No generated raster imagery: the rings + seal ARE the hero,
           drawn from real data on every load, so it is never bare. */}
-      <header id="top" style={{ position: 'relative', padding: '104px var(--rg-gut) 56px', overflow: 'hidden', backgroundColor: '#F6F4EF' }}>
+      <header id="top" style={{ position: 'relative', padding: '104px var(--rg-gut) 56px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
             <p className="rg-mono" style={{ fontSize: 12, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
