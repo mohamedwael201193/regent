@@ -1,0 +1,143 @@
+# Regent — Operations
+
+Operator's page (plan §5). Everything here is a command; anything that
+touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
+
+## Production URLs
+
+- App: **TBD — fill in after the first `vercel deploy --prod`** (then set the
+  `REGENT_APP_URL` repo variable so the liveness workflow has a target).
+- API: `<app>/api/health`, `<app>/api/rest/...`, `<app>/api/rpc`
+- Repo: https://github.com/mohamedwael201193/regent
+- Chain: REST https://api-testnet.qore.host, RPC https://rpc-testnet.qore.host
+- Explorer: https://explore.qore.network/tx/<hash>
+
+## Deploy the app (5.1)
+
+```bash
+vercel link   # project regent-app (from the repo root, not app/)
+# set in the Vercel project (public values only, never keys):
+#   UPSTREAM_REST_URL=https://api-testnet.qore.host
+#   UPSTREAM_RPC_URL=https://rpc-testnet.qore.host
+#   VITE_REGENT_OWNER=<owner qor1...>
+#   VITE_REGENT_AGENT=<agent qor1...>
+#   VITE_REGENT_POLICY_URL=https://raw.githubusercontent.com/mohamedwael201193/regent/main/policy/policy.md
+#   VITE_REGENT_LOG_URL=https://raw.githubusercontent.com/mohamedwael201193/regent/main/evidence/log/regent-log.jsonl
+vercel deploy --prod
+curl -s https://<app>/api/health
+```
+
+`/api/health` returns 200 with `ok:true` only when all six checks pass
+(grants present > 48 h, float > 1 QOR, anchor < 8 h, log head < 12 h, REST
+reachable with the right chain id, no unlogged agent tx). Until Phase 1
+completes (funding, registration, grants, daemon running) it truthfully
+reports 503 — that is the signal, not a bug.
+
+## Always-on host (5.2)
+
+A machine DEVMO owns (mini-PC, home server, personal VPS — not a shared
+hosted function). Node 20+, clone to `/opt/regent` (Linux) or `C:\regent`
+(Windows), `npm ci && npm run build`. Create the agent keystore on this
+host (or copy the encrypted file); the passphrase lives in a protected env
+file — Linux `/etc/regent/agent.env` (mode 0600, root-owned), Windows user
+environment — never in the repo, never in Vercel, never in GitHub secrets.
+Re-run the `chmod 600` / `icacls` hardening and check with `regent status`.
+
+The keystore lives on this host only. The daemon here on the build VM is a
+stopgap, not the always-on host.
+
+## Services (5.3)
+
+- **Rules daemon (Mode C)** — `regent watch --rules` as a restart-on-failure
+  service: `ops/systemd/regent-watch.service` (Linux) or
+  `ops/windows/register-watch.ps1` (Windows, ONSTART task).
+- **Scheduled AI tick (Mode B)** — `claude -p "/regent-tick"` with
+  `REGENT_RUN_MODE=scheduled` every 30 minutes (cron or
+  `ops/windows/register-tick.ps1`). Needs the PR13 non-interactive MCP flag;
+  allow only `mcp__regent__*` tools, never shell or file-write tools. If
+  PR13 failed, run the tick interactively when DEVMO is present (labelled
+  *supervised*).
+- **Log publisher** — `regent publish-log --push` every 30 minutes
+  (`ops/windows/register-publish-log.ps1` on Windows; cron on Linux).
+  Commits `evidence/log/regent-log.jsonl` as DEVMO; push with a
+  fine-grained token limited to this repo, via `-c http.extraheader`, never
+  stored.
+
+## Liveness monitor (5.4)
+
+`.github/workflows/liveness.yml` runs `scripts/liveness.mjs` every 30
+minutes. It calls `<app>/api/health`; on failure it opens/updates the
+GitHub issue titled **Regent liveness** and POSTs `ntfy.sh/$NTFY_TOPIC` if
+the repo secret exists; on recovery it closes the issue. Keyless by design:
+it holds no chain key and no agent key. Verified 2026-11-29: pointed at a
+deliberately failing URL it opened issue #1 (exit 1); pointed at a healthy
+endpoint it closed it with a recovery comment (exit 0). While
+`REGENT_APP_URL` is unset the script skips cleanly.
+
+## Daily operating routine (5.6, through 15 Dec 2026)
+
+1. `curl <app>/api/health` — must be ok.
+2. `regent status` — grants unexpired, float > 1 QOR.
+3. Confirm the day produced at least one logged action (a vote when a
+   natural proposal appeared, a heartbeat anchor otherwise) and at least one
+   AI-driven tick.
+4. Top up the agent float by 2 QOR when under 1 QOR
+   (`scripts/fund.mjs --to agent --qor 2`; spend caps apply).
+5. `regent publish-log` (and `--push`).
+6. Resolve any UNLOGGED banner (investigate first: it may be a real key
+   compromise).
+7. Answer outside payees/attackers; fix-only commits.
+
+## Renewal (5.7)
+
+Grants expire at `valid_until` and the compiler caps expiry at 30 days from
+signing. Run `regent grant renew` (re-signs the plan with a new expiry and
+the original policy hash, or a new hash if the policy changed) when expiry
+is under 10 days away; confirm the P02-style read-back. Target: grant
+expiry beyond 15 Dec 2026 plus a margin.
+
+## Symptom table (5.9)
+
+| Symptom | Action |
+|---|---|
+| `/api/health` red: grants missing/expired | `regent grant renew` (owner passphrase from DEVMO) |
+| Float under 1 QOR | `scripts/fund.mjs --to agent --qor 2` (spend caps apply) |
+| Watcher silent (no heartbeat > 8 h) | check service/schedule, REST reachable, 1015 rate limit; restart; run `regent anchor head` |
+| UNLOGGED banner | treat as compromise: panic-revoke from the console, rotate the agent (`regent rotate-agent`), then investigate |
+| Vote window missed | log a `skip` decision with the reason; do not backfill |
+| REST down | retry/backoff; alert; do not switch to unverified endpoints |
+| Keystore will not open | restore from the owner side: revoke, create a new agent, re-grant (agent keys are disposable) |
+
+## Chain changes (5.8)
+
+Poll `https://download.qore.host/testnet/latest.json` once a day. On a new
+`version`, re-run the PR1/PR6/PR11 smoke (`npm run live -- --only smoke`)
+before anything else. On a chain reset: stop the agent, record the event,
+redeploy accounts and re-grant (document it).
+
+## Why there is no Render service
+
+The plan has no Render signer backend (the agent key never leaves the
+owner's machine), and a keyless Render service would only mirror what
+Vercel `/api/health` already serves from the same upstream — no added
+signal. The independent second liveness path is the GitHub Actions
+workflow above, which runs on different infrastructure from Vercel and
+already pages the operator. Shipping a Render mirror would be a pointless
+service, so there is none. If Vercel ever becomes the single point of
+failure for the health signal, re-visit: a Render keyless read-only mirror
+of `/api/health` is the fallback design.
+
+## Current state (2026-11-29, verified live)
+
+- Team accounts exist (owner `qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h`,
+  agent `qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a`) but are **not yet
+  registered on chain and not funded**; no grants exist. The MCP server,
+  CLI status, grant plan, and live status smoke test all pass read-only
+  against the live chain (bonded total 338,170,844 QOR, matching the plan).
+- `policy/policy.md` still carries `qor1REPLACE_*` placeholders for
+  owner/agent/payees — fill it with the real addresses before `grant
+  apply`; the live pay/vote/anchor/daemon-heartbeat path is blocked until
+  then (Builder 1 / coordinator).
+- CI is red on `@regent/lab` typecheck only (`TS18003`: its tsconfig
+  includes `*.mjs` without `allowJs`); core and MCP typechecks are green
+  since the `prepare` fix. The lab fix belongs to the lab owner.

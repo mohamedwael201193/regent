@@ -1,0 +1,36 @@
+# Regent rules daemon (Mode C watcher) — systemd unit for the always-on host.
+#
+# Install on the owner's machine (plan 5.2/5.3):
+#   1. Clone the repo to /opt/regent and build it:
+#        git clone https://github.com/mohamedwael201193/regent /opt/regent
+#        cd /opt/regent && npm ci && npm run build
+#   2. Create the agent keystore on this host (or copy the encrypted file):
+#        node packages/mcp/dist/cli.js keys init --role agent --out ~/.regent/agent.keystore.json
+#      and put the passphrase in /etc/regent/agent.env (mode 0600, root-owned):
+#        REGENT_AGENT_PASSPHRASE=<passphrase, never echoed or committed>
+#        REGENT_HOME=/home/regent/.regent
+#   3. Install and start:
+#        sudo cp ops/systemd/regent-watch.service /etc/systemd/system/
+#        sudo systemctl daemon-reload
+#        sudo systemctl enable --now regent-watch
+#        sudo journalctl -u regent-watch -f
+#   4. Check with: node packages/mcp/dist/cli.js status
+#
+# The keystore lives on this host only, never in the repo or any cloud env.
+# The daemon holds no owner key and cannot spend beyond the on-chain grants.
+[Unit]
+Description=Regent rules daemon (Mode C watcher)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /opt/regent/packages/mcp/dist/cli.js watch --rules
+EnvironmentFile=/etc/regent/agent.env
+Restart=always
+RestartSec=10
+User=regent
+WorkingDirectory=/opt/regent
+
+[Install]
+WantedBy=multi-user.target
