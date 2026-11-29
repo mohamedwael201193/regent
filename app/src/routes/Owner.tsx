@@ -576,7 +576,7 @@ export function Owner() {
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
-            Four MsgGrants in one hybrid transaction (BF9859F9…), signed by the current
+            Four MsgGrants in one hybrid transaction (<TxLink hash="BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589" />), signed by the current
             owner on 29 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
             (“Let Regent act”) when they need renewing.
           </p>

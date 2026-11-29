@@ -32,7 +32,7 @@ const FALLBACK: Snapshot = {
   claims: [],
   grants: [],
   numbers: { hybridSignatureBytes: 4627, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
-  stats: { claimsRecorded: 11, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
+  stats: { claimsRecorded: 17, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
   source: 'Built-in fallback. snapshot.json failed to load.',
 };
 

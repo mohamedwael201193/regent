@@ -488,7 +488,8 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
         id: Number(p.id ?? 0),
         title: String(p.title ?? ''),
         summary: String(p.summary ?? ''),
-        status: String(p.status ?? ''),
+        // The REST API returns PROPOSAL_STATUS_VOTING_PERIOD; the tools use the short form.
+        status: String(p.status ?? '').replace(/^PROPOSAL_STATUS_/, ''),
         votingEndTime: (p.voting_end_time as string | undefined) ?? null,
         proposer: String(p.proposer ?? ''),
       }));
@@ -509,7 +510,7 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
         id,
         title: String(p.title ?? ''),
         summary: String(p.summary ?? ''),
-        status: String(p.status ?? ''),
+        status: String(p.status ?? '').replace(/^PROPOSAL_STATUS_/, ''),
         votingEndTime: (p.voting_end_time as string | undefined) ?? null,
         proposer: String(p.proposer ?? ''),
         metadata: stripControl(String(p.metadata ?? '')),
