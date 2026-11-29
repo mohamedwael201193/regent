@@ -336,7 +336,7 @@ export function Landing() {
                 </Link>
               </Magnetic>
             </div>
-            <p className="rg-mono" style={{ fontSize: 13, color: '#6b7280', marginTop: 22 }}>
+            <p className="rg-mono" style={{ fontSize: 13, color: '#3a3f47', marginTop: 22, background: '#F6F4EF', border: '1px solid rgba(11,15,20,.18)', borderRadius: 10, padding: '8px 12px', display: 'inline-block', lineHeight: 1.6 }}>
               <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-checked against the chain" />{' '}
               29 Nov 2026
               {reverifiedAt ? ` · re-checked against the chain ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
