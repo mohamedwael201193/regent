@@ -52,11 +52,11 @@ export function Policy() {
         </p>
         {grantTx && (
           <p style={{ margin: '12px 0 0' }}>
-            On-chain proof: <TxLink hash={grantTx.hash} /> · memo prefix{' '}
+            Recorded grant: <TxLink hash={grantTx.hash} /> · memo prefix{' '}
             {memoMatches ? (
               <strong style={{ color: '#1F9D6B' }}>matches the grant transaction</strong>
             ) : (
-              'the recorded grant carried no memo'
+              'the recorded grant carried no memo — so this grant does not anchor the policy hash on chain'
             )}
             <br />
             <span style={{ color: '#6b7280', fontSize: 13 }}>

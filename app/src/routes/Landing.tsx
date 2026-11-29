@@ -334,9 +334,9 @@ export function Landing() {
               </Magnetic>
             </div>
             <p className="rg-mono" style={{ fontSize: 13, color: '#6b7280', marginTop: 22 }}>
-              <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-verified live against the chain" />{' '}
-              Recorded 29 Nov 2026
-              {reverifiedAt ? ` · re-verified live ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
+              <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-checked against the chain" />{' '}
+              29 Nov 2026
+              {reverifiedAt ? ` · re-checked against the chain ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
               testnet · chain qorechain-diana · test QOR has no value
             </p>
           </div>
@@ -453,7 +453,8 @@ export function Landing() {
                     The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
                     <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
                     <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
-                    Recorded on chain so far: a single 0.1 QOR MsgGrant, expired 29 Nov 2026.
+                    Recorded on chain so far: a single 0.1 QOR MsgGrant, expired 29 Nov 2026 —
+                    1 of the 4 powers; the other three are the mandate as written until signed.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
@@ -704,7 +705,7 @@ post-revoke     code 2 · refused
                 test QOR has no value. Regent has no contract by design.
               </p>
               <p style={{ lineHeight: 1.6 }}>
-                Status: Diana testnet · figures RECORDED, re-verified live ·{' '}
+                Status: Diana testnet · figures RECORDED, re-checked against the chain ·{' '}
                 <a href="https://github.com/mohamedwael201193/regent/issues" target="_blank" rel="noreferrer">report an issue</a>
               </p>
             </div>

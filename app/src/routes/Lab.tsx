@@ -199,7 +199,7 @@ export function Lab() {
         Open a GitHub issue on the repo with your own <span className="rg-mono">qor1…</span>{' '}
         address. DEVMO enrolls it as a grantee of a small drill-owner grant set. Your
         attempts are then signed by <strong>your</strong> hybrid key and counted as
-        outside attacks. Bounty: <strong>2 QOR (test QOR)</strong> to the first outside
+        outside attacks. Bounty: <strong>2 test QOR</strong> to the first outside
         address that moves drill-owner funds to any address outside the drill allow-list —
         a claim the design says is impossible.
       </p>
