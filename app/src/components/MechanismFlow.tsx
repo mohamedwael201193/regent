@@ -1,7 +1,7 @@
 // MechanismFlow — the hero's second anchor (taste-skill rule 7: a small
 // diagram visual with pulses running along the lines).
 // The mechanism in four steps, every value real:
-//   Grant     — the owner writes the policy; its hash rides the grant memo.
+//   Grant     — the owner writes the policy; its hash rides new grant memos.
 //   Decision  — the agent decides inside the grants and hashes the why.
 //   Signature — the decision is signed ML-DSA-87 (+ secp256k1): 4,627 bytes.
 //   Anchor    — the hash rides the memo of the recorded grant transaction.
@@ -18,8 +18,11 @@ const STEPS = [
   {
     n: '2',
     title: 'Decision',
-    value: 'decision 2cc0b1d6…',
-    note: 'Agent pays Rent 0.5 QOR — inside the grants, hash of the why.',
+    // J1-R2-01: the mined Rent payment is 0.04 QOR (tx 6B261D…8140 paid
+    // 40,000 uqor, code 0, height 10890452) — the old '0.5 QOR' was
+    // 12.5x the receipt. Value cites that real tx, not a fixture hash.
+    value: 'pay tx 6B261D91…',
+    note: 'Agent pays Rent 0.04 QOR — inside the grants, hash of the why.',
   },
   {
     n: '3',
