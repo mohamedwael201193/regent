@@ -117,7 +117,11 @@ export function MandateRings({ children }: { children: ReactNode }) {
       const r = sealR * RING_GAP[k] * fit;
       const a = (ring.angleDeg * Math.PI) / 180;
       const off = r + 16 + 12;
-      tops.push({ x: cx + off * Math.sin(a), y: cy - off * Math.cos(a) });
+      // Half of the rendered pill: 11px mono caps + 0.22em tracking + 6px padding each side.
+      const labelHalf = (ring.name.length * (11 * 0.6 + 11 * 0.22) + 12) / 2 + 4;
+      // Keep the label fully inside the field: on a phone the STAKE label
+      // used to land past the right edge and was cut to "ST".
+      tops.push({ x: Math.min(w - labelHalf, Math.max(labelHalf, cx + off * Math.sin(a))), y: cy - off * Math.cos(a) });
       // Flat regent boundary line for this permission.
       ctx.beginPath();
       ctx.arc(cx, cy, r + 16, 0, Math.PI * 2);
@@ -183,7 +187,7 @@ export function MandateRings({ children }: { children: ReactNode }) {
     <div
       ref={wrapRef}
       className="rg-rings"
-      style={{ position: 'relative', width: '100%', height: 'clamp(560px, 62vh, 680px)', overflow: 'hidden' }}
+      style={{ position: 'relative', width: '100%', height: 'min(clamp(560px, 62vh, 680px), max(400px, 100vw))', overflow: 'hidden' }}
       role="img"
       aria-label="Four concentric rings around the mandate key, one per granted permission: pay, stake, claim, vote. Every dot is drawn from the bytes of the recorded grant and refusal transactions."
     >
