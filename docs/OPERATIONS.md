@@ -5,7 +5,12 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
 
 ## Production URLs
 
-- App: **TBD — no production deployment yet.** The Vercel token in the
+- App: **https://regent-app-five.vercel.app** (live, 200 READY —
+  coordinator's deploy; `regent-app.vercel.app` is squatted by a
+  wrong-account project, ignore it). The paragraph below predates that
+  deploy (wrong-account token history); Vercel deploys remain the
+  coordinator's area — do NOT re-run `vercel deploy`/`vercel link`.
+  The Vercel token in the
   env file belongs to a DIFFERENT account (wrong account): all Vercel
   deploys are STOPPED and the coordinator owns re-linking the project
   under the user's own account. One prod deploy was attempted under the
@@ -13,8 +18,9 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
   (`tsc -b`: TS2307 `Cannot find module 'node:fs'` in
   `app/src/lib/lib.test.ts` and `'node:crypto'` in
   `packages/core/src/policy.ts` — the app build needs node types;
-  Builder 3's area to fix before any prod deploy succeeds). No live
-  deployment exists (0 deployments, build never produced one). The six
+  Builder 3's area to fix before any prod deploy succeeds). A live
+  deployment now exists (see App line above); the rest of this paragraph
+  is the pre-deploy history. The six
   public env vars below were set on the wrong-account project
   (`regent-app`, `prj_HNEFkiZsgUbYU2vERUCKvpglM3CD`, which already
   existed before this session) — public values only, no secrets — and
@@ -24,6 +30,14 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
   After the first good deploy, set the `REGENT_APP_URL` repo variable
   so the liveness workflow has a target.
 - API: `<app>/api/health`, `<app>/api/rest/...`, `<app>/api/rpc`
+- Backend (Render, live): **https://regent-monitor-api.onrender.com** —
+  keyless read-only monitor-api (Starter $7/mo, Frankfurt, deploy live
+  2026-11-29 04:11 UTC, `srv-dc5qb6u1egvs73cteu10`). Endpoints:
+  `/health`, `/feed` (claims re-verified live), `/snapshot`, `/log`.
+  The frontend reads `/feed` via `app/src/lib/backend.ts` + `useSnapshot`.
+  Live status 2026-11-29: `/api/health` serves 503 truthfully
+  (owner/agent not configured); `/api/rest/...` 404s in production
+  (Vercel platform NOT_FOUND — coordinator / Builder 3's area).
 - Repo: https://github.com/mohamedwael201193/regent
 - Chain: REST https://api-testnet.qore.host, RPC https://rpc-testnet.qore.host
 - Explorer: https://explore.qore.network/tx/<hash>
@@ -131,17 +145,23 @@ Poll `https://download.qore.host/testnet/latest.json` once a day. On a new
 before anything else. On a chain reset: stop the agent, record the event,
 redeploy accounts and re-grant (document it).
 
-## Why there is no Render service
+## Render service (live)
 
-The plan has no Render signer backend (the agent key never leaves the
-owner's machine), and a keyless Render service would only mirror what
-Vercel `/api/health` already serves from the same upstream — no added
-signal. The independent second liveness path is the GitHub Actions
-workflow above, which runs on different infrastructure from Vercel and
-already pages the operator. Shipping a Render mirror would be a pointless
-service, so there is none. If Vercel ever becomes the single point of
-failure for the health signal, re-visit: a Render keyless read-only mirror
-of `/api/health` is the fallback design.
+The plan has no Render **signer** backend (the agent key never leaves the
+owner's machine), and that still holds: nothing on Render signs, holds a
+key, or writes to the chain. What shipped 2026-11-29 is the fallback
+design this section used to name — a keyless read-only Render service —
+because the gap became real: the frontend's claims feed was a static
+`snapshot.json` (captured 29 Nov 01:30), the decision log had no live
+rows at all, and the Vercel `/api/rest` proxy 404s in production, so the
+frontend's live poll could never succeed there. The Render monitor-api
+(`services/monitor-api/`, Starter $7/mo, no database — nothing to
+persist yet) is the frontend's live backend: `/feed` re-verifies every
+claim against Diana testnet, `/log` mirrors the decision log (honestly
+empty until the log publisher publishes), `/health` is the health
+signal independent of Vercel. The GitHub Actions liveness workflow
+remains the second independent path. Postgres is ready-to-add ($6/mo
+Basic 256 MB) when the log publisher publishes live rows — not before.
 
 ## Current state (2026-11-29, verified live)
 
@@ -160,12 +180,26 @@ of `/api/health` is the fallback design.
   #46207416128, 2026-11-29 00:39 UTC, conclusion `success`; the script
   skipped cleanly ("no app URL configured") because `REGENT_APP_URL`
   is still unset — end-to-end alerting still needs the coordinator's
-  prod deploy + variable. No Render service: the plan has no Render
-  signer backend (see "Why there is no Render service" below); the
-  GitHub Actions workflow is the independent second liveness path.
-- **Vercel**: no production deployment (see Production URLs above —
-  wrong-account token, deploys stopped, coordinator owns the re-link;
-  plus the app build itself currently fails at `tsc -b`).
+  prod deploy + variable. The Render monitor-api is now the independent
+  second liveness path alongside this workflow (see "Render service
+  (live)" below); there is still no Render signer backend — the agent
+  key never leaves the owner's machine.
+- **Vercel**: app live at https://regent-app-five.vercel.app (200 READY,
+  coordinator's deploy). `/api/health` serves 503 truthfully
+  (owner/agent not configured); `/api/rest/...` 404s in production
+  (Vercel platform NOT_FOUND) — the frontend's live poll via that proxy
+  cannot succeed; the Render `/feed` is the working live path. Vercel
+  deploys remain the coordinator's area.
+- **Render monitor-api LIVE 2026-11-29**: deploy `dep-dc5qb7e1egvs73ctevr0`
+  live 04:11 UTC; `/health` 200 (`ok:true`, block 3 s old), `/feed` 200,
+  `/log` 200 (honestly empty), `/snapshot` 200. **Live re-verification
+  finding: 7/10 claims verify; 3 mismatch their recorded code**
+  (`4D4E0CDA` 4→5, `9E61D0B3` 4→2, `50E58554` vote 0→3 — the vote the
+  snapshot records as success actually failed on chain, "51: inactive
+  proposal"). The feed reports both codes; the snapshot is left
+  as-recorded. The snapshot needs a re-capture / correction by the
+  evidence owner — flagged to the coordinator, not silently rewritten.
+  Cost: **$7/mo** (Starter, never sleeps); no Postgres yet.
 - Team accounts exist (owner `qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h`,
   agent `qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a`) but are **not yet
   registered on chain and not funded**; no grants exist. The MCP server,

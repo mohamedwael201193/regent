@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { TagKind } from './labels';
+import { fetchBackendFeed } from './backend';
 import bundledSnapshot from '../../public/snapshot.json';
 
 export interface Snapshot {
   capturedAt: string;
   chain: { chainId: string; evmId: number; explorer: string; rest: string };
-  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string }[];
+  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string; verified?: boolean | null; height?: string | null; onChainCode?: number | null }[];
   grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string }[];
   numbers: Record<string, number>;
   stats: Record<string, number>;
@@ -50,6 +51,34 @@ export function useSnapshot(): LiveState {
       .catch(() => {
         if (alive) setData(FALLBACK);
       });
+    // Upgrade to the live-verified feed from the keyless Render backend
+    // (services/monitor-api): each claim re-checked against the chain
+    // seconds ago. On any failure the page keeps the honestly-labelled
+    // snapshot — the backend can never break the first paint.
+    fetchBackendFeed().then((feed) => {
+      if (!alive || !feed) return;
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              claims: feed.claims.map((c) => ({
+                hash: c.hash,
+                kind: c.kind,
+                label: c.label,
+                code: c.code,
+                memo: c.memo ?? '',
+                rawLog: c.rawLog ?? '',
+                recorded: c.recorded,
+                verified: c.verified,
+                height: c.height,
+                onChainCode: c.onChainCode,
+              })),
+            }
+          : prev,
+      );
+      setLive(true);
+      setUpdatedAt(new Date().toISOString());
+    });
     const poll = async () => {
       try {
         const res = await fetch('/api/rest/cosmos/base/tendermint/v1beta1/blocks/latest');
