@@ -656,6 +656,13 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
       });
     },
 
+    async listAnchors(): Promise<Array<{ anchorSeq: number; head: string }>> {
+      const entries = await readLogEntries();
+      return entries
+        .filter((e): e is StoredAnchor => 'type' in e && e.type === 'anchor')
+        .map((a) => ({ anchorSeq: a.anchorSeq, head: a.head }));
+    },
+
     async appendAnchor(seq: number, hash: string): Promise<void> {
       await withLock(homeDir, 'log', async () => {
         const head = coreLogHead(logPath);

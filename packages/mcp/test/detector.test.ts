@@ -94,6 +94,22 @@ describe('detector', () => {
   });
 });
 
+describe('detector anchors', () => {
+  it('accepts a head memo that matches an anchor entry, flags one that does not', async () => {
+    const { ctx, state } = createFakeContext();
+    const head = 'a'.repeat(64);
+    state.anchors.push({ anchorSeq: 1, head });
+    const mk = (hash: string, memo: string) => ({
+      hash, code: 0, memo, height: '1', signer: 'qor1agent', innerTypes: [], hybridVerified: true, rawLog: '', events: [],
+    });
+    state.txs.push(mk('D'.repeat(64), `regent1:head:1:${head}`));
+    state.txs.push(mk('E'.repeat(64), `regent1:head:2:${'b'.repeat(64)}`));
+    state.txs.push(mk('F'.repeat(64), `regent1:head:1:${'c'.repeat(64)}`));
+    const res = await detectUnlogged(ctx, { alert: false });
+    expect(res.unlogged.map((u) => u.hash)).toEqual(['E'.repeat(64), 'F'.repeat(64)]);
+  });
+});
+
 describe('watcher tick', () => {
   it('flags a new voting proposal and writes a brief', async () => {
     const { ctx, state } = createFakeContext();

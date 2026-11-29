@@ -44,12 +44,9 @@ export async function detectUnlogged(
   const decisions = await ctx.listDecisions();
   const decisionHashes = new Set(decisions.map((d) => d.hash));
   const anchorHashes = new Map<number, string>();
-  for (const d of decisions) {
-    if (d.type === 'anchor') {
-      const m = /^regent1:head:(\d+):([0-9a-f]{64})$/.exec(d.hash);
-      if (m) anchorHashes.set(Number(m[1]), m[2] as string);
-    }
-  }
+  // Anchors are their own entry type in the log (anchorSeq + the head hash the
+  // memo committed to); they are not decisions, so read them separately.
+  for (const a of await ctx.listAnchors()) anchorHashes.set(a.anchorSeq, a.head);
   const acknowledged = await ctx.acknowledgedTxHashes();
   const unlogged: UnloggedTx[] = [];
   for (const tx of txs) {

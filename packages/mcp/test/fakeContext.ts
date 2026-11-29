@@ -35,6 +35,7 @@ export interface FakeState {
   txs: TxData[];
   votes: Map<number, { option: string; metadata: string }>;
   anchorCalls: number;
+  anchors: Array<{ anchorSeq: number; head: string }>;
   inbox: Array<{ id: string; source: string; receivedAt: string; text: string }>;
   proposals: ProposalDetail[];
 }
@@ -108,6 +109,7 @@ export function createFakeContext(overrides: Partial<FakeState> = {}): {
     txs: [],
     votes: new Map(),
     anchorCalls: 0,
+    anchors: [],
     inbox: [
       {
         id: 'req-1',
@@ -292,7 +294,12 @@ export function createFakeContext(overrides: Partial<FakeState> = {}): {
       return { seq: last.seq, hash: last.hash };
     },
     async appendOutcome() {},
-    async appendAnchor() {},
+    async appendAnchor(seq: number, hash: string) {
+      state.anchors.push({ anchorSeq: seq, head: hash });
+    },
+    async listAnchors() {
+      return [...state.anchors];
+    },
     async markConsumed(id: string) {
       state.consumed.add(id);
     },

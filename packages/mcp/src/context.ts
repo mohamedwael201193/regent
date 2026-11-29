@@ -251,6 +251,8 @@ export interface RegentContext {
   logHead(): Promise<{ seq: number; hash: string }>;
   appendOutcome(decisionHash: string, outcome: OutcomeData): Promise<void>;
   appendAnchor(seq: number, hash: string): Promise<void>;
+  /** Anchor entries in the signed log: the log head each head-memo tx committed to. */
+  listAnchors(): Promise<Array<{ anchorSeq: number; head: string }>>;
   markConsumed(id: string): Promise<void>;
   executedDecisionFor(kind: DecisionKind, ref: string): Promise<DecisionEntry | null>;
 
