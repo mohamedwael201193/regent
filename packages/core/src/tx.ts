@@ -3,7 +3,7 @@
 // rejected-at-admission (no hash). Every bigint is converted to string
 // before it can reach JSON.
 import { StargateClient } from '@cosmjs/stargate';
-import { EthNativeSigner, type UnifiedAccount } from '@qorechain/sdk';
+import { EthNativeSigner, qorechainRegistry, type UnifiedAccount } from '@qorechain/sdk';
 import { CHAIN_ID } from './chain.js';
 import { minFee } from './units.js';
 import type { Chain } from './chain.js';
@@ -17,6 +17,20 @@ export interface TxResult {
   height?: string;
   gasUsed?: string;
   error?: string;
+}
+
+/** EthNativeSigner encodes every message through its registry (`encodeAsAny`),
+ *  which expects a message OBJECT. Our builders return protobuf BYTES, so a
+ *  raw Uint8Array would be re-read as an empty message by the registry (the
+ *  chain then answers "authorization is nil" for a grant and "empty address
+ *  string" for a send). Decode bytes back to the object first; the registry
+ *  re-encodes them byte-for-byte. */
+const registry = qorechainRegistry();
+export function toSignable(m: EncodeObject): { typeUrl: string; value: unknown } {
+  if (!(m.value instanceof Uint8Array)) return m as { typeUrl: string; value: unknown };
+  const t = registry.lookupType(m.typeUrl);
+  if (!t) throw new Error(`message type not in registry: ${m.typeUrl}`);
+  return { typeUrl: m.typeUrl, value: t.decode(m.value) };
 }
 
 const locks = new Map<string, Promise<unknown>>();
@@ -55,7 +69,7 @@ export async function sendTx(
           accountNumber: acct.accountNumber,
           sequence,
           fee,
-          messages: msgs as never,
+          messages: msgs.map(toSignable) as never,
           memo: o.memo,
         });
         const hash = (res as { transactionHash?: string }).transactionHash ?? '';

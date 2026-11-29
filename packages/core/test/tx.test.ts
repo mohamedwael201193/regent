@@ -15,6 +15,10 @@ vi.mock('@qorechain/sdk', () => ({
     ) {}
     signAndBroadcast = mocks.signAndBroadcast;
   },
+  qorechainRegistry: () => ({
+    lookupType: (url: string) =>
+      url.startsWith('/cosmos.') ? { decode: (b: Uint8Array) => ({ decodedFrom: Array.from(b) }) } : undefined,
+  }),
 }));
 
 import { sendTx } from '../src/tx.js';
@@ -52,6 +56,14 @@ describe('sendTx (mocked signer)', () => {
     expect(call.fee.amount[0].amount).toBe('40000'); // ceil(400000 * 0.1)
     expect(call.fee.gas).toBe('400000');
     expect(call.memo).toBe('regent1:m');
+  });
+  it('hands the signer decoded message objects, not raw bytes', async () => {
+    mocks.signAndBroadcast.mockResolvedValue({ transactionHash: 'D'.repeat(64), gasUsed: 1n });
+    const chain = chainStub({ accountNumber: 1n, sequence: 0n, exists: true }, { code: 0 });
+    await sendTx(chain, ACC, MSGS, { gas: 100_000n });
+    expect(mocks.signAndBroadcast.mock.calls[0][1].messages).toEqual([
+      { typeUrl: '/cosmos.bank.v1beta1.MsgSend', value: { decodedFrom: [1, 2, 3] } },
+    ]);
   });
   it('passes feeGranter through', async () => {
     mocks.signAndBroadcast.mockResolvedValue({ transactionHash: 'B'.repeat(64), gasUsed: 1n });

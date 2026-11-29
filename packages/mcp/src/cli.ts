@@ -138,7 +138,7 @@ async function register(args: string[]): Promise<void> {
     env.restUrl,
     `/qorechain/pqc/v1/account/${account.cosmos}`,
   ).catch(() => ({ account: undefined }));
-  if (status.account && (status.account as Record<string, unknown>).registered) {
+  if (status.account && ((status.account as Record<string, unknown>).registered || (status.account as Record<string, unknown>).address)) {
     process.stdout.write(`${role} ${account.cosmos} is already registered; nothing to do.\n`);
     return;
   }
@@ -547,13 +547,13 @@ export async function main(): Promise<void> {
         else die('keys needs init or backup-owner');
         return;
       case 'register':
-        await register(rest);
+        await register([sub ?? '', ...rest]);
         return;
       case 'status':
         await status();
         return;
       case 'delegate-self':
-        await delegateSelf(rest);
+        await delegateSelf([sub ?? '', ...rest]);
         return;
       case 'grant':
         if (sub === 'plan') await grantPlan();

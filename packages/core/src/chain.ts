@@ -201,10 +201,11 @@ export class Chain {
   }
 
   async pqcAccount(addr: string): Promise<{ registered: boolean; algorithmId: number; possessionProven: boolean; publicKey: Uint8Array }> {
-    const r = await this.get<{ account?: { registered?: boolean; algorithm_id?: number; possession_proven?: boolean; public_key?: string } }>(`/qorechain/pqc/v1/account/${addr}`);
+    const r = await this.get<{ account?: { address?: string; registered?: boolean; algorithm_id?: number; possession_proven?: boolean; public_key?: string } }>(`/qorechain/pqc/v1/account/${addr}`);
     const a = r.account ?? {};
     return {
-      registered: !!a.registered,
+      // The live route has no `registered` field: a record with an address is a registered key.
+      registered: !!a.registered || !!a.address,
       algorithmId: a.algorithm_id ?? 0,
       possessionProven: !!a.possession_proven,
       publicKey: a.public_key ? Uint8Array.from(Buffer.from(a.public_key, 'base64')) : new Uint8Array(0),
