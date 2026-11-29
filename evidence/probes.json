@@ -71,7 +71,7 @@
           "stargateClient": "function"
         }
       },
-      "at": "2026-11-28T23:37:53.727Z"
+      "at": "2026-11-29T00:13:25.687Z"
     },
     {
       "id": "PR6",
@@ -91,7 +91,7 @@
         "chainFlipOk": true,
         "browserLeg": "PENDING (Playwright, Phase 4)"
       },
-      "at": "2026-11-28T23:59:59.981Z"
+      "at": "2026-11-29T00:15:21.999Z"
     },
     {
       "id": "PR10",
@@ -126,18 +126,18 @@
           "rateLimited": 0
         }
       },
-      "at": "2026-11-29T00:00:47.991Z"
+      "at": "2026-11-29T00:16:39.700Z"
     },
     {
       "id": "PR16",
       "question": "Keystore KDF: scrypt unlock time, wrong-passphrase failure, file modes",
       "procedure": "open probe keystore 3x (timed), wrong passphrase, stat modes of keystore + passphrase env file",
-      "result": "PARTIAL",
+      "result": "PASS",
       "txHashes": [],
-      "errorText": "unlock 2511 ms exceeds the 2 s target",
-      "decision": "Unlock 2511 ms exceeds the 2 s target — per the plan, lower scrypt N to 2^16 and say so (keystores would need re-creation).",
+      "errorText": "",
+      "decision": "Unlock 1286 ms (< 2 s target); wrong passphrase fails; keystore mode 600, passphrase file mode 600.",
       "extra": {
-        "unlockMs": 2511,
+        "unlockMs": 1286,
         "words": 24,
         "wrongFails": true,
         "ksMode": "600",
@@ -150,7 +150,7 @@
           "salt": "35206406824b96811528262a870984b2"
         }
       },
-      "at": "2026-11-29T00:01:06.809Z"
+      "at": "2026-11-29T00:16:56.211Z"
     },
     {
       "id": "PR14",
@@ -160,7 +160,7 @@
       "txHashes": [],
       "errorText": "fetch failed (VM egress proxy blocks ntfy.sh: curl CONNECT tunnel failed, 403; probe error: fetch failed)",
       "decision": "Not proven from this VM: the egress proxy blocks ntfy.sh. Re-run from an unproxied machine, or skip alerting per the plan fallback (skip).",
-      "at": "2026-11-29T00:01:27.101Z"
+      "at": "2026-11-29T00:16:43.588Z"
     },
     {
       "id": "PR5",
@@ -179,7 +179,7 @@
         "accountNumber": "0",
         "sequence": "0"
       },
-      "at": "2026-11-29T00:06:47.373Z"
+      "at": "2026-11-29T00:14:57.001Z"
     },
     {
       "id": "PR8",
@@ -207,7 +207,7 @@
           "downloadApproved": false
         }
       },
-      "at": "2026-11-29T00:02:18.971Z"
+      "at": "2026-11-29T00:16:18.613Z"
     },
     {
       "id": "PR3",
@@ -220,7 +220,7 @@
       "extra": {
         "openProposals": 0
       },
-      "at": "2026-11-29T00:10:57.299Z"
+      "at": "2026-11-29T00:14:11.110Z"
     },
     {
       "id": "PR-META",
@@ -233,7 +233,7 @@
       "extra": {
         "openProposals": 0
       },
-      "at": "2026-11-29T00:11:03.317Z"
+      "at": "2026-11-29T00:17:05.305Z"
     },
     {
       "id": "PR13",
@@ -248,7 +248,7 @@
         "flags": [],
         "headlessDocs": "see Phase 5 resources in the plan for the exact flag"
       },
-      "at": "2026-11-29T00:11:04.014Z"
+      "at": "2026-11-29T00:16:42.088Z"
     },
     {
       "id": "PR12",
@@ -262,7 +262,66 @@
         "phase4Build": false,
         "spikeReference": "Pocket Drop ML-DSA-87 keygen 47 ms / sign 36-39 ms on real Android Chrome"
       },
-      "at": "2026-11-29T00:11:04.584Z"
+      "at": "2026-11-29T00:16:40.891Z"
+    },
+    {
+      "id": "PR1",
+      "question": "Memo on a hybrid tx; multi-message exec; real gas",
+      "procedure": "funded probe account required (see below)",
+      "result": "BLOCKED",
+      "txHashes": [],
+      "errorText": "probe balance 0 uqor < 2 QOR needed; faucet claim pending for qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+      "decision": "BLOCKED on funding: the coordinator must claim the public faucet (100 QOR per 24h) for the probe address, then re-run. No tx was attempted.",
+      "extra": {
+        "address": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+        "balanceUqor": "0",
+        "needQor": 2
+      },
+      "at": "2026-11-29T00:13:43.798Z"
+    },
+    {
+      "id": "PR2",
+      "question": "Grant semantics: replace, multi-grant, multi-revoke, expiry",
+      "procedure": "funded probe account required",
+      "result": "BLOCKED",
+      "txHashes": [],
+      "errorText": "probe balance 0 uqor < 1 QOR needed; faucet claim pending for qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+      "decision": "BLOCKED on funding; re-run after the faucet claim.",
+      "extra": {
+        "address": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+        "balanceUqor": "0"
+      },
+      "at": "2026-11-29T00:14:04.187Z"
+    },
+    {
+      "id": "PR4",
+      "question": "Feegrant with a hybrid agent: owner pays, agent pays 0",
+      "procedure": "funded probe (owner) + agent accounts required",
+      "result": "BLOCKED",
+      "txHashes": [],
+      "errorText": "owner 0 uqor, agent 0 uqor; need owner >= 2 QOR and agent >= 0.1 QOR; faucet claims pending for qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms and qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a",
+      "decision": "BLOCKED on funding; re-run after the faucet claims.",
+      "extra": {
+        "owner": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+        "agent": "qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a",
+        "ownerBalUqor": "0",
+        "agentBalUqor": "0"
+      },
+      "at": "2026-11-29T00:14:29.984Z"
+    },
+    {
+      "id": "PR7",
+      "question": "Reward rate: uqor per QOR per block on a real delegation",
+      "procedure": "funded probe account required (delegate 10 QOR + fees)",
+      "result": "BLOCKED",
+      "txHashes": [],
+      "errorText": "probe balance 0 uqor < 11 QOR needed; faucet claim pending for qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+      "decision": "BLOCKED on funding; re-run after the faucet claim.",
+      "extra": {
+        "address": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+        "balanceUqor": "0"
+      },
+      "at": "2026-11-29T00:15:57.338Z"
     }
   ]
 }
