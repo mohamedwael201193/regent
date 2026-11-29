@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Tag } from '../components/bits';
 import { TxLink } from '../components/TxLink';
 import { fetchTx } from '../lib/chain';
@@ -82,6 +83,12 @@ export function Judges() {
                     {c.memo ? ` · memo “${c.memo}”` : ''}
                   </p>
                   <TxLink hash={c.hash} />
+                  {c.kind === 'grant' && !c.memo && (
+                    <p style={{ margin: '8px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+                      The recorded grant carried no memo. New grants signed from this console carry the policy hash in the
+                      memo — the hash is computed on the <Link to="/policy">Policy page</Link>.
+                    </p>
+                  )}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
                   <Tag kind="RECORDED" title="Mined transaction, re-checkable" />

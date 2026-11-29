@@ -53,10 +53,15 @@ export function Policy() {
         {grantTx && (
           <p style={{ margin: '12px 0 0' }}>
             On-chain proof: <TxLink hash={grantTx.hash} /> · memo prefix{' '}
-            {memoMatches ? <strong style={{ color: '#1F9D6B' }}>matches the grant transaction</strong> : 'recorded in the plan, hash recomputed from this page'}
+            {memoMatches ? (
+              <strong style={{ color: '#1F9D6B' }}>matches the grant transaction</strong>
+            ) : (
+              'the recorded grant carried no memo'
+            )}
             <br />
             <span style={{ color: '#6b7280', fontSize: 13 }}>
-              The grant transaction's memo is <span className="rg-mono">regent-policy:v1:&lt;hash&gt;</span>. Anyone recomputes the hash from policy.md and compares.
+              Grants signed from this console carry <span className="rg-mono">regent-policy:v1:&lt;hash&gt;</span> in the memo.
+              Anyone recomputes the hash from policy.md and compares.
             </span>
           </p>
         )}
@@ -86,9 +91,9 @@ export function Policy() {
       <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', marginTop: 10 }}>
         edited policyHash: {editedHash || 'computing…'}
         {editedHash && hash && editedHash !== hash && (
-          <span style={{ color: '#C98A12' }}> · differs from the on-chain mandate — re-grant to apply</span>
+          <span style={{ color: '#C98A12' }}> · differs from the recorded mandate — re-grant to apply</span>
         )}
-        {editedHash && hash && editedHash === hash && <span style={{ color: '#1F9D6B' }}> · matches the on-chain mandate</span>}
+        {editedHash && hash && editedHash === hash && <span style={{ color: '#1F9D6B' }}> · matches the recorded mandate</span>}
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 4px' }}>Version history</h2>
