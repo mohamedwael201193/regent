@@ -639,6 +639,13 @@ post-revoke     code 2 · refused
               </details>
             ))}
           </div>
+          {/* R2: the right column used to end here, ~40% empty below this
+              card while the five questions run on. The card now also
+              carries the label key — what LIVE / RECORDED / ILLUSTRATION
+              mean on this page — and the one-command re-check, so the
+              column runs to the same depth as the questions. Both lines
+              are the site's own labelling convention (see the "Is this
+              mainnet money?" answer) and the receipt in §7. */}
           <div className="rg-card" style={{ padding: 24, position: 'sticky', top: 120 }}>
             <h3 style={{ margin: '0 0 10px', fontSize: 19 }}>Ask the chain</h3>
             <p style={{ margin: '0 0 16px', lineHeight: 1.65, color: '#3d434c' }}>
@@ -648,6 +655,18 @@ post-revoke     code 2 · refused
               <Link to="/judges">/judges</Link> in one click each.
             </p>
             <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/judges">Re-check the claims →</Link>
+            <div style={{ borderTop: '1px solid rgba(11,15,20,.12)', marginTop: 20, paddingTop: 16 }}>
+              <h4 style={{ margin: '0 0 8px', fontSize: 15 }}>Labels on this page</h4>
+              <p style={{ margin: '0 0 10px', lineHeight: 1.65, color: '#3d434c', fontSize: 14 }}>
+                <strong>RECORDED</strong> — a mined transaction from the 28–29 Nov 2026
+                probes, re-checked against the chain. <strong>LIVE</strong> — read from
+                the chain on this load. <strong>ILLUSTRATION</strong> — a number from
+                the mandate as written, not a transaction.
+              </p>
+              <p className="rg-mono" style={{ margin: 0, fontSize: 13, color: '#3d434c', overflowWrap: 'anywhere' }}>
+                $ node scripts/reverify.mjs — 10 claims · 0 failed
+              </p>
+            </div>
           </div>
         </div>
       </section>
