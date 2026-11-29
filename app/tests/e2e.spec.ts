@@ -303,3 +303,87 @@ test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {
     expectNoAppErrors(errors);
   });
 });
+
+test.describe('round-3 fix-back: J2-R5-D1 sticky pin', () => {
+  // Root cause was body { overflow-x: hidden } making body a scroll
+  // container, which breaks position: sticky — the #story pin never
+  // engaged (sticky-inner top -305 @scrollY 1700, -805 @2200) and the
+  // section's second half rendered a full viewport of blank paper.
+  // Fix: body overflow-x clip (html already clips). This test measures
+  // the pin directly, with Lenis ON (the real path — no ?nolenis).
+  // What counts as the pin working: at every scroll fraction the sticky
+  // inner either sits pinned at viewport top (|top| <= 5) or — where the
+  // inner is TALLER than the viewport (390px: stacked grid, inner
+  // ~1289px vs 844px viewport, so correct sticky behaviour unsticks it
+  // once its bottom reaches the section bottom) — it still covers the
+  // viewport (top <= 5 and bottom >= vh - 5), so no blank viewport.
+  // The pre-fix failure was top -805 with the content scrolled clean off.
+  async function stickyState(page: Page) {
+    return page.evaluate(() => {
+      const inner = document.querySelector('#story > div') as HTMLElement;
+      const cs = getComputedStyle(inner);
+      const r = inner.getBoundingClientRect();
+      return {
+        position: cs.position,
+        top: r.top,
+        bottom: r.bottom,
+        height: r.height,
+        bodyOverflowX: getComputedStyle(document.body).overflowX,
+      };
+    });
+  }
+  async function scrollToStoryFrac(page: Page, frac: number) {
+    const target = await page.evaluate((f) => {
+      const story = document.querySelector('#story')!;
+      const top = story.getBoundingClientRect().top + window.scrollY;
+      return top + f * (story.getBoundingClientRect().height - window.innerHeight);
+    }, frac);
+    await page.evaluate((y) => window.scrollTo(0, y), target);
+    await page.waitForFunction((y) => Math.abs(window.scrollY - y) <= 2, target, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    return target;
+  }
+  function expectPinOrCover(s: { top: number; bottom: number }, vh: number, where: string) {
+    const pinned = Math.abs(s.top) <= 5;
+    const covers = s.top <= 5 && s.bottom >= vh - 5;
+    expect(pinned || covers, `${where}: pinned (|top|<=5) or covering viewport (top<=5, bottom>=vh-5); got top=${s.top.toFixed(1)} bottom=${s.bottom.toFixed(1)} vh=${vh}`).toBe(true);
+  }
+
+  for (const [name, width, height] of [
+    ['1920px', 1920, 1080],
+    ['390px', 390, 844],
+  ] as const) {
+    test(`sticky pin engages at ${name} (Lenis on)`, async ({ page }) => {
+      const errors: string[] = [];
+      trackErrors(page, errors);
+      await page.setViewportSize({ width, height });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1000);
+      const readings: { frac: number; scrollY: number; top: number; bottom: number }[] = [];
+      for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+        const y = await scrollToStoryFrac(page, frac);
+        const s = await stickyState(page);
+        expect(s.position, `sticky inner position @ frac ${frac}`).toBe('sticky');
+        expect(s.bodyOverflowX, 'body overflow-x').toBe('clip');
+        readings.push({ frac, scrollY: Math.round(y), top: Math.round(s.top * 10) / 10, bottom: Math.round(s.bottom * 10) / 10 });
+        // The pin must engage at the top of the section on every viewport.
+        if (frac <= 0.25) expect(Math.abs(s.top), `sticky-inner top @ frac ${frac} (${name})`).toBeLessThanOrEqual(5);
+        expectPinOrCover(s, height, `sticky @ frac ${frac} (${name})`);
+      }
+      // Real wheel input too (J2's original measurement was wheel-based):
+      // one wheel step mid-section must not unpin the inner into blank.
+      await scrollToStoryFrac(page, 0.5);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(1000);
+      const afterWheel = await stickyState(page);
+      readings.push({ frac: -1, scrollY: Math.round(await page.evaluate(() => window.scrollY)), top: Math.round(afterWheel.top * 10) / 10, bottom: Math.round(afterWheel.bottom * 10) / 10 });
+      expectPinOrCover(afterWheel, height, `sticky after wheel (${name})`);
+      // No horizontal overflow at this viewport either.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `horizontal overflow (${name})`).toBeLessThanOrEqual(1);
+      // eslint-disable-next-line no-console
+      console.log(`sticky tops ${name}:`, JSON.stringify(readings));
+      expectNoAppErrors(errors);
+    });
+  }
+});
