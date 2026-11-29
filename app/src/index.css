@@ -365,19 +365,11 @@ body {
     min-height: 36px;
   }
 }
-/* ---- story (How it works) — fixed slots, no layout shift (J2-R3-B3) ---- */
-/* Each step's paragraph slot reserves the tallest paragraph's height, so
-   a step change only fades text — the list never moves. Heights are the
-   measured worst case per column width: ~3 lines at wide columns,
-   ~4 lines when the grid stacks or narrows. */
-.rg-story-slot {
-  height: 120px;
-}
-@media (min-width: 1024px) {
-  .rg-story-slot {
-    height: 96px;
-  }
-}
+/* ---- story (How it works) — the right-column card slot (R2-D1) ---- */
+/* The card column keeps a fixed minimum height on phones, where the grid
+   stacks: without it, each card swap changes the grid height and the
+   centred sticky section shifts. The left column needs no slot any more:
+   all four step bodies render always (R2-D1), so nothing swaps there. */
 .rg-story-card-slot {
   min-height: 0;
 }
@@ -551,14 +543,6 @@ summary::-webkit-details-marker {
     opacity: 0;
   }
 }
-.rg-rise-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
 /* ---- marquee ---- */
 /* One forward marquee (harsh review R1): the edge fade mask stops pills
    clipping hard at the screen edges; the loop's second half is aria-hidden. */

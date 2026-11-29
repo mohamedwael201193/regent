@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
@@ -400,7 +399,28 @@ export function Landing() {
 
       {/* 3 · Pinned story — 200vh: four steps, 50vh of scroll each, so the
           last step ends exactly when the section ends (the 300vh version
-          left ~300px of dead scroll after step 4 with nothing changing). */}
+          left ~300px of dead scroll after step 4 with nothing changing).
+          R2-D1 ROOT CAUSE + FIX: every step body used to be a framer-motion
+          <motion.p> fading opacity 0 ↔ 1 on the scroll-driven `step` state.
+          Lenis sweeps window.scrollY smoothly through the section, so the
+          step flips through intermediate steps in rapid succession — each
+          intermediate body started a 0.3s fade that the next flip reversed
+          mid-flight, so during any real scroll the bodies sat at partial
+          opacity (pale, mid-fade) and steps 2–3 never read as "on"; the
+          fade's completion depended on framer-motion's rAF loop, which
+          under load stretched the illegibility to seconds. The text was in
+          the DOM the whole time (opacity only) — exactly what the re-test
+          saw. The fix removes the animation from the visibility path
+          entirely: ALL FOUR bodies render as plain <p> at full opacity,
+          always — visibility is now a synchronous function of the render,
+          not of an animation completing. The scroll-driven `step` still
+          drives the progress bar and the right-column card; the rows are
+          no longer dimmed either (the 0.78 inactive-row opacity was the
+          "pale grey" the re-test saw on step 1). The fixed-height slots
+          are gone with the fades — with nothing swapping in the left
+          column there is no layout shift to reserve against, and the
+          slots' empty height was the 300–600px "void" while bodies were
+          invisible. */}
       <section ref={storyRef} id="story" style={{ height: '200vh' }}>
         <div style={{ position: 'sticky', top: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px var(--rg-gut)' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 48, width: '100%' }}>
@@ -409,36 +429,21 @@ export function Landing() {
               <div style={{ position: 'relative', paddingLeft: 20 }}>
                 <div ref={barRef} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: '#5B3DF5', transformOrigin: 'top', transform: 'scaleY(0)' }} />
                 {STORY_STEPS.map(([h, p], i) => (
-                  <motion.div key={h} animate={{ opacity: i === step ? 1 : 0.78 }} style={{ padding: '14px 0' }}>
+                  <div key={h} style={{ padding: '14px 0' }}>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
                       <span className="rg-mono" style={{ color: '#5B3DF5', fontWeight: 700 }}>{i + 1}</span>
                       <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{h}</h3>
                     </div>
-                    {/* Fixed-height slot (J2-R3-B3): the paragraph used to
-                        animate height 0 ↔ auto, so every step change moved
-                        the steps below it — scroll-phase layout shift.
-                        The slot reserves the tallest paragraph's height at
-                        every width, so the list never moves; only the text
-                        fades. */}
-                    <div className="rg-story-slot">
-                      <motion.p
-                        initial={false}
-                        animate={{ opacity: i === step ? 1 : 0 }}
-                        transition={{ duration: 0.3 }}
-                        style={{ margin: '6px 0 0 24px', color: '#3d434c', lineHeight: 1.6 }}
-                      >
-                        {p}
-                      </motion.p>
-                    </div>
-                  </motion.div>
+                    <p style={{ margin: '6px 0 0 24px', color: '#3d434c', lineHeight: 1.6 }}>{p}</p>
+                  </div>
                 ))}
               </div>
             </div>
             {/* The card column keeps a fixed minimum height on phones, where
                 the grid stacks: without it, each card swap changes the
                 grid height and the centred sticky section shifts. On
-                desktop the left column (fixed slots) is always taller, so
-                the grid height is already constant. */}
+                desktop the left column is always taller, so the grid
+                height is already constant. */}
             <div className="rg-story-card-slot">
               {step === 0 && (
                 <div className="rg-card" style={{ padding: 24 }}>

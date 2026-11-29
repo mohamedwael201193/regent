@@ -44,41 +44,24 @@ export function Rise({
   text,
   as = 'h2',
   className,
-  delay = 0,
 }: {
   text: string;
   as?: 'h1' | 'h2' | 'h3' | 'p';
   className?: string;
-  delay?: number;
 }) {
-  const still = useReducedMotion();
-  const TagEl = motion[as];
-  // Headings carry their size from the element, not from the caller: an
-  // empty className used to leave the hero H1 at the 16px preflight default.
+  // STATIC by design (R2-D5): the old version hid every word at y:105%
+  // inside an overflow-hidden mask and rose it in on whileInView (0.8s +
+  // 0.045s/word stagger). On a loaded machine the hero H1 sat clipped
+  // mid-glyph and the closing CTA read as a row of tiny white blocks for
+  // ~6s — legibility waited on framer-motion's rAF loop running the
+  // animation to the end. A headline's job is to be legible on first
+  // paint, so there is no entrance animation here at all: the text is in
+  // the DOM at full opacity with no transform, and nothing can stall it.
+  // (The `delay` prop is gone with the animation — no call site passed it.)
+  const TagEl = as;
   return (
-    <TagEl
-      className={`rg-rise rg-rise--${as}${className ? ` ${className}` : ''}`}
-      initial={still ? 'show' : 'hide'}
-      whileInView="show"
-      viewport={{ once: true, amount: 0.4 }}
-      aria-label={text}
-    >
-      <span aria-hidden>
-        {text.split(' ').map((word, i) => (
-          <span key={`${i}-${word}`} className="rg-rise-mask">
-            <motion.span
-              style={{ display: 'inline-block' }}
-              variants={{
-                hide: { y: '105%' },
-                show: { y: '0%', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.045 } },
-              }}
-            >
-              {word}
-              {'\u00A0'}
-            </motion.span>
-          </span>
-        ))}
-      </span>
+    <TagEl className={`rg-rise rg-rise--${as}${className ? ` ${className}` : ''}`}>
+      {text}
     </TagEl>
   );
 }
