@@ -55,7 +55,7 @@ for (let i = 0; i < DECISIONS.length; i++) {
     v: 1,
     id: `fixture-${String(i + 1).padStart(2, '0')}`,
     ts: new Date(base + i * 47 * 60 * 1000).toISOString(),
-    seq: i + 1,
+    seq: i, // 0-based, like core: logHead starts at seq -1, appendDecision adds 1
     agent,
     keyId,
     kind: d.kind,
