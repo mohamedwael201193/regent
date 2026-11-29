@@ -1,0 +1,28 @@
+{
+  "pass": [
+    "seal hover tooltip (redo): \"byte #63 · 0x53\"",
+    "seal tooltip after 200px scroll (redo): null (must be null)",
+    "seal 60-step sweep pixels (redo): [160000,160000,160000,160000,160000,160000,160000,160000,160000,160000,160000,160000] min=160000",
+    "anchor /#story (redo, offset -140): 182ms loading=false",
+    "N3 story end: lastCard=\"Refused by the chain\" shatterGap=0px slots=[96,96,96,96]",
+    "FPS 4x mobile-run3: 59.8 (gate >=30)",
+    "FPS 4x mobile-run4: 56.8 (gate >=30)",
+    "FPS 4x desktop-run3: 49.8 (gate >=30)",
+    "FPS 4x desktop-run4: 54.4 (gate >=30)",
+    "lab: 5 Simulate, 5 changed; Fire changed=true",
+    "B6 overflow fresh-load @390px 15s: max=0px over:none",
+    "B6 overflow spa-nav @390px 15s: max=0px over:none"
+  ],
+  "fail": [
+    "seal scrolled hover (redo): before=null after-move=null",
+    "seal touch tap tooltip (redo): null",
+    "hash duplication (redo, short form): 14 distinct prefixes; 652EC112:out1/marq0 261D9117:out1/marq0 91D0E7F1:out1/marq0 4E0CDA30:out1/marq0 77652EC1:out0/marq2 6B261D91:out0/marq2 DF91D0E7:out0/marq2 4D4E0CDA:out0/marq2 DBEEDAD3:out0/marq2 9E61D0B3:out0/marq2 6AD548B9:out0/marq2 6FFFCB6C:out0/marq2 50E58554:out0/marq2 05EFBF51:out0/marq2; href full-hash links: {\"77652EC1\":3,\"6B261D91\":2,\"DF91D0E7\":2,\"4D4E0CDA\":2,\"DBEEDAD3\":2,\"9E61D0B3\":2,\"6AD548B9\":2,\"6FFFCB6C\":2,\"50E58554\":2,\"05EFBF51\":2}",
+    "judges re-check: MATCH=-1 in 90595ms"
+  ],
+  "note": [
+    "canvases on landing: [{\"cls\":\"rg-rings\",\"x\":758,\"y\":88,\"w\":562,\"h\":560},{\"cls\":\"\",\"x\":839,\"y\":168,\"w\":400,\"h\":400},{\"cls\":\"\",\"x\":0,\"y\":3658,\"w\":1440,\"h\":686},{\"cls\":\"\",\"x\":72,\"y\":6176,\"w\":1296,\"h\":428}]",
+    "seal canvas box: {\"x\":839.015625,\"y\":168,\"width\":400,\"height\":400}",
+    "N3 steps: My mandate | My mandate | My mandate | Let Regent act | Let Regent act | Voted as you | Voted as you | Voted as you | Refused by the chain | Refused by the chain | Refused by the chain",
+    "hero stats first 2s: first=\"\" last=\"4,627,5,0,1\""
+  ]
+}

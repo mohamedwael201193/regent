@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+const pg = await ctx.newPage();
+const errs = [];
+pg.on('console', m => { if (m.type() === 'error' && !m.text().includes('ERR_TUNNEL')) errs.push(m.text().slice(0,120)); });
+pg.on('pageerror', e => errs.push(e.message.slice(0,120)));
+await pg.goto('http://127.0.0.1:4173/?nolenis', { waitUntil: 'domcontentloaded' });
+await pg.waitForTimeout(2500);
+console.log('reduced-motion errors:', JSON.stringify(errs));
+console.log('lenis disabled check (matchMedia reduce):', await pg.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
+await b.close();
