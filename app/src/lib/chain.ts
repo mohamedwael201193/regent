@@ -13,6 +13,8 @@ export interface TxRead {
 async function restJson(path: string): Promise<unknown> {
   const res = await fetch(`/api/rest${path}`, { headers: { accept: 'application/json' } });
   if (!res.ok) throw new Error(`REST ${res.status} for ${path}`);
+  const type = res.headers.get('content-type') ?? '';
+  if (!type.includes('json')) throw new Error(`REST ${path} returned ${type || 'non-JSON'}`);
   return res.json();
 }
 

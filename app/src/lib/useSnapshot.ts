@@ -48,7 +48,11 @@ export function useSnapshot(): LiveState {
     const poll = async () => {
       try {
         const res = await fetch('/api/rest/cosmos/base/tendermint/v1beta1/blocks/latest');
-        if (res.ok && alive) {
+        if (!res.ok) return;
+        const type = res.headers.get('content-type') ?? '';
+        if (!type.includes('json')) return;
+        const data = (await res.json()) as { block?: { header?: { height?: string } } };
+        if (data.block?.header?.height && alive) {
           setLive(true);
           setUpdatedAt(new Date().toISOString());
         }

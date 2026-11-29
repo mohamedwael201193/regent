@@ -16,6 +16,12 @@ export default defineConfig({
       },
     },
   },
-  preview: { port: 4173 },
+  preview: {
+    port: 4173,
+    // No proxy in preview: /api/* is served by Builder 2's serverless
+    // functions in production. The dev proxy below is for `vite dev` only;
+    // preview must not inherit it (a hanging upstream turns into a 500).
+    proxy: {},
+  },
   build: { sourcemap: false, chunkSizeWarningLimit: 1200 },
 });
