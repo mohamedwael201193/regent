@@ -1,16 +1,24 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = ['/', '/app', '/owner', '/agent', '/policy', '/judges', '/lab'];
 
 // Console-error collection: the landing page fetches the live claims feed
 // from the Render monitor API on load; in this VM the browser's proxy
-// tunnel to onrender fails (ERR_TUNNEL_CONNECTION_FAILED, pre-existing
-// B9) while curl from the same box returns 200 — the fetch is caught and
-// the page keeps the honestly-labelled snapshot, but Chromium still logs
-// the failed resource. That one environmental failure is filtered by
-// exact URL + error; every other console error or pageerror still fails.
+// tunnel to onrender fails intermittently (ERR_TUNNEL_CONNECTION_FAILED,
+// pre-existing B9) while curl from the same box returns 200 — the fetch
+// is caught and the page keeps the honestly-labelled snapshot, but
+// Chromium still logs the failed resource. That one environmental
+// failure is filtered by exact URL + error; every other console error
+// or pageerror still fails. The URL rides in the entry because the
+// console text itself ("Failed to load resource: ...") carries no URL.
 function isTunnelFeedError(text: string): boolean {
   return text.includes('regent-monitor-api.onrender.com') && text.includes('ERR_TUNNEL_CONNECTION_FAILED');
+}
+function trackErrors(page: Page, errors: string[]) {
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`${m.text()} @ ${m.location()?.url ?? ''}`);
+  });
 }
 function expectNoAppErrors(errors: string[]) {
   expect(
@@ -159,10 +167,7 @@ test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {
 
   test('D1+D5: headlines legible on first paint; all four How-it-works bodies visible at every scroll step', async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
+    trackErrors(page, errors);
     await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
     // D5: hero H1 is plain text at full opacity immediately — no
     // word-mask spans, no transform, nothing to wait for.
@@ -213,10 +218,7 @@ test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {
   test('D1 at 390px: all four How-it-works bodies visible, no horizontal scroll', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
+    trackErrors(page, errors);
     await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
     const storyTop = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().top + window.scrollY);
     const storyH = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().height);
@@ -262,10 +264,7 @@ test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {
 
   test('park-at-rest: pointerenter visibly restores the live lattice and seal', async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
+    trackErrors(page, errors);
     await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2500);
     // Lattice parked at rest: canvas hidden, snapshot on the parent.
