@@ -4,14 +4,12 @@
 // MCP server. Never prints a mnemonic, passphrase, or token. The lab
 // command honours REGENT_LAB_FORCE only here, never in the MCP server.
 import { execFile } from 'node:child_process';
-import { createCipheriv, randomBytes, scryptSync } from 'node:crypto';
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { entropyToMnemonic } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
 import { mldsa } from '@qorechain/pqc';
+import { createKeystore, newMnemonic, type KeystoreRole } from '@regent/core';
 import {
   bank,
   buildRegisterPqcKeyMsg,
@@ -101,30 +99,18 @@ async function keysInit(args: string[]): Promise<void> {
     if (passphrase !== again) die('passphrases do not match');
     if (passphrase.length < 8) die('passphrase must be at least 8 characters');
   }
-  const mnemonic = entropyToMnemonic(randomBytes(32), wordlist);
-  const account = await deriveUnifiedAccount(mnemonic, 0);
-  const salt = randomBytes(16);
-  const nonce = randomBytes(12);
-  const key = scryptSync(passphrase, salt, 32, {
-    N: 131072,
-    r: 8,
-    p: 1,
-    maxmem: 268_435_456,
-  });
-  const cipher = createCipheriv('aes-256-gcm', key, nonce);
-  const ct = Buffer.concat([cipher.update(mnemonic, 'utf8'), cipher.final()]);
-  const file = {
-    v: 1,
-    role,
-    address: account.cosmos,
-    kdf: { name: 'scrypt', N: 131072, r: 8, p: 1, salt: salt.toString('base64') },
-    cipher: { name: 'aes-256-gcm', nonce: nonce.toString('base64'), tag: cipher.getAuthTag().toString('base64') },
-    ct: ct.toString('base64'),
-  };
+  // Core keystore format (scrypt N=2^17 + AES-256-GCM, HEX encodings).
+  const mnemonic = newMnemonic();
+  const file = await createKeystore(
+    role as KeystoreRole,
+    mnemonic,
+    passphrase,
+    deriveUnifiedAccount,
+  );
   await mkdir(join(out, '..'), { recursive: true }).catch(() => undefined);
   await writeFile(out, `${JSON.stringify(file, null, 2)}\n`, { mode: 0o600 });
   await chmod(out, 0o600);
-  process.stdout.write(`Created ${role} keystore.\nAddress: ${account.cosmos}\n`);
+  process.stdout.write(`Created ${role} keystore.\nAddress: ${file.address}\n`);
 }
 
 async function keysBackupOwner(): Promise<void> {
@@ -388,7 +374,7 @@ async function verifyLog(): Promise<void> {
     const problems: string[] = [];
     if (recomputed !== hash) problems.push('hash mismatch');
     if (entry.prev !== prev) problems.push('prev mismatch');
-    if (typeof entry.seq === 'number' && entry.seq !== i + 1) problems.push('seq mismatch');
+    if (typeof entry.seq === 'number' && entry.seq !== i) problems.push('seq mismatch'); // 0-based (core convention)
     if (problems.length === 0 && typeof sig === 'string' && typeof entry.agent === 'string') {
       let pk = pkByAgent.get(entry.agent);
       if (!pk) {
