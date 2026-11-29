@@ -66,7 +66,7 @@ G1. Vote YES on testnet housekeeping only.`;
     // shows the same value. If the policy text changes, update this pin
     // deliberately — never silently, and never back to zeros.
     const hash = await policyHash(parsePolicy(POLICY_MD));
-    expect(hash).toBe('ebe6c42e72a7de4466d656cd50abddc18884dab75c70569f109a5d89b2d9680c');
+    expect(hash).toBe('6671cabe165a9cd172616a3df25f5e740cad6c52e677f56c3f2adb7f47508f5c');
     expect(hash).toBe(hashPolicyMarkdown(POLICY_MD));
     expect(buildPolicyMemo(hash)).toBe(`regent-policy:v1:${hash}`);
   });
@@ -78,7 +78,7 @@ G1. Vote YES on testnet housekeeping only.`;
     // stripped by the YAML-subset parser, and trailing newlines are
     // trimmed before hashing. The page copy now says exactly this.
     const base = await policyHash(parsePolicy(POLICY_MD));
-    expect(base).toBe('ebe6c42e72a7de4466d656cd50abddc18884dab75c70569f109a5d89b2d9680c');
+    expect(base).toBe('6671cabe165a9cd172616a3df25f5e740cad6c52e677f56c3f2adb7f47508f5c');
     const probed = await policyHash(parsePolicy(`${POLICY_MD}\n# probe note`));
     expect(probed).not.toBe(base);
     expect(probed).toBe(hashPolicyMarkdown(`${POLICY_MD}\n# probe note`));

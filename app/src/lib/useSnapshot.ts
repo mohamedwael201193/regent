@@ -6,8 +6,9 @@ import bundledSnapshot from '../../public/snapshot.json';
 export interface Snapshot {
   capturedAt: string;
   chain: { chainId: string; evmId: number; explorer: string; rest: string };
-  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string; verified?: boolean | null; height?: string | null; onChainCode?: number | null }[];
-  grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string }[];
+  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string; identity?: 'current' | 'earlier'; verified?: boolean | null; height?: string | null; onChainCode?: number | null }[];
+  grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string; identity?: 'current' | 'earlier' }[];
+  identity?: { current: { owner: string; agent: string; since: string }; earlier: { owner: string; agent: string; note: string } };
   numbers: Record<string, number>;
   stats: Record<string, number>;
   source: string;
@@ -31,7 +32,7 @@ const FALLBACK: Snapshot = {
   claims: [],
   grants: [],
   numbers: { hybridSignatureBytes: 4627, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
-  stats: { claimsRecorded: 10, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
+  stats: { claimsRecorded: 11, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
   source: 'Built-in fallback. snapshot.json failed to load.',
 };
 
@@ -78,6 +79,7 @@ export function useSnapshot(): LiveState {
                 // ("cannot send to qor1... address") that read as typos.
                 rawLog: c.onChainRawLog ?? c.rawLog ?? '',
                 recorded: c.recorded,
+                identity: c.identity ?? undefined,
                 verified: c.verified,
                 height: c.height,
                 onChainCode: c.onChainCode,

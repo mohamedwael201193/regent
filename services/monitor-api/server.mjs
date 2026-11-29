@@ -116,6 +116,7 @@ async function buildFeed() {
       return {
         hash: c.hash, kind: c.kind, label: c.label, code: c.code,
         memo: c.memo ?? '', rawLog: c.rawLog ?? '', recorded: c.recorded,
+        identity: c.identity ?? null,
         verified, height, onChainCode, onChainRawLog,
       };
     }),
@@ -125,6 +126,7 @@ async function buildFeed() {
     capturedAt: snapshot.capturedAt,
     source: snapshot.source,
     chain: snapshot.chain,
+    identity: snapshot.identity ?? null,
     grants: snapshot.grants ?? [],
     numbers: snapshot.numbers ?? {},
     stats: snapshot.stats ?? {},

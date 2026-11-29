@@ -10,6 +10,7 @@
     "build": "npm run build -w @regent/core && npm run build -w @regent/mcp && npm run build -w @regent/lab",
     "build-claims": "node scripts/build-claims.mjs",
     "check:api-sync": "node scripts/check-api-sync.mjs",
+    "check:policy-sync": "node scripts/sync-policy-text.mjs --check",
     "fetch-fixtures": "node scripts/fetch-fixtures.mjs",
     "lint": "node scripts/secret-scan.mjs .",
     "live": "node packages/lab/run-live.mjs",

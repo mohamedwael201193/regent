@@ -62,6 +62,7 @@ export function Judges() {
 
   const claims = data?.claims ?? [];
   const stats = data?.stats;
+  const ids = data?.identity;
 
   return (
     <div>
@@ -76,7 +77,7 @@ export function Judges() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
           ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about 75 executions)`, 'RECORDED'],
-          ['Grants present', 'Recorded grant: 1 of 4 powers — send-only, 0.1 QOR, expired 29 Nov 2026', 'RECORDED'],
+          ['Grants present', 'Current owner: 4 of 4 powers, one hybrid-signed tx (29 Nov 2026 evening), expiring 17 Dec 2026', 'RECORDED'],
           ['Last heartbeat', 'Recorded log head, 28 Nov 2026', 'RECORDED'],
           ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
         ].map(([label, value, t]) => (
@@ -107,11 +108,12 @@ export function Judges() {
                 <div style={{ flex: '1 1 320px' }}>
                   <p style={{ margin: '0 0 4px', fontWeight: 700, lineHeight: 1.5 }}>{c.label}</p>
                   <p className="rg-mono" style={{ margin: '0 0 8px', fontSize: 12, color: '#6b7280' }}>
+                    {c.identity === 'earlier' ? 'earlier identity · ' : c.identity === 'current' ? 'current identity · ' : ''}
                     expected code {c.code} · recorded {c.recorded}
                     {c.memo ? ` · memo “${c.memo}”` : ''}
                   </p>
                   <TxLink hash={c.hash} />
-                  {c.kind === 'grant' && !c.memo && (
+                  {c.kind === 'grant' && !c.memo && c.identity !== 'current' && (
                     <p style={{ margin: '8px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
                       The recorded grant carried no memo. New grants signed from this console carry the policy hash in the
                       memo — the hash is computed on the <Link to="/policy">Policy page</Link>.
@@ -151,8 +153,8 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>What it does, in five lines</h2>
       <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li>An AI agent with its own ML-DSA-87 key does the owner's on-chain chores.</li>
-        <li>The owner grants it four native authz powers as written, capped and expiring. One is on chain today — a single 0.1 QOR send-only MsgGrant, expired 29 Nov 2026. The other three take effect when the owner signs them from the console; until then the chain enforces only the one.</li>
-        <li>Every decision is signed and hash-chained. New grants signed from this console are designed to anchor the policy hash in the transaction memo — the recorded grant carried no memo, so nothing is anchored on chain yet.</li>
+        <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, signed by the current owner in one transaction (listed first below), expiring 17 Dec 2026. The earlier owner's single 0.1 QOR send-only grant expired on 29 Nov 2026 and stays below as history.</li>
+        <li>Every decision is signed and hash-chained. The current owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. The earlier identity's grant carried no memo.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
         <li>There is no contract, no vault, no relayer in the trust path.</li>
       </ol>
@@ -160,8 +162,15 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
       <ul style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li style={{ overflowWrap: 'anywhere' }}>
-          Testnet addresses: owner <code className="rg-mono">qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle</code> · agent{' '}
-          <code className="rg-mono">qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty</code>
+          Testnet addresses, current identity (since 29 Nov 2026): owner{' '}
+          <code className="rg-mono">{ids?.current.owner ?? 'qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4'}</code> · agent{' '}
+          <code className="rg-mono">{ids?.current.agent ?? 'qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9'}</code>
+        </li>
+        <li style={{ overflowWrap: 'anywhere' }}>
+          Earlier identity, history only (keys lost with the previous build machine): owner{' '}
+          <code className="rg-mono">{ids?.earlier.owner ?? 'qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle'}</code> · agent{' '}
+          <code className="rg-mono">{ids?.earlier.agent ?? 'qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty'}</code>. Every claim marked
+          “earlier identity” below was signed by it.
         </li>
         <li>How to run: clone the repo, <code className="rg-mono">npm ci</code>, <code className="rg-mono">regent keys init</code>, <code className="rg-mono">regent grant plan</code></li>
         <li>Architecture, threat model and failure cases: README and THREAT_MODEL.md in the repo</li>
