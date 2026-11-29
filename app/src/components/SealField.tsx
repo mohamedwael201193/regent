@@ -84,6 +84,9 @@ export function SealField({ className }: { className?: string }) {
   // which must NOT clear the tap readout (onLeave checks this).
   const lastPointerTypeRef = useRef<string | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
+  // Unpark hook for the JSX pointer handlers (J2-R4-B4): the canvas effect
+  // owns park/unpark, the wrap div owns the events.
+  const unparkRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     let alive = true;
@@ -113,6 +116,48 @@ export function SealField({ className }: { className?: string }) {
     // Last hover the loop drew: when a hover ends, one restore draw runs
     // (the cached bitmap), then the loop skips drawing entirely.
     let lastHover: number | null = null;
+    let destroyed = false;
+    // Parked = the settled bitmap is the wrap's background image and the
+    // live canvas is out of the layer tree (J2-R4-B4, same as the
+    // lattices): a live canvas surface costs fps on every scroll frame,
+    // even when its loop draws nothing. Parked only once the entry
+    // animation finished (entered) and the bitmap is cached (settled),
+    // with no hover active; any pointer over the seal unparks it first,
+    // so the hover highlight + tooltip work exactly as before.
+    let parked = false;
+    let parkTimer = 0;
+    const park = () => {
+      parkTimer = 0;
+      if (destroyed || parked) return;
+      if (!settled || !entered || hoverRef.current !== null) {
+        parkTimer = window.setTimeout(park, 400);
+        return;
+      }
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      try {
+        wrap.style.backgroundImage = `url(${cv.toDataURL()})`;
+        wrap.style.backgroundSize = '100% 100%';
+      } catch {
+        return;
+      }
+      cv.style.visibility = 'hidden';
+      parked = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const unpark = () => {
+      if (!parked || destroyed) return;
+      const wrap = wrapRef.current;
+      if (wrap) wrap.style.backgroundImage = '';
+      cv.style.visibility = '';
+      parked = false;
+      if (!still) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    unparkRef.current = unpark;
     const t0 = performance.now();
     // Live canvas size (a ref, not a captured const): the grid must fill
     // the frame after ANY resize, not just the size at mount.
@@ -193,17 +238,28 @@ export function SealField({ className }: { className?: string }) {
       // repainting it (clearRect + drawImage) every frame is pure
       // main-thread cost under throttle (J2-R3-B4). Skip the draw; one
       // restore draw runs when a hover ends, then skipping resumes.
+      // Park (J2-R4-B4): after 400 ms idle with no hover, snapshot the
+      // settled bitmap onto the wrap and stop the loop entirely — the
+      // live canvas surface itself is the scroll cost.
       if (settled && entered && hoverRef.current === null) {
         if (lastHover !== null) {
           lastHover = null;
           draw(now);
         }
+        if (!parkTimer) parkTimer = window.setTimeout(park, 400);
         return;
+      }
+      if (parkTimer) {
+        window.clearTimeout(parkTimer);
+        parkTimer = 0;
       }
       lastHover = hoverRef.current;
       draw(now);
     };
     const ro = new ResizeObserver(() => {
+      // A resize invalidates the snapshot: come back live, redraw at the
+      // new size, then re-park once idle.
+      if (parked) unpark();
       size();
       settled = null;
       if (still) draw(performance.now());
@@ -226,13 +282,18 @@ export function SealField({ className }: { className?: string }) {
       raf = requestAnimationFrame(loop);
     }
     return () => {
+      destroyed = true;
       cancelAnimationFrame(raf);
+      window.clearTimeout(parkTimer);
       ro.disconnect();
       io.disconnect();
     };
   }, [bytes]);
 
   const onMove = (e: React.PointerEvent) => {
+    // The canvas may be parked (hidden): a move over the seal wakes it
+    // first, then the hover highlight draws on the live canvas.
+    unparkRef.current();
     updateFromPoint(e.clientX, e.clientY, e.pointerType);
   };
 
@@ -241,6 +302,7 @@ export function SealField({ className }: { className?: string }) {
   const touchClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'touch') return;
+    unparkRef.current();
     updateFromPoint(e.clientX, e.clientY, e.pointerType);
     if (touchClearRef.current) clearTimeout(touchClearRef.current);
     touchClearRef.current = setTimeout(() => {
@@ -320,8 +382,13 @@ export function SealField({ className }: { className?: string }) {
   };
 
   return (
-    <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }}>
-      <canvas ref={canvasRef} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={onLeave} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
+    // Pointer handlers live on the WRAP, not the canvas (J2-R4-B4): the
+    // canvas parks (visibility hidden) at rest, and a hidden canvas
+    // receives no pointer events — the wrap does, and it shares the
+    // canvas's box, so hover coordinates are unchanged. Entering wakes
+    // the live canvas before the first move is processed.
+    <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={onLeave} onPointerEnter={() => unparkRef.current()}>
+      <canvas ref={canvasRef} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
       {tip && (
         <div
           data-seal-tip

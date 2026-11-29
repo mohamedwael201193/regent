@@ -1,5 +1,5 @@
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
@@ -18,19 +18,18 @@ const STORY_STEPS: [string, string][] = [
   ['The chain refuses', 'A stolen key, a prompt injection, a stranger\'s address: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
 ];
 
-function ShatterChip({ progress, dx, dy, i }: { progress: MotionValue<number>; dx: number; dy: number; i: number }) {
-  const x = useTransform(progress, [0, 1], [0, dx]);
-  const y = useTransform(progress, [0, 1], [0, dy]);
-  const rotate = useTransform(progress, [0, 1], [0, dx > 0 ? 42 : -38]);
-  const opacity = useTransform(progress, [0.55, 1], [1, 0.15]);
+function ShatterChip({ dx, dy, i, chipRef }: { dx: number; dy: number; i: number; chipRef: (el: HTMLSpanElement | null) => void }) {
+  // Plain span, positioned by the scroll handler (see Landing): the old
+  // version drove each chip through framer-motion useTransform, which
+  // measured the target's geometry on every scroll event (forced layout)
+  // and wrote 96 motion values per frame. The handler below writes the
+  // same transform/opacity directly from cached geometry — same math,
+  // no per-frame layout read, no motion-value machinery.
   return (
-    <motion.span
+    <span
+      ref={chipRef}
       className="rg-mono"
       style={{
-        x,
-        y,
-        rotate,
-        opacity,
         display: 'inline-block',
         background: '#1d2630',
         color: '#9aa4b0',
@@ -40,13 +39,11 @@ function ShatterChip({ progress, dx, dy, i }: { progress: MotionValue<number>; d
       }}
     >
       {['9f', 'c2', '41', '8e', 'b7', '03', '5d', 'aa'][i % 8]}
-    </motion.span>
+    </span>
   );
 }
 
-function Shatter() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: HTMLSpanElement | null) => void; gridRef: React.RefObject<HTMLDivElement> }) {
   const chips = Array.from({ length: 24 }, (_, i) => ({
     dx: (i % 6 - 2.5) * 46,
     dy: (Math.floor(i / 6) - 1.5) * 52,
@@ -60,7 +57,7 @@ function Shatter() {
           Scroll: the classical-only key scatters. The hybrid mandate — ML-DSA-87 plus
           secp256k1, verified by consensus on every action — does not move.
         </p>
-        <div ref={ref} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, marginTop: 36 }}>
+        <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, marginTop: 36 }}>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 28, position: 'relative', overflow: 'hidden', minHeight: 260 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>Classical-only key</h3>
             <p style={{ color: '#9aa4b0', fontSize: 15, margin: '0 0 18px' }}>
@@ -68,7 +65,7 @@ function Shatter() {
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: 260 }}>
               {chips.map((c) => (
-                <ShatterChip key={c.i} progress={scrollYProgress} dx={c.dx} dy={c.dy} i={c.i} />
+                <ShatterChip key={c.i} dx={c.dx} dy={c.dy} i={c.i} chipRef={registerChip(c.i)} />
               ))}
             </div>
           </div>
@@ -191,12 +188,110 @@ export function Landing() {
   const { data, reverifiedAt } = useSnapshot();
   const claims = data?.claims ?? [];
   const storyRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: storyRef, offset: ['start start', 'end end'] });
+  const shatterGridRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const chipEls = useRef<(HTMLSpanElement | null)[]>([]);
   const [step, setStep] = useState(0);
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  useMotionValueEvent(scrollYProgress, 'change', (p) =>
-    setStep(Math.min(STORY_STEPS.length - 1, Math.floor(p * (STORY_STEPS.length + 0.0001)))),
-  );
+  const stepRef = useRef(0);
+
+  // Scroll-linked motion, driven by hand (J2-R4-B4). The old version drove
+  // the story bar + 24 shatter chips through framer-motion `useScroll`:
+  // on EVERY scroll event it measured the targets' geometry
+  // (getBoundingClientRect — a forced sync layout, right after the
+  // previous frame's style writes) and pushed 100+ motion values through
+  // the frameloop. That read-after-write layout pass ran once per frame
+  // for the whole document and was the largest named JS-side cost in the
+  // throttled-scroll trace (ForcedStyleAndLayout). The handler below
+  // measures geometry ONCE (recached on resize / body-size change / font
+  // load) and per frame only reads window.scrollY — never layout — then
+  // writes transform/opacity directly to the bar + chips. Same progress
+  // math as the old offsets (story ['start start','end end'], shatter
+  // ['start end','end start']), same chip curves; writes are skipped
+  // when the progress has not changed since the last frame.
+  useEffect(() => {
+    const story = storyRef.current;
+    const grid = shatterGridRef.current;
+    if (!story || !grid) return;
+    let storyTop = 0;
+    let storyH = 1;
+    let gridTop = 0;
+    let gridH = 1;
+    let lastStoryP = -1;
+    let lastShatterP = -1;
+    const recache = () => {
+      const sy = window.scrollY;
+      const sr = story.getBoundingClientRect();
+      const gr = grid.getBoundingClientRect();
+      storyTop = sr.top + sy;
+      storyH = sr.height;
+      gridTop = gr.top + sy;
+      gridH = gr.height;
+    };
+    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const update = () => {
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      const sp = clamp01((y - storyTop) / Math.max(1, storyH - vh));
+      if (Math.abs(sp - lastStoryP) > 0.0005) {
+        lastStoryP = sp;
+        if (barRef.current) barRef.current.style.transform = `scaleY(${sp})`;
+        const s = Math.min(STORY_STEPS.length - 1, Math.floor(sp * (STORY_STEPS.length + 0.0001)));
+        if (s !== stepRef.current) {
+          stepRef.current = s;
+          setStep(s);
+        }
+      }
+      const hp = clamp01((y + vh - gridTop) / Math.max(1, gridH + vh));
+      if (Math.abs(hp - lastShatterP) > 0.0005) {
+        lastShatterP = hp;
+        for (let i = 0; i < 24; i++) {
+          const el = chipEls.current[i];
+          if (!el) continue;
+          const dx = (i % 6 - 2.5) * 46;
+          const dy = (Math.floor(i / 6) - 1.5) * 52;
+          const rot = (dx > 0 ? 42 : -38) * hp;
+          const op = hp <= 0.55 ? 1 : 1 - ((hp - 0.55) / 0.45) * 0.85;
+          el.style.transform = `translate(${(dx * hp).toFixed(1)}px, ${(dy * hp).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+          el.style.opacity = op.toFixed(3);
+        }
+      }
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        update();
+      });
+    };
+    recache();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', recache);
+    const ro = new ResizeObserver(() => {
+      recache();
+      update();
+    });
+    ro.observe(document.body);
+    let fontsDone = false;
+    document.fonts?.ready.then(() => {
+      if (fontsDone) return;
+      fontsDone = true;
+      recache();
+      update();
+    });
+    const settle = window.setTimeout(() => {
+      recache();
+      update();
+    }, 1200);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', recache);
+      ro.disconnect();
+      window.clearTimeout(settle);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <div>
@@ -307,7 +402,7 @@ export function Landing() {
             <div>
               <h2 style={{ fontSize: 34, fontWeight: 800, margin: '0 0 24px', letterSpacing: '-0.02em' }}>How it works</h2>
               <div style={{ position: 'relative', paddingLeft: 20 }}>
-                <motion.div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: '#5B3DF5', transformOrigin: 'top', scaleY: bar }} />
+                <div ref={barRef} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: '#5B3DF5', transformOrigin: 'top', transform: 'scaleY(0)' }} />
                 {STORY_STEPS.map(([h, p], i) => (
                   <motion.div key={h} animate={{ opacity: i === step ? 1 : 0.78 }} style={{ padding: '14px 0' }}>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
@@ -391,7 +486,12 @@ export function Landing() {
         </div>
       </section>
 
-      <Shatter />
+      <Shatter
+        registerChip={(i) => (el) => {
+          chipEls.current[i] = el;
+        }}
+        gridRef={shatterGridRef}
+      />
       <DarkStage claims={claims} />
 
       {/* 6 · One marquee of real tx hashes (harsh review R1): the dual

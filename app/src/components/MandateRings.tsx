@@ -153,6 +153,21 @@ export function MandateRings({ children }: { children: ReactNode }) {
     setLabelPos((prev) =>
       prev && prev.every((v, i) => Math.abs(v.x - tops[i].x) < 1 && Math.abs(v.y - tops[i].y) < 1) ? prev : tops,
     );
+    // Park the rings canvas (J2-R4-B4): the rings never change after a
+    // draw (they redraw on resize only) and carry no interactivity — the
+    // hover lives on the seal child, the labels are DOM. A live canvas
+    // surface in the scrolling layer tree costs fps on every scroll frame
+    // (the lattice fix proved it), so the drawn bitmap becomes the
+    // wrap's background image and the canvas hides. A resize redraws and
+    // re-snapshots; the picture is pixel-identical either way.
+    try {
+      wrap.style.backgroundImage = `url(${cv.toDataURL()})`;
+      wrap.style.backgroundSize = '100% 100%';
+      cv.style.visibility = 'hidden';
+    } catch {
+      // Snapshot failed (tainted canvas cannot happen here — all bytes
+      // are drawn, nothing is loaded) — leave the live canvas up.
+    }
   };
 
   useEffect(() => {

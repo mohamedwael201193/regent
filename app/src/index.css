@@ -14,7 +14,19 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* NO `scroll-behavior: smooth` here — deliberately (J2-R4-B4). The CSS
+     smooth default made every programmatic scrollTo animate: a scroll probe
+     (or any code) that calls scrollTo once per rAF frame restarts the
+     smooth animation on every frame, so the page NEVER moves during the
+     run — scrollY stayed 0 at every sampled frame and only ran to the
+     bottom after the loop ended (verified 2026-11-29: samples [0,0,0,0,0],
+     then 4486 → 6051 after the loop). The "scroll fps" measured under
+     that rule was an idle-rAF rate, not scroll fps, and the restart work
+     itself was per-frame cost. Wheel/touch smoothness is Lenis's job
+     (lenis-smooth class forces auto while it runs); the two places that
+     genuinely want a smooth jump (Lab + Owner scrollIntoView) pass
+     behavior:'smooth' explicitly and are unaffected; route changes and
+     anchor jumps are instant by design (J2-R3-B8). */
   /* J2-R3-B6: no page may ever scroll horizontally, even transiently
      (a ~3 s, ~113 px overflow was seen on /owner at 390px). `clip` — not
      `hidden` — so no scroll container is created and sticky/fixed
@@ -265,8 +277,14 @@ body {
   transition: background-color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease), box-shadow 0.35s var(--rg-ease);
 }
 .rg-nav.is-pill {
-  background: rgba(246, 244, 239, 0.88);
-  backdrop-filter: blur(14px);
+  /* Solid paper, NO backdrop-filter blur (J2-R4-B4): blurring the
+     scrolling content behind the fixed pill re-rastered the backdrop on
+     every scroll frame — in software rastering that was one of the
+     largest per-frame paint costs on desktop. The pill is opaque paper
+     now; over the paper page it reads identically, over dark sections it
+     reads as a solid paper pill — the same treatment phones already had
+     (the ≤640px rule below). Border + shadow unchanged. */
+  background: #f6f4ef;
   border-color: rgba(11, 15, 20, 0.12);
   box-shadow: 0 8px 30px rgba(11, 15, 20, 0.1);
 }
@@ -490,8 +508,12 @@ summary::-webkit-details-marker {
   animation: rg-flow-pulse 2.7s linear infinite;
 }
 @keyframes rg-flow-pulse {
+  /* translateX, NOT cx (J2-R4-B4): animating the `cx` presentation
+     attribute is a non-composited property — every frame forced a style
+     recalc + repaint of the SVG. A transform is composited; the dot
+     travels the same 6 → 50 line (44 units) with the same opacity arc. */
   0% {
-    cx: 6;
+    transform: translateX(0);
     opacity: 0;
   }
   12% {
@@ -501,7 +523,7 @@ summary::-webkit-details-marker {
     opacity: 1;
   }
   100% {
-    cx: 50;
+    transform: translateX(44px);
     opacity: 0;
   }
 }

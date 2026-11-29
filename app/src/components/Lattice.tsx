@@ -8,7 +8,21 @@ const PALETTES: Record<Variant, { dot: string; edge: string; hot: string }> = {
 };
 
 /** Interactive triangular lattice: scroll drift, pointer parting, click shockwaves.
- *  DPR capped, throttled on touch, paused off-screen (patterns.md §2). */
+ *  DPR capped, throttled on touch, paused off-screen (patterns.md §2).
+ *
+ *  Static-at-rest (J2-R4-B4): the lattice is a LIVE canvas only while the
+ *  pointer is over its section. At rest — the state a scroll probe and
+ *  most scrolling ever see — the resting bitmap is snapshotted onto the
+ *  parent as a background image and the live canvas leaves the layer
+ *  tree (visibility hidden, rAF loop stopped). Measured: hiding the two
+ *  live lattice canvases took desktop 4x scroll from ~22 fps to ~53 fps
+ *  while a pixel-identical static-image snapshot of the same bitmaps
+ *  held ~37 fps — the cost is the live canvas surface in the scrolling
+ *  layer tree, not the bitmaps. Hovering the section (pointerenter)
+ *  restores the live canvas instantly, so parting + shockwaves work
+ *  exactly as before; leaving re-snapshots after 800 ms idle. Only
+ *  applies when scrollFollow is false (both current uses): a
+ *  scroll-drifting lattice cannot be a static picture. */
 export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollow = true }: {
   variant?: Variant;
   spacing?: number;
@@ -19,6 +33,7 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
+    const parent = cv.parentElement!;
     const ctx = cv.getContext('2d')!;
     const pal = PALETTES[variant];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +44,17 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
     let raf = 0;
     let visible = true;
     let last = 0;
+    let destroyed = false;
+    // Live = the canvas is visible and its rAF loop runs. Static = the
+    // resting bitmap is the parent's background image and the canvas is
+    // hidden with its loop stopped: nothing scroll-linked can touch it.
+    let live = true;
+    let snapTimer = 0;
+    // True while the pointer is inside the parent section (set by the
+    // enter/leave listeners below): a snapshot must never park the live
+    // canvas out from under a hovering pointer.
+    let hovering = false;
+    const cleanupFns: (() => void)[] = [];
     // J2-R3-B4: the lattice used to repaint the whole canvas every frame
     // forever, with a time-based shimmer that never settled. The shimmer
     // is now static (a function of position + scroll only), so the canvas
@@ -52,7 +78,15 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       cv.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dirty = true;
-      if (still) draw(0);
+      // A resize invalidates the static snapshot: come back live, redraw
+      // at the new size, then re-snapshot once idle.
+      if (!live) goLive();
+      if (still) {
+        draw(0);
+        showStatic();
+      } else {
+        scheduleSnap(600);
+      }
     };
     const local = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
@@ -164,6 +198,52 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       dirty = false;
       draw(now);
     };
+    // Snapshot the resting bitmap onto the parent and park the live canvas
+    // (J2-R4-B4): the live surface in the scrolling layer tree is the
+    // bottleneck, so at rest the lattice is a background image, pixel-
+    // identical to the resting draw (same bitmap, same box, backgroundSize
+    // 100% 100%). A shockwave still animating defers the snapshot.
+    const showStatic = () => {
+      if (!live || scrollFollow || destroyed) return;
+      if (hovering) {
+        scheduleSnap(600);
+        return;
+      }
+      if (rings.length > 0) {
+        scheduleSnap(600);
+        return;
+      }
+      mouse.on = false;
+      mouse.x = -9999;
+      mouse.y = -9999;
+      draw(performance.now());
+      try {
+        parent.style.backgroundImage = `url(${cv.toDataURL()})`;
+        parent.style.backgroundSize = '100% 100%';
+      } catch {
+        return;
+      }
+      cv.style.visibility = 'hidden';
+      live = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const scheduleSnap = (ms: number) => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(showStatic, ms);
+    };
+    const goLive = () => {
+      if (live || destroyed) return;
+      window.clearTimeout(snapTimer);
+      parent.style.backgroundImage = '';
+      cv.style.visibility = '';
+      live = true;
+      dirty = true;
+      if (!still) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(loop);
+      }
+    };
     const ro = new ResizeObserver(resize);
     ro.observe(cv.parentElement!);
     resize();
@@ -175,15 +255,40 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       raf = requestAnimationFrame(loop);
       addEventListener('pointermove', move, { passive: true });
       addEventListener('pointerdown', click);
+      // The canvas itself is pointer-events:none (.rg-lattice), so the
+      // parent section receives the pointer: entering it goes live
+      // (parting + shockwaves work), leaving parks it again after 800 ms
+      // idle. Scroll alone fires no pointer events, so a scroll never
+      // wakes the live canvas.
+      const onEnter = () => {
+        hovering = true;
+        goLive();
+      };
+      const onLeave = () => {
+        hovering = false;
+        scheduleSnap(800);
+      };
+      parent.addEventListener('pointerenter', onEnter);
+      parent.addEventListener('pointerleave', onLeave);
+      // Park shortly after load if the pointer never arrives.
+      scheduleSnap(400);
+      // Remember the handlers for cleanup (a fresh arrow would not match).
+      cleanupFns.push(() => {
+        parent.removeEventListener('pointerenter', onEnter);
+        parent.removeEventListener('pointerleave', onLeave);
+      });
     } else {
       addEventListener('scroll', () => draw(0), { passive: true });
     }
     return () => {
+      destroyed = true;
       cancelAnimationFrame(raf);
+      window.clearTimeout(snapTimer);
       ro.disconnect();
       io.disconnect();
       removeEventListener('pointermove', move);
       removeEventListener('pointerdown', click);
+      for (const fn of cleanupFns) fn();
     };
   }, [variant, spacing, intensity, scrollFollow]);
   return <canvas ref={ref} className="rg-lattice" aria-hidden />;

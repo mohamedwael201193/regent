@@ -1,5 +1,5 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const LINKS: [string, string][] = [
@@ -25,10 +25,26 @@ export function SealMark({ size = 28 }: { size?: number }) {
 }
 
 export function Nav() {
-  const { scrollY } = useScroll();
+  // Plain scroll listener (J2-R4-B4): the old version subscribed to
+  // framer-motion's useScroll, which runs its scroll-info measurement on
+  // every scroll event. The pill only needs a 40px threshold flip — a
+  // passive listener reading window.scrollY (no layout) is the whole job,
+  // and it only calls setState when the side of the threshold changes.
   const [pill, setPill] = useState(false);
   const [open, setOpen] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (y) => setPill(y > 40));
+  useEffect(() => {
+    let cur = window.scrollY > 40;
+    setPill(cur);
+    const onScroll = () => {
+      const next = window.scrollY > 40;
+      if (next !== cur) {
+        cur = next;
+        setPill(next);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <>
       {/* Plain header, no framer-motion `layout` spring: the spring kept
