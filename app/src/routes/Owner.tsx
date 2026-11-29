@@ -406,7 +406,7 @@ export function Owner() {
         {showCreate && newMnemonic && (
           <div className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
             <h3 style={{ margin: '0 0 8px' }}>Write these 24 words down — they are shown once</h3>
-            <p className="rg-mono" style={{ fontSize: 15, lineHeight: 2, background: '#F6F4EF', padding: 14, borderRadius: 12, margin: '0 0 14px' }}>
+            <p className="rg-mono" data-testid="mnemonic-words" style={{ fontSize: 15, lineHeight: 2, background: '#F6F4EF', padding: 14, borderRadius: 12, margin: '0 0 14px' }}>
               {newMnemonic.split(' ').map((w, i) => (
                 <span key={i}>
                   {i + 1}. {w}{'  '}

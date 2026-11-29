@@ -46,7 +46,7 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
   await page.getByRole('button', { name: 'Create a new key' }).click();
   await expect(page.getByText('Write these 24 words down')).toBeVisible();
   // read the words from the page and type back the requested word
-  const wordsText = await page.locator('.rg-mono', { hasText: '1.' }).first().innerText();
+  const wordsText = await page.getByTestId('mnemonic-words').innerText();
   const words = wordsText.split(/\s+/).filter((t) => /^[a-z]{3,}$/.test(t));
   expect(words.length).toBeGreaterThanOrEqual(24);
   const label = await page.getByLabel(/Word \d+ of the mnemonic/).getAttribute('aria-label');
