@@ -208,6 +208,61 @@
         }
       },
       "at": "2026-11-29T00:02:18.971Z"
+    },
+    {
+      "id": "PR3",
+      "question": "Live vote: MsgExec(gov v1 MsgVote with metadata) on a natural proposal, read back",
+      "procedure": "GET /cosmos/gov/v1/proposals?proposal_status=2",
+      "result": "OPEN",
+      "txHashes": [],
+      "errorText": "no proposal in voting period at probe time",
+      "decision": "PR3 stays OPEN per the plan: it is closed by the first natural vote in Phase 6. The vote path (v1 MsgVote + metadata) is already proven by dispatch evidence; this probe re-runs when a proposal opens.",
+      "extra": {
+        "openProposals": 0
+      },
+      "at": "2026-11-29T00:10:57.299Z"
+    },
+    {
+      "id": "PR-META",
+      "question": "Vote metadata live cap: 255 vs 256 chars on an open proposal",
+      "procedure": "GET /cosmos/gov/v1/proposals?proposal_status=2",
+      "result": "OPEN",
+      "txHashes": [],
+      "errorText": "no proposal in voting period at probe time",
+      "decision": "Deferred to the first open proposal. Until measured, MAX_VOTE_METADATA stays 228 (the design total) and no vote metadata exceeds it.",
+      "extra": {
+        "openProposals": 0
+      },
+      "at": "2026-11-29T00:11:03.317Z"
+    },
+    {
+      "id": "PR13",
+      "question": "Headless AI client: does `claude -p \"/regent-tick\"` run non-interactively with MCP tools?",
+      "procedure": "which claude; claude --help; look for the headless/MCP flags",
+      "result": "PARTIAL",
+      "txHashes": [],
+      "errorText": "claude CLI is not installed on this VM",
+      "decision": "Claude CLI is not installed on this VM, so the headless tick cannot be tested here. Run this probe on the host where Claude Code is installed (the Phase 5 host); until it passes there, runs are labelled *supervised* and the rules daemon is the only unattended path.",
+      "extra": {
+        "claude": null,
+        "flags": [],
+        "headlessDocs": "see Phase 5 resources in the plan for the exact flag"
+      },
+      "at": "2026-11-29T00:11:04.014Z"
+    },
+    {
+      "id": "PR12",
+      "question": "Phone signing: real bundle on Android Chrome — keygen, unlock, hybrid sign a grant tx",
+      "procedure": "Phase 4 owner console on a real Android phone (not yet built)",
+      "result": "OPEN",
+      "txHashes": [],
+      "errorText": "Phase 4 build not present; no phone run attempted",
+      "decision": "OPEN until the Phase 5 phone run. Primitives are proven by the Pocket Drop spike (keygen 47 ms, sign 36-39 ms on real Android Chrome), but that does not stand in for Regent's own phone run. Fallback, if no phone run is possible: laptop browser plus phone screenshots, stated as such.",
+      "extra": {
+        "phase4Build": false,
+        "spikeReference": "Pocket Drop ML-DSA-87 keygen 47 ms / sign 36-39 ms on real Android Chrome"
+      },
+      "at": "2026-11-29T00:11:04.584Z"
     }
   ]
 }
