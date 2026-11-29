@@ -63,7 +63,12 @@ function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: 
             <p style={{ color: '#9aa4b0', fontSize: 15, margin: '0 0 18px' }}>
               An ed25519 or secp256k1 session key. After Q-Day it signs for anyone who holds it.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: 260 }}>
+            {/* D6 fix-back R2: the chips used to be a flex row with
+                maxWidth 260, which wrapped 7 per row while the scatter
+                math assumes a 6-per-row grid — chips 5 and 6 flew toward
+                each other and overlapped mid-scatter. A fixed 6-column
+                grid keeps every chip on the grid the math assumes. */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, max-content)', gap: 6, maxWidth: 260 }}>
               {chips.map((c) => (
                 <ShatterChip key={c.i} dx={c.dx} dy={c.dy} i={c.i} chipRef={registerChip(c.i)} />
               ))}

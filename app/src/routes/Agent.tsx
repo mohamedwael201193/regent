@@ -147,7 +147,11 @@ export function Agent() {
     }
   }, [entries, filter, tampered]);
 
-  const verifiedCount = Object.values(statuses).filter((s) => s.status === 'verified').length;
+  // D6 fix-back R2: the tampered card shows hash-mismatch, so the header
+  // count must drop with it — it used to keep reading "24 of 24 verified"
+  // while card #3 showed the mismatch.
+  const tamperedCardWasVerified = tampered && entries[3] !== undefined && statuses[entries[3].id]?.status === 'verified';
+  const verifiedCount = Object.values(statuses).filter((s) => s.status === 'verified').length - (tamperedCardWasVerified ? 1 : 0);
   const refusedClaims = (data?.claims ?? []).filter((c) => c.kind === 'refused');
 
   return (
@@ -165,7 +169,7 @@ export function Agent() {
             ? 'No decisions in the log yet.'
             : verifying
               ? `Verifying signatures… ${verifiedSoFar} of ${entries.length}`
-              : `${verifiedCount} of ${entries.length} signatures verified`}
+              : `${verifiedCount} of ${entries.length} signatures verified${tampered ? ' — 1 tampered' : ''}`}
         </span>
       </div>
       <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>

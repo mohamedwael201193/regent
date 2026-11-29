@@ -37,7 +37,7 @@ async function loadFixtureEscalations(): Promise<LogEntry[]> {
 }
 
 export function Owner() {
-  const { data, tag } = useSnapshot();
+  const { data } = useSnapshot();
   const [hasVault, setHasVault] = useState(false);
   const [meta, setMeta] = useState<{ address: string; createdAt: string } | null>(null);
   const [unlocked, setUnlocked] = useState(false);
@@ -537,10 +537,14 @@ export function Owner() {
 
       {/* 2 · Grants as sentences */}
       <section style={{ marginTop: 36 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>What Regent may do</h2>
-          <Tag kind={tag} title="Recorded grants from the 29 Nov 2026 snapshot, re-verified live by the monitor feed" />
-        </div>
+        <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>What Regent may do</h2>
+        {/* D6 fix-back R2: the lone RECORDED pill that floated at the
+            top-right of this section is gone — the status now rides as a
+            sentence attached to the heading, not an orphaned chip. */}
+        <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
+          <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
+          1 of 4 powers on chain — a single 0.1 QOR send-only MsgGrant, expired 29 Nov 2026. The other three are the mandate as written.
+        </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 14 }}>
           {grants.map((g) => (
             <GrantCard
