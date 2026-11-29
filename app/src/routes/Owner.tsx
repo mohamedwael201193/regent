@@ -64,9 +64,28 @@ export function Owner() {
   // Which key operation is running, if any — the SDK chunk load and the
   // 600k-iteration PBKDF2 both take seconds with no feedback otherwise.
   const [keyBusy, setKeyBusy] = useState<string | null>(null);
-  // No pre-filled payees: the old zero-padded qor1rent/qor1alice addresses
-  // were placeholders, not real accounts. The owner types real addresses.
-  const [payees, setPayees] = useState('');
+  // D2 fix-back R2: the top-of-page error banner is invisible from the
+  // mandate / escalation buttons (sections 3 and 5). Every owner action
+  // also writes a message right under the buttons that were clicked, and
+  // scrolls it into view — a locked key must answer, not sit silent.
+  const [mandateMsg, setMandateMsg] = useState('');
+  const [escalationMsg, setEscalationMsg] = useState('');
+  const mandateMsgRef = useRef<HTMLDivElement>(null);
+  const escalationMsgRef = useRef<HTMLDivElement>(null);
+  const showMandateMsg = (msg: string) => {
+    setMandateMsg(msg);
+    window.setTimeout(() => mandateMsgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  };
+  const showEscalationMsg = (msg: string) => {
+    setEscalationMsg(msg);
+    window.setTimeout(() => escalationMsgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  };
+  // Pre-filled with the recorded payee (D2 fix-back R2): Rent's real
+  // address is the send allow-list of the recorded grant tx 77652E…7B8B
+  // and the recipient of the mined pay tx 6B261D…8140 (0.04 QOR, code 0,
+  // height 10890452) — not a placeholder. The old zero-padded
+  // qor1rent/qor1alice addresses were placeholders, never real accounts.
+  const [payees, setPayees] = useState('qor12kkvs9gplrqec0knklh9wqppgsqar8p9nj2v6r');
   const [validators, setValidators] = useState('qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y');
   const [escalations, setEscalations] = useState<LogEntry[]>([]);
   const [denied, setDenied] = useState<string[]>([]);
@@ -254,6 +273,7 @@ export function Owner() {
   const openGrantReview = async () => {
     if (!unlocked) {
       setError('Unlock your key first — the grant is signed in this browser.');
+      showMandateMsg('Unlock your key first — the grant is signed in this browser. No key is unlocked, so nothing was signed or sent.');
       return;
     }
     const payeeList = payees.split(',').map((s) => s.trim()).filter(Boolean);
@@ -283,6 +303,7 @@ export function Owner() {
       stakeMaxQor: 20,
       validUntil: new Date('2026-12-17T00:00:00Z'),
     };
+    setMandateMsg('');
     setReview({
       title: 'Let Regent act',
       rows: [
@@ -325,6 +346,7 @@ export function Owner() {
   const openPanicReview = () => {
     if (!unlocked) {
       setError('Unlock your key first.');
+      showMandateMsg('Unlock your key first — revoking is signed in this browser. No key is unlocked, so nothing was revoked.');
       return;
     }
     setReview({
@@ -358,6 +380,7 @@ export function Owner() {
   const approveEscalation = (entry: LogEntry) => {
     if (!unlocked) {
       setError('Unlock your key first — the approval is signed in this browser.');
+      showEscalationMsg('Unlock your key first — the approval is signed in this browser. Nothing was signed or sent.');
       return;
     }
     const memo = buildApproveMemo(entry.hash);
@@ -569,6 +592,11 @@ export function Owner() {
           <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
           <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
         </div>
+        {mandateMsg && (
+          <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
+            {mandateMsg}
+          </div>
+        )}
         {outcome && (
           <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
             {outcome.error ? (
@@ -585,7 +613,7 @@ export function Owner() {
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
           <div>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses)</label>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses) — Rent pre-filled</label>
             <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" placeholder="qor1… , qor1… — the addresses Regent may pay" ref={payeesRef} />
           </div>
           <div>
@@ -595,9 +623,10 @@ export function Owner() {
         </div>
         <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
           Editing a list replaces that grant on chain with the whole new list and the
-          remaining limit. The validator above is the recorded Graviton validator from
-          the build plan. Add the payees you want Regent to pay, as real qor1…
-          addresses, before signing.
+          remaining limit. The payee above is Rent, pre-filled from the recorded
+          grant — the address the chain already paid (tx 6B261D…8140). The validator
+          above is the recorded Graviton validator from the build plan. Add further
+          payees as real qor1… addresses before signing.
         </p>
       </section>
 
@@ -611,10 +640,23 @@ export function Owner() {
             <p style={{ margin: '0 0 14px', color: '#3d434c', lineHeight: 1.6 }}>{safeText(e.reasoning)}</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={() => approveEscalation(e)}>Approve — sign the payment</button>
-              <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setDenied([...denied, e.id])}>Deny — record a local note</button>
+              <button
+                className="rg-btn rg-btn--ghost rg-btn--sm"
+                onClick={() => {
+                  setDenied([...denied, e.id]);
+                  showEscalationMsg('Denied — recorded as a local note only. Nothing was signed or sent.');
+                }}
+              >
+                Deny — record a local note
+              </button>
             </div>
           </div>
         ))}
+        {escalationMsg && (
+          <div ref={escalationMsgRef} role="status" style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
+            {escalationMsg}
+          </div>
+        )}
         <p style={{ color: '#6b7280', fontSize: 13, marginTop: 10 }}>
           <Tag kind="ILLUSTRATION" /> Escalations shown here come from the signed fixture
           log until the live agent log lands. Approving signs a real owner transaction.
