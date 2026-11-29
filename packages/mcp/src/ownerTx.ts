@@ -5,11 +5,8 @@
 // file. No owner key material ever enters an MCP client config.
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { StargateClient } from '@cosmjs/stargate';
-import { EthNativeSigner } from '@qorechain/sdk';
 import type { UnifiedAccount } from '@qorechain/sdk';
-import { minFee } from './amounts.js';
-import { CHAIN_ID } from './context.js';
+import { Chain, sendTx } from '@regent/core';
 import { openKeystoreFile } from './realAdapter.js';
 import { withLock } from './lock.js';
 
@@ -87,73 +84,27 @@ export async function openRoleAccount(
   return openKeystoreFile(path, passphrase);
 }
 
-async function restJson<T>(base: string, path: string): Promise<T> {
-  const res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`REST ${res.status} ${path}`);
-  return (await res.json()) as T;
-}
-
 export async function sendOwnerTx(
   account: UnifiedAccount,
   msgs: Array<{ typeUrl: string; value: Record<string, unknown> }>,
   opts: { gas: bigint; memo?: string; restUrl: string; rpcUrl: string; homeDir: string; mode?: 'hybrid' | 'classical' },
 ): Promise<OwnerTxResult> {
   return withLock(opts.homeDir, account.cosmos, async () => {
-    const accData = await restJson<{ account?: Record<string, unknown> }>(
-      opts.restUrl,
-      `/cosmos/auth/v1beta1/accounts/${account.cosmos}`,
+    const chain = new Chain({ rest: opts.restUrl, rpc: opts.rpcUrl });
+    const res = await sendTx(
+      chain,
+      account,
+      msgs as unknown as Array<{ typeUrl: string; value: Uint8Array }>,
+      { gas: opts.gas, memo: opts.memo, mode: opts.mode ?? 'hybrid' },
     );
-    const raw = (accData.account ?? {}) as Record<string, unknown>;
-    const base = (raw.base_account ?? raw) as Record<string, unknown>;
-    const accountNumber = BigInt(String(base.account_number ?? '0'));
-    const sequence = BigInt(String(base.sequence ?? '0'));
-    const signer = new EthNativeSigner(account, {
-      signMode: opts.mode ?? 'hybrid',
-      rest: opts.restUrl,
-    });
-    const client = await StargateClient.connect(opts.rpcUrl);
-    try {
-      const fee = {
-        amount: [{ denom: 'uqor', amount: String(minFee(opts.gas)) }],
-        gas: String(opts.gas),
-      };
-      let result;
-      try {
-        result = await signer.signAndBroadcast(client, {
-          chainId: CHAIN_ID,
-          accountNumber,
-          sequence,
-          fee,
-          messages: msgs as never,
-          memo: opts.memo,
-        });
-      } catch (err) {
-        return { hash: '', code: 0, admitted: false, error: err instanceof Error ? err.message : String(err) };
-      }
-      const hash = String(result.transactionHash).toUpperCase();
-      for (let i = 0; i < 30; i++) {
-        await new Promise((r) => setTimeout(r, 1500));
-        try {
-          const tx = await restJson<{
-            tx_response?: { code?: number; height?: string; raw_log?: string };
-          }>(opts.restUrl, `/cosmos/tx/v1beta1/txs/${hash}`);
-          if (tx.tx_response) {
-            return {
-              hash,
-              code: Number(tx.tx_response.code ?? 0),
-              height: tx.tx_response.height,
-              rawLog: tx.tx_response.raw_log,
-              admitted: true,
-            };
-          }
-        } catch {
-          // not mined yet
-        }
-      }
-      return { hash, code: Number(result.code), admitted: true };
-    } finally {
-      client.disconnect();
-    }
+    return {
+      hash: (res.hash ?? '').toUpperCase(),
+      code: res.code ?? 0,
+      height: res.height,
+      rawLog: res.rawLog,
+      admitted: res.admitted,
+      error: res.error,
+    };
   });
 }
 
