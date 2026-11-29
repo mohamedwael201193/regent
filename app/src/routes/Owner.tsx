@@ -554,7 +554,7 @@ export function Owner() {
         </div>
         <div className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Worst case, if the agent key is stolen</h3>
-          <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
+          <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8, overflowWrap: 'anywhere' }}>
             {worst.map((w) => (
               <li key={w}>{w}</li>
             ))}

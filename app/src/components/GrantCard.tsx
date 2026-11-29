@@ -23,7 +23,7 @@ export function GrantCard({
         <h3 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{title}</h3>
         <Tag kind={tag} title={tagTitle} />
       </div>
-      <p style={{ margin: '10px 0 0', fontSize: 16, lineHeight: 1.55 }}>{sentence}</p>
+      <p style={{ margin: '10px 0 0', fontSize: 16, lineHeight: 1.55, overflowWrap: 'anywhere' }}>{sentence}</p>
       {actions && <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>{actions}</div>}
     </article>
   );

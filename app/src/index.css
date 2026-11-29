@@ -15,6 +15,11 @@
 
 html {
   scroll-behavior: smooth;
+  /* J2-R3-B6: no page may ever scroll horizontally, even transiently
+     (a ~3 s, ~113 px overflow was seen on /owner at 390px). `clip` — not
+     `hidden` — so no scroll container is created and sticky/fixed
+     positioning keeps working. */
+  overflow-x: clip;
 }
 html.lenis,
 html.lenis body {
