@@ -5,8 +5,24 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
 
 ## Production URLs
 
-- App: **TBD — fill in after the first `vercel deploy --prod`** (then set the
-  `REGENT_APP_URL` repo variable so the liveness workflow has a target).
+- App: **TBD — no production deployment yet.** The Vercel token in the
+  env file belongs to a DIFFERENT account (wrong account): all Vercel
+  deploys are STOPPED and the coordinator owns re-linking the project
+  under the user's own account. One prod deploy was attempted under the
+  wrong token before the correction arrived and FAILED at build
+  (`tsc -b`: TS2307 `Cannot find module 'node:fs'` in
+  `app/src/lib/lib.test.ts` and `'node:crypto'` in
+  `packages/core/src/policy.ts` — the app build needs node types;
+  Builder 3's area to fix before any prod deploy succeeds). No live
+  deployment exists (0 deployments, build never produced one). The six
+  public env vars below were set on the wrong-account project
+  (`regent-app`, `prj_HNEFkiZsgUbYU2vERUCKvpglM3CD`, which already
+  existed before this session) — public values only, no secrets — and
+  the local `.vercel`/`.env.local` linkage to it has been deleted.
+  Do NOT re-run `vercel deploy`/`vercel link` until the coordinator
+  says the project is re-linked under the user's own account.
+  After the first good deploy, set the `REGENT_APP_URL` repo variable
+  so the liveness workflow has a target.
 - API: `<app>/api/health`, `<app>/api/rest/...`, `<app>/api/rpc`
 - Repo: https://github.com/mohamedwael201193/regent
 - Chain: REST https://api-testnet.qore.host, RPC https://rpc-testnet.qore.host
@@ -129,6 +145,27 @@ of `/api/health` is the fallback design.
 
 ## Current state (2026-11-29, verified live)
 
+- **MCP server (Builder 2) COMPLETE**: exactly the 16 plan tools, no
+  others (`server.test.ts` asserts the exact set); real adapter wired
+  to `packages/core` (no stubs/mocks — grep clean); watcher/daemon
+  (`regent watch --rules`, 2-min proposals / 10-min health+detector /
+  6-h heartbeat / 30-min publish) implemented in `packages/mcp/src/watch.ts`
+  and wired in the CLI; `.claude/commands/regent-tick.md` +
+  `regent-ablate.md` present; systemd unit + Windows tasks + this
+  runbook landed (b134401). Tests: MCP **30/30 pass** (vitest,
+  2026-11-29 00:30 EET); API handlers **8/8 pass** (live against
+  testnet upstream, health truthfully 503 with 6 checks, REST check
+  passing, 2026-11-29 00:39 EET).
+- **Liveness monitor VERIFIED RUNNING**: workflow first run
+  #46207416128, 2026-11-29 00:39 UTC, conclusion `success`; the script
+  skipped cleanly ("no app URL configured") because `REGENT_APP_URL`
+  is still unset — end-to-end alerting still needs the coordinator's
+  prod deploy + variable. No Render service: the plan has no Render
+  signer backend (see "Why there is no Render service" below); the
+  GitHub Actions workflow is the independent second liveness path.
+- **Vercel**: no production deployment (see Production URLs above —
+  wrong-account token, deploys stopped, coordinator owns the re-link;
+  plus the app build itself currently fails at `tsc -b`).
 - Team accounts exist (owner `qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h`,
   agent `qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a`) but are **not yet
   registered on chain and not funded**; no grants exist. The MCP server,
@@ -137,7 +174,10 @@ of `/api/health` is the fallback design.
 - `policy/policy.md` still carries `qor1REPLACE_*` placeholders for
   owner/agent/payees — fill it with the real addresses before `grant
   apply`; the live pay/vote/anchor/daemon-heartbeat path is blocked until
-  then (Builder 1 / coordinator).
+  then (Builder 1 / coordinator). `regent status` on this VM fails
+  exactly there: `REGENT_AGENT_PASSPHRASE is not set` (no agent
+  keystore/passphrase on the build VM — by design, it lives on the
+  always-on host).
 - CI is red on `@regent/lab` typecheck only (`TS18003`: its tsconfig
   includes `*.mjs` without `allowJs`); core and MCP typechecks are green
   since the `prepare` fix. The lab fix belongs to the lab owner.
