@@ -124,7 +124,10 @@ export function Judges() {
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
       <ul style={{ lineHeight: 1.9, paddingLeft: 22 }}>
-        <li>Testnet addresses: owner qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle · agent qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty</li>
+        <li style={{ overflowWrap: 'anywhere' }}>
+          Testnet addresses: owner <code className="rg-mono">qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle</code> · agent{' '}
+          <code className="rg-mono">qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty</code>
+        </li>
         <li>How to run: clone the repo, <code className="rg-mono">npm ci</code>, <code className="rg-mono">regent keys init</code>, <code className="rg-mono">regent grant plan</code></li>
         <li>Architecture, threat model and failure cases: README and THREAT_MODEL.md in the repo</li>
         <li>AI usage: AI_USAGE.md — the model judges free text; the chain enforces limits; runs are labelled supervised or unattended</li>
