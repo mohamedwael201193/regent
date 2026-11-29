@@ -239,6 +239,15 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
   exactly there: `REGENT_AGENT_PASSPHRASE is not set` (no agent
   keystore/passphrase on the build VM — by design, it lives on the
   always-on host).
+- **Identity change (2026-11-29, evening):** the earlier owner/agent keys
+  were lost with the previous build machine, so Regent moves to a fresh
+  owner (`qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4`) and agent
+  (`qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9`), plus two team payees
+  (Rent `qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns`, Hosting
+  `qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0`). `policy/policy.md` now
+  carries these real addresses (policy hash in the grant memo is
+  recomputable with `regent verify-policy`). Funding, registration and
+  grants follow; this entry is not evidence of any of them.
 - CI is red on `@regent/lab` typecheck only (`TS18003`: its tsconfig
   includes `*.mjs` without `allowJs`); core and MCP typechecks are green
   since the `prepare` fix. The lab fix belongs to the lab owner.

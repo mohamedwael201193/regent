@@ -1,13 +1,13 @@
 ---
 regent_policy: 1
-owner: qor1REPLACE_OWNER_ADDRESS
-agent: qor1REPLACE_AGENT_ADDRESS
+owner: qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4
+agent: qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9
 chain: qorechain-diana
 valid_until: 2026-12-17T00:00:00Z
 payments:
   payees:
-    - { alias: Rent,    address: qor1REPLACE_PAYEE_RENT,    origin: team }
-    - { alias: Hosting, address: qor1REPLACE_PAYEE_HOSTING, origin: team }
+    - { alias: Rent,    address: qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns,    origin: team }
+    - { alias: Hosting, address: qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0, origin: team }
   budget_total: "5 QOR"
   soft_limit_per_payment: "1 QOR"
 staking:
