@@ -164,3 +164,89 @@ Re-test when: B1–B3 are fixed, B4–B6 have fixes to verify, the tree is pinne
 to a clean head (post-`5bd3864`), and — if the Vercel re-link has landed — the
 live URL exists so the ENV items (Judges re-check, Agent memo read-back,
 Owner PQ status, `/api/health`) can be tested for real.
+
+---
+
+## Verdict: NOT SIGN-OFF (Round 3)
+
+## Round 3 — 2026-11-29 (tested head `93eb6e3`, live bundle `index-DpFUz5zQ.js`)
+
+Full matrix: `docs/CLICK_MATRIX_R3.md`. Live: https://regent-app-five.vercel.app.
+Pinned worktree `/tmp/regent-pin5` at `93eb6e3`; local build produces the
+identical bundle `index-DpFUz5zQ.js` — live and local are the same head.
+Engines: Playwright Chromium (local preview 4181) + WebKit (live), desktop
+1440px + mobile 390px. Chromium-live is blocked by the VM egress proxy
+(tunnel artifacts adjudicated by WebKit/live).
+
+### What the fix-backs fixed (verified live)
+- **C1 judges re-check: 10/10 MATCH** via the Render monitor feed (codes
+  0/0/4/5/0/2/0/4/3/0 as claimed, heights 10890439–10890847); `/api/rest`
+  also 200 by curl (DF91D0 code 4 height 10890458; 77652E code 0 height
+  10890439). **C2 /judges first nav: 3/3 PASS** (1012–2308ms, no loading,
+  no blank). **C3 lab: 5/5 simulates + fire produce a visible change.**
+- **Mosaic: no flicker, no shear** (continuous 60-step sweep, drawn steady
+  992–997; shear series 997→995→992→992). Composition balanced, fully
+  visible at 1920×842, legend present.
+- **Footer real + CTA filled** (© 2026 DEVMO, status, report-an-issue,
+  Open-the-app, Repo real link; 4 permission chips + grant hash +
+  re-check link). **FAQ two columns + 5 chevrons. Diagram card connectors
+  static and visible. Marquee single forward, honest statuses (FAILED
+  50E58554). Hero cinematic** (hero-ridge.webp 128,362 bytes full-bleed).
+- **Copy:** 4,627 everywhere; fee 0.06; drill keys honestly NOT published;
+  NO_WITH_VETO only as the G4 prohibition; Alice absent from live rendered
+  text; all RECORDED, no bare Live; **no contract-gate language — native
+  authz (MsgGrant/MsgRevoke) presented as the enforcement** (wallet
+  decision 6e4ad34; ProxyPolicy deliberately removed, D2 — NOT a finding).
+- **How-it-works steps readable** (op 0.78); **scroll-margin PASS**;
+  **all 5 typos absent** (the "your ownqor1…address" typo does not exist
+  anywhere); **hero stats [4,627, 5, 0, 4] from 0ms, never 0,0,0,0**;
+  "Open /agent" + "Open /policy" real links; **B6 agent feed: 24 decisions
+  live** (28 h3s at 7.8s); **pulses PASS live both viewports**;
+  **nav-instant: no Suspense fallback, no blank, no reload on any switch**.
+- Official vitest `npm test`: **30/30 PASS**.
+
+### What still fails (the NOT SIGN-OFF list)
+| ID | Sev | Finding | Closes when |
+|----|-----|---------|-------------|
+| J2-R3-B1 | BLOCKING | **CSP `font-src 'self'` blocks the inlined data: fonts — console error on every live page** (14 R3M rows + 5 R3P rows). Never addressed in any fix-back. | `font-src 'self' data:` (or stop inlining the fonts); zero console errors on every live page/viewport. |
+| J2-R3-B2 | BLOCKING | **Stale seal tooltip on scroll** — hover a cell, scroll 200px without moving the mouse, the tooltip still shows the old byte (#325 · 0xF3). Chromium/local AND WebKit/live. The 5c74922 fix clears the tooltip only on blank-space hover, never on scroll. | An explicit scroll listener clears/updates hover; tooltip never shows a stale byte after scroll. |
+| J2-R3-B3 | BLOCKING | **CLS desktop 0.1556 > 0.1** (Chromium/local; unchanged from a08d055; WebKit/live unmeasurable). | CLS < 0.1 on the landing desktop (Chromium/local); the parent's Chrome check decides live CLS. |
+| J2-R3-B4 | MAJOR | **B7 throttled mobile scroll 11.8–27 fps < 30** (5 measurements across heads, all <30; load-sensitive on this VM). | ≥30 fps at 4x CPU throttle on mobile, clean isolated measurement. |
+| J2-R3-B5 | MAJOR | **Proof hashes listed 6× (grant) / 4× (refusal) on the landing** — the parent's "listed once" bar is not met; the 8db7cea CTA added a sixth grant-hash occurrence. | Each proof hash appears once on the landing (or the bar is explicitly revised). |
+| J2-R3-B6 | MAJOR | **Mobile /owner transient overflow at ~3s** (scrollWidth 503 vs 390, reproduced 2× in sequential-nav conditions, gone by 5s — entrance-animation overshoot). | No horizontal overflow on /owner at 390px at any time after load. |
+| J2-R3-B7 | MAJOR | **Agent feed slow to populate (~8s)** with a misleading zero-state flash ("These 0 decisions are a signed fixture" + "Loading the signed log…"); the Agent route also shows "Loading the signed log…" on navigation (no-loading rule, letter). | Feed populates in <3s (or the zero state never claims "0 decisions"); no loading text on route navigation. |
+| J2-R3-B8 | MAJOR | **Nav anchor clicks slow on live WebKit** (How it works 3.99s, For judges 3.58s — click-actionability latency while the header spring settles under load; no spinner/blank/reload, but over the 3s gate). | Every nav switch interactive in <3s on live. |
+| J2-R3-B9 | MAJOR | **Builders' e2e suite red on the head** (5/12; 1 real: lab broadcast strict-mode violation — the drill-keys phrase resolves to 2 elements; spec needs `.first()`). | `app/test:e2e` green on the pinned head (excluding VM tunnel artifacts). |
+| J2-R3-B10 | MAJOR | **Live /api/health 503** (owner/agent/log env not configured) — backend config, not frontend code. | Env configured; `/api/health` returns ok:true live. |
+| J2-R3-B11 | MAJOR | **Fixture-13 still pays Alice 0.4 QOR** while the site claims outsidePayees: 0 and a Rent-only allow-list (latent contradiction; visible when the fixture loads). | Fixture pays only listed payees, or the allow-list claim is corrected. |
+| J2-R3-N1 | NOTE | Hero legend slightly harder to read against the ridge stipple (wraps awkwardly); hero CTAs half-cut below the fold at 1440×900; the fixed pill covers content mid-scroll (expected, but the FAQ question is visibly half-covered in the footer capture). | Legend contrast restored; CTAs fully visible at 900px height. |
+| J2-R3-N2 | NOTE | The grant tx cited (`77652E…`) carries ONE MsgGrant (0.1 QOR, expired 2026-11-29T04:53:34Z) while the site says "four powers in one hybrid-signed tx" and "up to 5 QOR" — the intended flow, not what the recorded tx contains. The re-check verifies the tx matches its claim, and it does. | Copy names the cited tx's actual contents, or cites the four-grant tx when it exists. |
+| J2-R3-N3 | NOTE | Story 300vh→200vh tail alignment was verified by commit message only, not independently re-measured (the sticky section renders as a void in a full-page capture by design). | Re-measure the step-4-end alignment in round 4. |
+
+### Checks status (the 9 from round 1/2)
+1. 100% Playwright click-test — RUN (R3M 75/31/2 local, 88/17/2 live; R3P 54/8/10 live; R3G4/R3H2/R3X/R3Z re-probes). Not 100% green — see the failing list.
+2. Copy check — RUN (all copy rows PASS live except the latent fixture-Alice and hash-duplication items).
+3. Mobile 390px — RUN (no persistent overflow; /owner transient overflow at 3s; no breakage otherwise).
+4. Reduced-motion — RUN (respected; the zero-errors row is a tunnel artifact locally and the CSP font error live).
+5. 4x CPU-throttled mobile scroll — RUN (11.8–27 fps, FAIL).
+6. Performance (CLS < 0.1, CSP) — RUN (CLS 0.1556 FAIL; CSP font error FAIL).
+7. Security spot-checks — RUN (no `dangerouslySetInnerHTML`; vault in IndexedDB, key in memory 15 min; no key material in localStorage/request bodies).
+8. Design smell test — RUN (6 hard bans PASS per page/viewport; anti-clone PASS — zero Pocket Drop colours/animations/concepts).
+9. Contract/test evidence verification — RUN (vitest 30/30; snapshot 10 claims/4 grants verified; re-check 10/10 live; e2e 5/12 with 1 real failure).
+
+### Wallet decision (parent-approved, 2026-11-29 ~07:11 EET)
+ProxyPolicy was deliberately removed (D2); native authz IS the enforcement.
+There is no contract gate to restore and it is NOT flagged as a finding.
+The wallet flow (QoreX connect → policy sentences → exact grants → MsgGrant
+batch → feed → Stop → MsgRevoke) is gated on the parent's mandatory live
+probe (signArbitrary from the real QoreX extension on testnet, signature
+verified by the deployed contract, tx hash recorded) — pending, not a defect.
+Copy check on live: no contract-gate-as-enforcement language; the footer
+Scope column says "Regent has no contract by design"; the judges page says
+"There is no contract, no vault, no relayer in the trust path." PASS.
+
+### Next round trigger
+Re-test when J2-R3-B1–B3 are fixed and B4–B11 have fixes to verify, re-pinned
+to the new post-fix head, with the live bundle re-confirmed before testing.
+Round 4 also re-measures the story tail alignment (J2-R3-N3) and the live
+CLS from the parent's Chrome (J2-R3-B3).
