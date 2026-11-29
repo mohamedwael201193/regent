@@ -11,7 +11,10 @@ export interface TxRead {
 }
 
 async function restJson(path: string): Promise<unknown> {
-  const res = await fetch(`/api/rest${path}`, { headers: { accept: 'application/json' } });
+  // No explicit Accept header: with one, vite preview skips its SPA fallback
+  // and answers 404 for /api/*; without one it serves index.html, which the
+  // content-type guard below rejects so callers fall back to the snapshot.
+  const res = await fetch(`/api/rest${path}`);
   if (!res.ok) throw new Error(`REST ${res.status} for ${path}`);
   const type = res.headers.get('content-type') ?? '';
   if (!type.includes('json')) throw new Error(`REST ${path} returned ${type || 'non-JSON'}`);
