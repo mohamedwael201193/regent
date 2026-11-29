@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GrantCard } from '../components/GrantCard';
 import { SignReview, type ReviewRow } from '../components/SignReview';
 import { Tag } from '../components/bits';
@@ -6,6 +6,8 @@ import { TxLink } from '../components/TxLink';
 import { fetchBalance } from '../lib/chain';
 import { buildApproveSend, buildGrantMsgs, buildRevokeMsgs, GRANT_MSG_TYPES, type EncodeObject, type MandateInput } from '../lib/grants';
 import { buildApproveMemo, buildPolicyMemo } from '../lib/memo';
+import { parsePolicy, policyHash } from '../lib/policy';
+import { POLICY_MD } from '../lib/policyText';
 import { fetchAccountInfo, ProxyBroadcaster } from '../lib/browserSigning';
 import { useSnapshot } from '../lib/useSnapshot';
 import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock, vaultUnlockedMnemonic } from '../lib/vault';
@@ -207,13 +209,38 @@ export function Owner() {
     [],
   );
 
-  const openGrantReview = () => {
+  const payeesRef = useRef<HTMLTextAreaElement>(null);
+  const validatorsRef = useRef<HTMLTextAreaElement>(null);
+
+  // Editing a grant means editing its address list below, then signing the
+  // whole new list with "Let Regent act". Pay and Stake have a list; Claim
+  // and Vote have no list — their rule is written in the policy.
+  const editGrant = (kind: string) => {
+    setError('');
+    if (kind === 'send') {
+      payeesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      payeesRef.current?.focus({ preventScroll: true });
+      setNotice('Edit the payee list below, then sign the whole new list with “Let Regent act”.');
+    } else if (kind === 'stake') {
+      validatorsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      validatorsRef.current?.focus({ preventScroll: true });
+      setNotice('Edit the validator list below, then sign the whole new list with “Let Regent act”.');
+    } else {
+      setNotice('This grant has no address list to edit — its rule is written in the policy on the Policy page.');
+    }
+  };
+
+  const openGrantReview = async () => {
     if (!unlocked) {
       setError('Unlock your key first — the grant is signed in this browser.');
       return;
     }
     const payeeList = payees.split(',').map((s) => s.trim()).filter(Boolean);
     const validatorList = validators.split(',').map((s) => s.trim()).filter(Boolean);
+    // The memo carries the hash of the canonical policy document (the same
+    // hash the Policy page shows), so anyone can recompute it from the text
+    // and compare it with the grant transaction. Never a placeholder.
+    const policyHashValue = await policyHash(parsePolicy(POLICY_MD));
     const mandate: MandateInput = {
       owner: address,
       agent: AGENT_ADDRESS,
@@ -223,7 +250,6 @@ export function Owner() {
       stakeMaxQor: 20,
       validUntil: new Date('2026-12-17T00:00:00Z'),
     };
-    const policyHash = '0'.repeat(64);
     setReview({
       title: 'Let Regent act',
       rows: [
@@ -236,10 +262,10 @@ export function Owner() {
         { key: 'May claim', value: 'your staking rewards' },
         { key: 'May vote', value: 'in governance as you' },
         { key: 'Until', value: '17 Dec 2026, 00:00 UTC' },
-        { key: 'Memo', value: buildPolicyMemo(policyHash).slice(0, 30) + '…' },
+        { key: 'Memo', value: buildPolicyMemo(policyHashValue).slice(0, 30) + '…' },
       ],
       raw: JSON.stringify(
-        { msgs: ['MsgGrant ×4 (Send, Stake, Claim, Vote)'], memo: buildPolicyMemo(policyHash), gas: '900000', fee: '90000 uqor' },
+        { msgs: ['MsgGrant ×4 (Send, Stake, Claim, Vote)'], memo: buildPolicyMemo(policyHashValue), gas: '900000', fee: '90000 uqor' },
         null,
         2,
       ),
@@ -250,7 +276,7 @@ export function Owner() {
         try {
           const sdk = await import('@qorechain/sdk');
           const messages = buildGrantMsgs(mandate, sdk.msg as never);
-          const out = await signAndBroadcast(messages, buildPolicyMemo(policyHash), '900000', '90000');
+          const out = await signAndBroadcast(messages, buildPolicyMemo(policyHashValue), '900000', '90000');
           setOutcome(out);
           setNotice(out.code === 0 ? 'Mandate granted on chain.' : `The chain returned code ${out.code}. See the raw log.`);
         } catch (e) {
@@ -465,7 +491,7 @@ export function Owner() {
               tagTitle="From the recorded grant transaction"
               tone="ok"
               actions={
-                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setError('Editing a grant replaces it on chain — unlock your key, then use “Let Regent act” with the new list below.')}>
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => editGrant(g.kind)}>
                   Edit
                 </button>
               }
@@ -515,11 +541,11 @@ export function Owner() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
           <div>
             <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses)</label>
-            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" />
+            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" ref={payeesRef} />
           </div>
           <div>
             <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Validators (comma-separated qorvaloper1… addresses)</label>
-            <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" />
+            <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" ref={validatorsRef} />
           </div>
         </div>
         <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>

@@ -58,6 +58,11 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
   // open the grant review — the signing screen
   await page.getByRole('button', { name: 'Let Regent act' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  // the review memo carries the real policy hash, never a zero placeholder
+  await page.getByText('Exact payload (what the chain will verify)').click();
+  const dialogText = await page.getByRole('dialog').innerText();
+  expect(dialogText).toContain('ebe6c42e72a7de4466d656cd50abddc18884dab75c70569f109a5d89b2d9680c');
+  expect(dialogText).not.toContain('regent-policy:v1:0000');
   await expect(page.getByTestId('confirm-approve')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   // no request body anywhere may contain key material

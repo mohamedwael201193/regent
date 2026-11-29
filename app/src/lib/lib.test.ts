@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildActionMemo, buildApproveMemo, buildPolicyMemo, memoByteLength, parseMemo } from  './memo';
 import { canonicalize, parsePolicy, policyHash } from './policy';
+import { POLICY_MD } from './policyText';
 import { hashPolicyMarkdown } from '../../../packages/core/src/policy';
 import { worstCaseSentences } from  './worstCase';
 import { safeText, truncate } from  './sanitize';
@@ -57,6 +58,15 @@ G1. Vote YES on testnet housekeeping only.`;
     const browserHash = await policyHash(parsePolicy(md));
     expect(browserHash).toBe(hashPolicyMarkdown(md));
     expect(browserHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it('pins the canonical policy hash the Owner grant memo must carry', async () => {
+    // The Owner console puts this hash in the grant memo; the Policy page
+    // shows the same value. If the policy text changes, update this pin
+    // deliberately — never silently, and never back to zeros.
+    const hash = await policyHash(parsePolicy(POLICY_MD));
+    expect(hash).toBe('ebe6c42e72a7de4466d656cd50abddc18884dab75c70569f109a5d89b2d9680c');
+    expect(hash).toBe(hashPolicyMarkdown(POLICY_MD));
+    expect(buildPolicyMemo(hash)).toBe(`regent-policy:v1:${hash}`);
   });
 });
 
