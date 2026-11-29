@@ -44,7 +44,7 @@ export function DecisionCard({
           <span className="rg-chip rg-mono" style={{ textTransform: 'capitalize' }}>
             {safeText(entry.kind)}
           </span>{' '}
-          <span className="rg-chip">{safeText(entry.decider.mode)} · {safeText(entry.decider.run)}</span>
+          {entry.decider && <span className="rg-chip">{safeText(entry.decider.mode)} · {safeText(entry.decider.run)}</span>}
         </div>
         <span className="rg-mono" style={{ fontSize: 12, color: '#6b7280' }}>
           #{entry.seq} · {new Date(entry.ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}

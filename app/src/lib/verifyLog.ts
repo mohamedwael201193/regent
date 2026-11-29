@@ -99,10 +99,62 @@ export async function verifyEntry(
   }
 }
 
+/** Any hash-chained row: a decision, an anchor or an outcome. */
+export interface ChainRow {
+  seq: number;
+  hash: string;
+  prev: string;
+  sig: string;
+  type?: string;
+  [k: string]: unknown;
+}
+
+function isRow(e: unknown): e is ChainRow {
+  const x = e as Partial<ChainRow> | null;
+  return !!x && typeof x === 'object' && typeof x.hash === 'string' && typeof x.prev === 'string' && typeof x.sig === 'string' && typeof x.seq === 'number';
+}
+
+/** A decision row is the only kind the feed renders as a card. */
+export function isDecision(e: ChainRow): e is ChainRow & LogEntry {
+  const x = e as Partial<LogEntry>;
+  return typeof x.kind === 'string' && Array.isArray(x.riskFlags) && Array.isArray(x.clauses);
+}
+
+/** Every hash-chained row, in order. Accepts JSON-lines (the fixture) or the
+ *  monitor backend's {"entries":[...]} envelope. Rows that are not chain rows are dropped. */
+export function parseLogRows(text: string): ChainRow[] {
+  const lines = text.trim().split('\n').map((l) => l.trim()).filter(Boolean);
+  let rows: unknown[];
+  const first = lines.length === 1 ? (JSON.parse(lines[0]!) as unknown) : null;
+  if (first !== null && (Array.isArray(first) || (typeof first === 'object' && first !== null && 'entries' in first))) {
+    rows = Array.isArray(first) ? first : ((first as { entries?: unknown[] }).entries ?? []);
+  } else {
+    rows = lines.map((l) => JSON.parse(l) as unknown);
+  }
+  return rows.filter(isRow);
+}
+
+/** Decision rows only (what the feed shows). */
 export function parseLog(text: string): LogEntry[] {
-  return text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => JSON.parse(l) as LogEntry);
+  return parseLogRows(text).filter(isDecision);
+}
+
+/** Verify the WHOLE chain: hash, prev link, seq (the row's own seq must follow the previous row's) and signature, for every row. Results are keyed by row hash. */
+export async function verifyChain(
+  rows: ChainRow[],
+  publicKey: string,
+  onProgress?: (done: number) => void,
+): Promise<Record<string, { status: VerifyStatus; detail: string }>> {
+  const out: Record<string, { status: VerifyStatus; detail: string }> = {};
+  let prev = '0'.repeat(64);
+  let prevSeq = -1;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    const base = { ...(r as object), hash: r.hash, sig: r.sig } as unknown as LogEntry;
+    out[r.hash] = await verifyEntry(base, prev, publicKey, prevSeq + 1);
+    prev = r.hash;
+    prevSeq = r.seq;
+    onProgress?.(i + 1);
+  }
+  return out;
 }

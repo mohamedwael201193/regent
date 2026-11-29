@@ -181,3 +181,39 @@ describe('lenis-aware scrolling (J2-R5-N2)', () => {
     }
   });
 });
+
+describe('live agent and log parsing', () => {
+  it('grants name the live agent, not the fixture agent', async () => {
+    const { LIVE_AGENT, RECORDED_OWNER } = await import('./liveAgent');
+    const { FIXTURE_AGENT } = await import('./fixtureKey');
+    expect(LIVE_AGENT).toMatch(/^qor1[02-9ac-hj-np-z]{38}$/);
+    expect(RECORDED_OWNER).toMatch(/^qor1[02-9ac-hj-np-z]{38}$/);
+    expect(LIVE_AGENT).not.toBe(FIXTURE_AGENT);
+  });
+  it('parseLogRows reads the envelope with a real JSON parse and drops non-rows', async () => {
+    const { parseLogRows, parseLog } = await import('./verifyLog');
+    const d = { v: 1, seq: 0, hash: 'h', prev: 'p', sig: 's', kind: 'flag', riskFlags: [], clauses: [] };
+    const a = { seq: 1, hash: 'h2', prev: 'h', sig: 's', type: 'anchor' };
+    expect(parseLogRows(JSON.stringify({ entries: [d, a, { junk: 1 }], count: 3 }))).toHaveLength(2);
+    expect(parseLog(JSON.stringify({ entries: [d, a] }))).toHaveLength(1);
+    expect(parseLogRows(JSON.stringify(d) + '\n' + JSON.stringify(a))).toHaveLength(2);
+    expect(parseLogRows('{"entries":[]}')).toHaveLength(0);
+  });
+  it('the real live log: all 13 chain rows verify with the agent registered key, only the fixture key fails', async () => {
+    const { parseLogRows, parseLog, verifyChain } = await import('./verifyLog');
+    const text = fs.readFileSync(new URL('./testdata/live-log.json', import.meta.url), 'utf8');
+    const acc = JSON.parse(fs.readFileSync(new URL('./testdata/live-agent-account.json', import.meta.url), 'utf8')) as { account: { public_key: string; address: string } };
+    const { LIVE_AGENT } = await import('./liveAgent');
+    expect(acc.account.address).toBe(LIVE_AGENT);
+    const rows = parseLogRows(text);
+    expect(rows).toHaveLength(13);
+    expect(parseLog(text)).toHaveLength(7); // decisions only; anchors and outcomes are chain rows, not cards
+    const ok = await verifyChain(rows, acc.account.public_key);
+    expect(Object.values(ok).map((v) => v.status)).toEqual(Array(13).fill('verified'));
+    const bad = await verifyChain(rows, FIXTURE_PUBLIC_KEY_HEX);
+    expect(Object.values(bad).every((v) => v.status === 'sig-invalid')).toBe(true);
+    const broken = rows.filter((r) => r.seq !== 5); // a missing row breaks prev linkage
+    const res = await verifyChain(broken, acc.account.public_key);
+    expect(Object.values(res).some((v) => v.status === 'chain-broken')).toBe(true);
+  });
+});

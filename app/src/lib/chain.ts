@@ -60,3 +60,11 @@ export async function fetchLatestHeight(): Promise<number> {
   };
   return Number(data.block?.header?.height ?? 0);
 }
+
+/** The agent's chain-registered ML-DSA-87 public key (base64), the key its live log is signed with. */
+export async function fetchAgentPublicKey(address: string): Promise<string> {
+  const data = (await restJson(`/qorechain/pqc/v1/account/${address}`)) as { found?: boolean; account?: { public_key?: string } };
+  const key = data.account?.public_key;
+  if (!data.found || !key) throw new Error('no registered PQC key for the agent');
+  return key;
+}

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DecisionCard, RefusedCard } from '../components/DecisionCard';
 import { Tag } from '../components/bits';
-import { fetchTx } from '../lib/chain';
+import { fetchAgentPublicKey, fetchTx } from '../lib/chain';
+import { LIVE_AGENT } from '../lib/liveAgent';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
-import { parseLog, verifyEntry, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
+import { isDecision, parseLogRows, verifyChain, verifyEntry, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
 // The signed fixture is bundled as text and parsed synchronously for the
 // first paint (J2-R3-B7): the feed used to mount empty, fetch the fixture
@@ -20,13 +21,17 @@ type Filter = 'all' | 'pay' | 'stake' | 'vote' | 'refused' | 'flagged';
 export function Agent() {
   const { data } = useSnapshot();
   // Paint the fixture FIRST, synchronously — never an empty feed.
-  const [entries, setEntries] = useState<LogEntry[]>(() => {
+  const [rows, setRows] = useState<ChainRow[]>(() => {
     try {
-      return parseLog(fixtureRaw);
+      return parseLogRows(fixtureRaw);
     } catch {
       return [];
     }
   });
+  // The feed shows decision rows; anchors and outcomes stay in `rows` because the hash chain links all of them.
+  const entries = useMemo<LogEntry[]>(() => rows.filter(isDecision), [rows]);
+  const [liveKey, setLiveKey] = useState<string | null>(null);
+  const [liveKeyFailed, setLiveKeyFailed] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, { status: VerifyStatus; detail: string }>>({});
   const [memos, setMemos] = useState<Record<string, { memo: string | null; matches: boolean | null }>>({});
   const [filter, setFilter] = useState<Filter>('all');
@@ -46,7 +51,8 @@ export function Agent() {
     const target = entries[3];
     if (target) {
       const copy = { ...target, why: `${target.why} (tampered)` };
-      setTamperStatus(await verifyEntry(copy, entries[2]!.hash, FIXTURE_PUBLIC_KEY_HEX, 3));
+      const key = logSource === 'live' ? liveKey : FIXTURE_PUBLIC_KEY_HEX;
+      if (key) setTamperStatus(await verifyEntry(copy, target.prev, key, target.seq));
     }
     setTampered(true);
   };
@@ -65,7 +71,7 @@ export function Agent() {
         if (!alive) return;
         setLogSource(LOG_URL ? 'live' : 'fixture');
         if (text.trim() !== fixtureRaw.trim()) {
-          setEntries(parseLog(text));
+          setRows(parseLogRows(text));
         }
       } catch {
         // Keep the synchronously-painted fixture.
@@ -79,29 +85,42 @@ export function Agent() {
 
   // Verify in the browser, entry by entry, with a live count — over
   // whatever entries are currently painted (fixture first, live later).
+  // The live log is signed by the live agent's chain-registered key; the fixture by the fixture key.
   useEffect(() => {
+    if (logSource !== 'live') return;
     let alive = true;
-    const verify = async (list: LogEntry[]) => {
-      setVerifying(true);
-      setVerifiedSoFar(0);
-      let prev = '0'.repeat(64);
-      const next: Record<string, { status: VerifyStatus; detail: string }> = {};
-      for (let idx = 0; idx < list.length; idx++) {
-        const e = list[idx]!;
-        next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX, idx);
-        prev = e.hash;
-        if (alive) setVerifiedSoFar(idx + 1);
-      }
-      if (alive) {
-        setStatuses(next);
-        setVerifying(false);
-      }
-    };
-    void verify(entries);
+    fetchAgentPublicKey(LIVE_AGENT)
+      .then((k) => alive && setLiveKey(k))
+      .catch(() => alive && setLiveKeyFailed(true));
     return () => {
       alive = false;
     };
-  }, [entries]);
+  }, [logSource]);
+
+  useEffect(() => {
+    const key = logSource === 'live' ? liveKey : FIXTURE_PUBLIC_KEY_HEX;
+    if (!key) {
+      if (logSource === 'live' && liveKeyFailed) {
+        const none: Record<string, { status: VerifyStatus; detail: string }> = {};
+        for (const e of entries) none[e.id] = { status: 'sig-unavailable', detail: 'could not read the agent key from the chain' };
+        setStatuses(none);
+      }
+      return;
+    }
+    let alive = true;
+    setVerifying(true);
+    setVerifiedSoFar(0);
+    verifyChain(rows, key, (n) => alive && setVerifiedSoFar(n)).then((byHash) => {
+      if (!alive) return;
+      const next: Record<string, { status: VerifyStatus; detail: string }> = {};
+      for (const e of entries) next[e.id] = byHash[e.hash]!;
+      setStatuses(next);
+      setVerifying(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [rows, entries, logSource, liveKey, liveKeyFailed]);
 
   // read the on-chain memo back for entries with a tx hash
   useEffect(() => {

@@ -13,11 +13,11 @@ import { useSnapshot } from '../lib/useSnapshot';
 import { scrollToElement } from '../lib/scroll';
 import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock, vaultUnlockedMnemonic } from '../lib/vault';
 import { worstCaseSentences } from '../lib/worstCase';
-import { FIXTURE_AGENT } from '../lib/fixtureKey';
-import { parseLog, type LogEntry } from '../lib/verifyLog';
+import { LIVE_AGENT } from '../lib/liveAgent';
+import type { LogEntry } from '../lib/verifyLog';
 import { safeText } from '../lib/sanitize';
 
-const AGENT_ADDRESS = FIXTURE_AGENT; // live agent address lands with Phase 1; fixture agent shown as ILLUSTRATION until then
+const AGENT_ADDRESS = LIVE_AGENT;
 const CHAIN_ID = 'qorechain-diana';
 
 interface BroadcastOutcome {
@@ -25,16 +25,6 @@ interface BroadcastOutcome {
   code: number;
   rawLog?: string;
   error?: string;
-}
-
-async function loadFixtureEscalations(): Promise<LogEntry[]> {
-  try {
-    const res = await fetch('/log-fixture.jsonl');
-    if (!res.ok) return [];
-    return parseLog(await res.text()).filter((e) => e.kind === 'escalate');
-  } catch {
-    return [];
-  }
 }
 
 export function Owner() {
@@ -96,7 +86,7 @@ export function Owner() {
   // qor1rent/qor1alice addresses were placeholders, never real accounts.
   const [payees, setPayees] = useState('qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns');
   const [validators, setValidators] = useState('qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y');
-  const [escalations, setEscalations] = useState<LogEntry[]>([]);
+  const escalations: LogEntry[] = []; // no fixture escalations: nothing fake may sign a real transaction
   const [denied, setDenied] = useState<string[]>([]);
 
   const grants = data?.grants ?? [];
@@ -114,7 +104,6 @@ export function Owner() {
       setHasVault(exists);
       if (exists) setMeta(await vaultMeta());
     });
-    loadFixtureEscalations().then(setEscalations);
     fetchBalance(AGENT_ADDRESS)
       .then(setAgentFloat)
       .catch(() => setAgentFloat(null));
@@ -651,7 +640,7 @@ export function Owner() {
       {/* 5 · Needs you */}
       <section style={{ marginTop: 36 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Needs you</h2>
-        {escalations.length === 0 && <p style={{ color: '#6b7280' }}>No escalations waiting. The agent asks here when a request is above the soft limit or outside the written rules.</p>}
+        {escalations.length === 0 && <p style={{ color: '#6b7280' }}>No escalations waiting for this key. The agent asks here when a request is above the soft limit or outside the written rules.</p>}
         {escalations.filter((e) => !denied.includes(e.id)).map((e) => (
           <div key={e.id} className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
             <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{safeText(e.what)}</p>
@@ -691,6 +680,7 @@ export function Owner() {
             <Tag kind={agentFloat !== null ? 'LIVE' : 'RECORDED'} title={agentFloat !== null ? 'Live balance read from the chain' : 'Recorded float from the 29 Nov 2026 snapshot; the live read upgrades it when it succeeds'} />
           </p>
           <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
+          <p style={{ color: '#6b7280', margin: '0 0 12px' }}>This is the live agent. The grants you sign name this address as the agent; the float above is its balance, not yours.</p>
           <button
             className="rg-btn rg-btn--ghost rg-btn--sm"
             onClick={() => {
