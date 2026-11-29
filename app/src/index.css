@@ -234,9 +234,17 @@ body {
 }
 
 /* ---- nav ---- */
+/* The pill geometry is CONSTANT from first paint: the header is always
+   the centred floating pill (width, position, padding never change), and
+   scrolling only swaps the background/border/shadow. The old version
+   morphed from a full-width bar into the pill on scroll — that move was
+   the largest scroll-phase layout shift (+0.027, J2-R3-B3) and the
+   framer-motion layout spring behind it held nav clicks un-actionable
+   for ~4 s (J2-R3-B8). Border is transparent at rest so its appearance
+   cannot move the children by a pixel either. */
 .rg-nav {
   position: fixed;
-  top: 0;
+  top: 12px;
   left: 0;
   right: 0;
   z-index: 50;
@@ -244,24 +252,17 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px var(--rg-gut);
-  transition: all 0.35s var(--rg-ease);
-}
-.rg-nav.is-pill {
-  top: 12px;
-  /* Centered with left/right + auto margins, NOT translateX(-50%): the
-     header is a framer-motion `layout` element, and framer-motion owns the
-     inline transform — it overwrote the -50% shift and pushed the pill
-     (and the hamburger) off-screen on phones whenever the user scrolled. */
-  left: 0;
-  right: 0;
   margin-inline: auto;
   width: min(920px, calc(100% - 24px));
   padding: 10px 12px 10px 20px;
   border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background-color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease), box-shadow 0.35s var(--rg-ease);
+}
+.rg-nav.is-pill {
   background: rgba(246, 244, 239, 0.88);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(11, 15, 20, 0.12);
+  border-color: rgba(11, 15, 20, 0.12);
   box-shadow: 0 8px 30px rgba(11, 15, 20, 0.1);
 }
 .rg-nav__links {

@@ -31,7 +31,13 @@ export function Nav() {
   useMotionValueEvent(scrollY, 'change', (y) => setPill(y > 40));
   return (
     <>
-      <motion.header className={`rg-nav ${pill ? 'is-pill' : ''}`} layout transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
+      {/* Plain header, no framer-motion `layout` spring: the spring kept
+          the whole header moving after every scroll (the pill morph), so
+          nav clicks waited ~4 s for a stable target (J2-R3-B8) and the
+          morph itself was the largest scroll-phase layout shift
+          (J2-R3-B3, +0.027). The pill geometry is now constant — see
+          .rg-nav — and only the background changes on scroll. */}
+      <header className={`rg-nav ${pill ? 'is-pill' : ''}`}>
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
           <SealMark />
           <span style={{ fontWeight: 800, fontSize: 19, letterSpacing: '-0.01em' }}>Regent</span>
@@ -61,7 +67,7 @@ export function Nav() {
             <i />
           </button>
         </div>
-      </motion.header>
+      </header>
       <AnimatePresence>
         {open && (
           <motion.div

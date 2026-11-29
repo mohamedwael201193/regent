@@ -36,7 +36,14 @@ function ScrollToTop() {
 export function App() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('nolenis')) return;
-    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -80 } });
+    // Lenis smooths wheel/touch scrolling only. It must NOT own anchor
+    // jumps: the anchors option smooth-scrolls them with lerp 0.1, so a
+    // nav click took ~4 s to settle (J2-R3-B8) and Playwright's
+    // actionability wait never saw a stable target. Without it, an
+    // anchor click is a native jump — instant while Lenis runs
+    // (scroll-behavior: auto under .lenis-smooth), short native smooth
+    // scroll when Lenis is off.
+    const lenis = new Lenis({ lerp: 0.1 });
     let r = 0;
     const raf = (t: number) => {
       lenis.raf(t);
