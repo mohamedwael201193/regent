@@ -78,9 +78,10 @@ export function Policy() {
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 4px' }}>Edit and recompile</h2>
       <p style={{ color: '#3d434c', margin: '0 0 12px' }}>
-        Change the prose or the front-matter and watch the hash change. A changed hash
+        Change a clause, any other line of the prose, or a front-matter value and watch the hash change. A changed hash
         means a different mandate — the owner must sign a new grant transaction before
-        it takes effect. Signing here needs the owner key unlocked in{' '}
+        it takes effect. Comments in the front-matter and trailing blank lines are ignored before hashing, so they don't move it.
+        Signing here needs the owner key unlocked in{' '}
         <a href="/owner">the owner console</a>.
       </p>
       <textarea
