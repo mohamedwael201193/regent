@@ -50,9 +50,6 @@ export function Nav() {
           )}
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="rg-nav__net rg-mono" style={{ fontSize: 12, color: '#3d434c' }}>
-            <i className="rg-dot" aria-hidden /> Diana testnet
-          </span>
           <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/owner">
             <span>Open the owner console</span>
             <span className="rg-btn__arrow" aria-hidden>

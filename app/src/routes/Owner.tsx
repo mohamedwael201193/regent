@@ -426,7 +426,11 @@ export function Owner() {
                 placeholder="Passphrase"
                 value={unlockPass}
                 onChange={(e) => setUnlockPass(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleUnlock()}
+                onKeyDown={(e) => {
+                  // IME composition (e.g. CJK input) also fires Enter — only
+                  // submit on a real keypress (ui-ux-pro-max: ime-composition-enter).
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleUnlock();
+                }}
                 aria-label="Passphrase to unlock the key"
               />
               <button className="rg-btn rg-btn--primary" onClick={handleUnlock} disabled={keyBusy !== null}>{keyBusy === 'Unlocking…' ? keyBusy : 'Unlock the key'}</button>

@@ -99,11 +99,29 @@ for (const [vpName, vp, mobile] of [
       }
       await page.goto(`${BASE}${route}?nolenis`, { waitUntil: 'domcontentloaded' });
       await sleep(1800);
+      // Smooth scroll-behavior makes scrollIntoView keep the element moving
+      // while Playwright waits for stability (the FAQ/menu timeouts in the
+      // first run). Force instant scrolling for the harness.
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = 'auto';
+      });
       const before = await snapshotState(page);
       const beforeErrs = errors.length;
       let result = 'NO-OP';
       try {
-        const el = page.locator('button, summary').nth(i);
+        // nth() must count the same elements clickables() collected: only
+        // VISIBLE ones. The landing's hamburger is display:none on desktop
+        // but still in the DOM, so a plain 'button, summary' nth() hit it
+        // for the first summary and timed out (harness bug, not a product
+        // bug — the summary clicks fine directly).
+        const el = page.locator('button:visible, summary:visible').nth(i);
+        // An already-active toggle (e.g. the agent feed's "All" filter) has
+        // nothing to do when clicked — that is correct, not a NO-OP.
+        const pressed = await el.getAttribute('aria-pressed');
+        if (pressed === 'true') {
+          r.buttons.push({ ...item, result: 'already-active' });
+          continue;
+        }
         await el.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
         await el.click({ timeout: 5000 });
         await sleep(800);

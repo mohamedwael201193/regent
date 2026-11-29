@@ -4,7 +4,6 @@ import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { AppShell } from './components/AppShell';
-import { Cursor } from './components/bits';
 import { Landing } from './routes/Landing';
 
 const Overview = lazy(() => import('./routes/Overview').then((m) => ({ default: m.Overview })));
@@ -22,6 +21,9 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    // Screen-reader users land on the new page's main region, not the top
+    // of a stale one (ui-ux-pro-max: focus-on-route-change).
+    document.getElementById('main')?.focus({ preventScroll: true });
   }, [pathname]);
   return null;
 }
@@ -46,8 +48,10 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
+          <a href="#main" className="rg-skip-link">
+            Skip to content
+          </a>
           <ScrollToTop />
-          <Cursor />
           <Suspense fallback={<div style={{ padding: 40, fontSize: 16 }}>Loading…</div>}>
             <Routes>
             <Route path="/" element={<Landing />} />

@@ -195,6 +195,7 @@ export function Landing() {
   return (
     <div>
       <Nav />
+      <main id="main" tabIndex={-1}>
       {/* 1 · Artefact hero */}
       <header id="top" style={{ position: 'relative', padding: '130px var(--rg-gut) 60px', overflow: 'hidden' }}>
         <Lattice variant="paper" intensity={0.7} />
@@ -524,6 +525,7 @@ post-revoke     9E61D0B3…  code 4 · refused
           </p>
         </footer>
       </section>
+      </main>
     </div>
   );
 }

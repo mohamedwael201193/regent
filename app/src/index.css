@@ -241,9 +241,13 @@ body {
 }
 .rg-nav.is-pill {
   top: 12px;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
+  /* Centered with left/right + auto margins, NOT translateX(-50%): the
+     header is a framer-motion `layout` element, and framer-motion owns the
+     inline transform — it overwrote the -50% shift and pushed the pill
+     (and the hamburger) off-screen on phones whenever the user scrolled. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(920px, calc(100% - 24px));
   padding: 10px 12px 10px 20px;
   border-radius: 999px;
@@ -265,14 +269,8 @@ body {
 .rg-nav__links a:hover {
   color: var(--rg-ink);
 }
-.rg-nav__net {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 @media (max-width: 900px) {
-  .rg-nav__links,
-  .rg-nav__net {
+  .rg-nav__links {
     display: none;
   }
 }
@@ -354,6 +352,36 @@ body {
   font-weight: 700;
   line-height: 1.2;
 }
+/* ---- skip link + focus ---- */
+/* Visible only when keyboard users tab to it (ui-ux-pro-max: skip-links,
+   focus-states). */
+.rg-skip-link {
+  position: fixed;
+  top: -48px;
+  left: 16px;
+  z-index: 200;
+  background: #0b0f14;
+  color: #f6f4ef;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.rg-skip-link:focus-visible {
+  top: 12px;
+}
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #5b3df5;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* Anchored sections and the main landmark must not hide under the fixed
+   header when jumped to by keyboard or anchor (focus-not-obscured). */
+:where(section, footer, main)[id] {
+  scroll-margin-top: 96px;
+}
 .rg-rise-mask {
   display: inline-block;
   overflow: hidden;
@@ -385,23 +413,6 @@ body {
   to {
     transform: translateX(-50%);
   }
-}
-
-/* ---- cursor ring ---- */
-.rg-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border: 1.5px solid rgba(11, 15, 20, 0.55);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 90;
-}
-.rg-cursor.is-dark {
-  border-color: rgba(246, 244, 239, 0.8);
 }
 
 /* ---- check svg ---- */

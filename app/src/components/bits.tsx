@@ -1,4 +1,4 @@
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TagKind } from '../lib/labels';
 
@@ -102,39 +102,6 @@ export function Magnetic({ children, strength = 0.28 }: { children: ReactNode; s
     >
       {children}
     </motion.span>
-  );
-}
-
-export function Cursor() {
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.5 });
-  const [big, setBig] = useState(false);
-  const [on, setOn] = useState(false);
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setOn(true);
-    const mv = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      const t = e.target as HTMLElement;
-      setBig(!!t.closest('a,button,[data-cursor]'));
-      setDark(!!t.closest('[data-dark]'));
-    };
-    addEventListener('pointermove', mv, { passive: true });
-    return () => removeEventListener('pointermove', mv);
-  }, [x, y]);
-  if (!on) return null;
-  return (
-    <motion.div
-      className={`rg-cursor ${dark ? 'is-dark' : ''}`}
-      style={{ x: sx, y: sy }}
-      animate={{ scale: big ? 1.9 : 1 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      aria-hidden
-    />
   );
 }
 
