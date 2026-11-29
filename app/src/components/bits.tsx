@@ -53,9 +53,11 @@ export function Rise({
 }) {
   const still = useReducedMotion();
   const TagEl = motion[as];
+  // Headings carry their size from the element, not from the caller: an
+  // empty className used to leave the hero H1 at the 16px preflight default.
   return (
     <TagEl
-      className={className}
+      className={`rg-rise rg-rise--${as}${className ? ` ${className}` : ''}`}
       initial={still ? 'show' : 'hide'}
       whileInView="show"
       viewport={{ once: true, amount: 0.4 }}

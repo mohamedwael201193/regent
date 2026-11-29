@@ -318,6 +318,25 @@ body {
 }
 
 /* ---- rise masks ---- */
+.rg-rise {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.rg-rise--h1 {
+  font-size: clamp(40px, 6vw, 56px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+.rg-rise--h2 {
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.rg-rise--h3 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
 .rg-rise-mask {
   display: inline-block;
   overflow: hidden;
