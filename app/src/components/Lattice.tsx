@@ -29,6 +29,14 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
     let raf = 0;
     let visible = true;
     let last = 0;
+    // J2-R3-B4: the lattice used to repaint the whole canvas every frame
+    // forever, with a time-based shimmer that never settled. The shimmer
+    // is now static (a function of position + scroll only), so the canvas
+    // only needs a redraw when something actually changed: scroll, mouse,
+    // a click shockwave, or a resize. At rest the loop costs nothing.
+    let dirty = true;
+    let lastSy = -1;
+    let mouseDirty = false;
     const S = spacing ?? (touch ? 34 : 28);
     const RY = S * 0.866;
     const mouse = { x: -9999, y: -9999, on: false };
@@ -43,6 +51,7 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       cv.style.width = `${W}px`;
       cv.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dirty = true;
       if (still) draw(0);
     };
     const local = (e: PointerEvent) => {
@@ -52,19 +61,23 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const p = local(e);
+      if (p.x === mouse.x && p.y === mouse.y && p.inside === mouse.on) return;
       mouse.x = p.x;
       mouse.y = p.y;
       mouse.on = p.inside;
+      mouseDirty = true;
     };
     const click = (e: PointerEvent) => {
       const p = local(e);
-      if (p.inside && rings.length < 4) rings.push({ x: p.x, y: p.y, t: performance.now() });
+      if (p.inside && rings.length < 4) {
+        rings.push({ x: p.x, y: p.y, t: performance.now() });
+        dirty = true;
+      }
     };
 
     const R = 150;
     function draw(now: number) {
       ctx.clearRect(0, 0, W, H);
-      const t = now / 1000;
       const sy = scrollFollow ? window.scrollY * 0.18 : 0;
       const oy = -(sy % (RY * 2));
       const cols = Math.ceil(W / S) + 2;
@@ -76,7 +89,10 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
         for (let i = 0; i < cols; i++) {
           let x = (i - 1) * S + (j % 2 ? S / 2 : 0);
           let y = (j - 1) * RY + oy;
-          const w = still ? 0 : Math.sin(x * 0.012 + t * 0.6 + sy * 0.01) * Math.cos(y * 0.014 - t * 0.45);
+          // Static shimmer: a function of position + scroll drift only, no
+          // clock — the canvas is identical between draws unless the scroll
+          // or the pointer moved (J2-R3-B4).
+          const w = still ? 0 : Math.sin(x * 0.012 + sy * 0.01) * Math.cos(y * 0.014);
           x += w * 2.2;
           y += w * 2.2;
           let h = 0;
@@ -137,6 +153,15 @@ export function Lattice({ variant = 'paper', spacing, intensity = 1, scrollFollo
       if (!visible || document.hidden) return;
       if (touch && now - last < 33) return;
       last = now;
+      // Draw only when something changed: a resize, the pointer moving, a
+      // live shockwave ring, or scroll drift (scrollFollow only). At rest
+      // — the common case on this page, both lattices are scrollFollow=false
+      // — the loop is a no-op.
+      const sy = scrollFollow ? window.scrollY * 0.18 : 0;
+      if (!dirty && !mouseDirty && rings.length === 0 && sy === lastSy) return;
+      lastSy = sy;
+      mouseDirty = false;
+      dirty = false;
       draw(now);
     };
     const ro = new ResizeObserver(resize);

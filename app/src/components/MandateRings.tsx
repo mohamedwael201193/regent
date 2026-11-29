@@ -53,13 +53,10 @@ export function MandateRings({ children }: { children: ReactNode }) {
   const bytesRef = useRef<Uint8Array | null>(null);
   // Label positions ({x, y} px from the field's top-left) measured in
   // draw() from the same radii the canvas uses, so DOM labels always sit
-  // on their rings.
-  const [labelPos, setLabelPos] = useState<{ x: number; y: number }[]>([
-    { x: 0, y: 0 },
-    { x: 0, y: 0 },
-    { x: 0, y: 0 },
-    { x: 0, y: 0 },
-  ]);
+  // on their rings. Null until the first draw: the old {0,0} initial put
+  // all four labels on the seal's centre, then jumped them to the rings —
+  // a load-phase layout shift (J2-R3-B3).
+  const [labelPos, setLabelPos] = useState<{ x: number; y: number }[] | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -154,7 +151,7 @@ export function MandateRings({ children }: { children: ReactNode }) {
     });
     ctx.globalAlpha = 1;
     setLabelPos((prev) =>
-      prev.every((v, i) => Math.abs(v.x - tops[i].x) < 1 && Math.abs(v.y - tops[i].y) < 1) ? prev : tops,
+      prev && prev.every((v, i) => Math.abs(v.x - tops[i].x) < 1 && Math.abs(v.y - tops[i].y) < 1) ? prev : tops,
     );
   };
 
@@ -184,16 +181,17 @@ export function MandateRings({ children }: { children: ReactNode }) {
       </div>
       {/* Ring names: real DOM text, positioned on their rings by draw(). */}
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} aria-hidden>
-        {RINGS.map((ring, k) => (
-          <span
-            key={ring.name}
-            className="rg-mono rg-rings__label"
-            data-ring={ring.name}
-            title={ring.detail}
-            style={{
-              position: 'absolute',
-              left: labelPos[k].x,
-              top: labelPos[k].y,
+        {labelPos &&
+          RINGS.map((ring, k) => (
+            <span
+              key={ring.name}
+              className="rg-mono rg-rings__label"
+              data-ring={ring.name}
+              title={ring.detail}
+              style={{
+                position: 'absolute',
+                left: labelPos[k].x,
+                top: labelPos[k].y,
               transform: 'translate(-50%, -50%)',
               fontSize: 11,
               letterSpacing: '0.22em',

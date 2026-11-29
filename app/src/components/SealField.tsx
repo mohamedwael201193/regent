@@ -110,6 +110,9 @@ export function SealField({ className }: { className?: string }) {
     let visible = true;
     let settled: HTMLCanvasElement | null = null;
     let entered = false;
+    // Last hover the loop drew: when a hover ends, one restore draw runs
+    // (the cached bitmap), then the loop skips drawing entirely.
+    let lastHover: number | null = null;
     const t0 = performance.now();
     // Live canvas size (a ref, not a captured const): the grid must fill
     // the frame after ANY resize, not just the size at mount.
@@ -186,6 +189,18 @@ export function SealField({ className }: { className?: string }) {
       if (!visible || document.hidden) return;
       if (touch && now - (loop as unknown as { last?: number }).last! < 33) return;
       (loop as unknown as { last?: number }).last = now;
+      // Settled + no hover: the cached bitmap is already on screen, so
+      // repainting it (clearRect + drawImage) every frame is pure
+      // main-thread cost under throttle (J2-R3-B4). Skip the draw; one
+      // restore draw runs when a hover ends, then skipping resumes.
+      if (settled && entered && hoverRef.current === null) {
+        if (lastHover !== null) {
+          lastHover = null;
+          draw(now);
+        }
+        return;
+      }
+      lastHover = hoverRef.current;
       draw(now);
     };
     const ro = new ResizeObserver(() => {

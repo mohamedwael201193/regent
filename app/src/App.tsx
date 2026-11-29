@@ -46,7 +46,14 @@ export function App() {
     const lenis = new Lenis({ lerp: 0.1 });
     let r = 0;
     const raf = (t: number) => {
-      lenis.raf(t);
+      // Idle skip (J2-R3-B4): the loop used to run a full smooth-scroll
+      // step every frame forever, even at rest — pure main-thread cost
+      // under throttle. When nothing is scrolling and the animation has
+      // settled, skip the work; the next wheel/touch event moves the
+      // target and the loop resumes on the very next frame.
+      if (lenis.isScrolling || Math.abs(lenis.animatedScroll - lenis.targetScroll) > 0.5) {
+        lenis.raf(t);
+      }
       r = requestAnimationFrame(raf);
     };
     r = requestAnimationFrame(raf);

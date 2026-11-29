@@ -311,19 +311,32 @@ export function Landing() {
                       <span className="rg-mono" style={{ color: '#5B3DF5', fontWeight: 700 }}>{i + 1}</span>
                       <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{h}</h3>
                     </div>
-                    <motion.p
-                      initial={false}
-                      animate={{ height: i === step ? 'auto' : 0, opacity: i === step ? 1 : 0 }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                      style={{ overflow: 'hidden', margin: '6px 0 0 24px', color: '#3d434c', lineHeight: 1.6 }}
-                    >
-                      {p}
-                    </motion.p>
+                    {/* Fixed-height slot (J2-R3-B3): the paragraph used to
+                        animate height 0 ↔ auto, so every step change moved
+                        the steps below it — scroll-phase layout shift.
+                        The slot reserves the tallest paragraph's height at
+                        every width, so the list never moves; only the text
+                        fades. */}
+                    <div className="rg-story-slot">
+                      <motion.p
+                        initial={false}
+                        animate={{ opacity: i === step ? 1 : 0 }}
+                        transition={{ duration: 0.3 }}
+                        style={{ margin: '6px 0 0 24px', color: '#3d434c', lineHeight: 1.6 }}
+                      >
+                        {p}
+                      </motion.p>
+                    </div>
                   </motion.div>
                 ))}
               </div>
             </div>
-            <div>
+            {/* The card column keeps a fixed minimum height on phones, where
+                the grid stacks: without it, each card swap changes the
+                grid height and the centred sticky section shifts. On
+                desktop the left column (fixed slots) is always taller, so
+                the grid height is already constant. */}
+            <div className="rg-story-card-slot">
               {step === 0 && (
                 <div className="rg-card" style={{ padding: 24 }}>
                   <h3 style={{ margin: '0 0 12px' }}>My mandate</h3>

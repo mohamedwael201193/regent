@@ -342,6 +342,27 @@ body {
     min-height: 36px;
   }
 }
+/* ---- story (How it works) — fixed slots, no layout shift (J2-R3-B3) ---- */
+/* Each step's paragraph slot reserves the tallest paragraph's height, so
+   a step change only fades text — the list never moves. Heights are the
+   measured worst case per column width: ~3 lines at wide columns,
+   ~4 lines when the grid stacks or narrows. */
+.rg-story-slot {
+  height: 120px;
+}
+@media (min-width: 1024px) {
+  .rg-story-slot {
+    height: 96px;
+  }
+}
+.rg-story-card-slot {
+  min-height: 0;
+}
+@media (max-width: 640px) {
+  .rg-story-card-slot {
+    min-height: 360px;
+  }
+}
 .rg-rise {
   margin: 0;
   letter-spacing: -0.02em;
