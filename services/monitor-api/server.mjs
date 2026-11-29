@@ -46,15 +46,35 @@ const HEALTH_CACHE_MS = 30_000;
 const dir = dirname(fileURLToPath(import.meta.url));
 const snapshot = JSON.parse(readFileSync(join(dir, 'data', 'snapshot.json'), 'utf8'));
 
-function readLogEntries() {
-  const p = join(dir, 'data', 'log.jsonl');
-  if (!existsSync(p)) return [];
+function parseLog(text) {
   const out = [];
-  for (const line of readFileSync(p, 'utf8').split('\n')) {
+  for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     try { out.push(JSON.parse(line)); } catch { /* skip corrupt lines */ }
   }
   return out;
+}
+
+// The published log lives in the repo at evidence/log/regent-log.jsonl, outside
+// this service's Render root. REGENT_LOG_URL (the raw GitHub URL) is fetched
+// and cached for 60 s; the local data/log.jsonl is only the fallback.
+const LOG_URL = process.env.REGENT_LOG_URL ?? '';
+let logCache = { at: 0, entries: null };
+async function readLogEntries() {
+  if (LOG_URL) {
+    if (logCache.entries && Date.now() - logCache.at < 60_000) return logCache.entries;
+    try {
+      const res = await fetch(LOG_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (res.ok) {
+        logCache = { at: Date.now(), entries: parseLog(await res.text()) };
+        return logCache.entries;
+      }
+    } catch { /* fall through to the cache or the local file */ }
+    if (logCache.entries) return logCache.entries;
+  }
+  const p = join(dir, 'data', 'log.jsonl');
+  if (!existsSync(p)) return [];
+  return parseLog(readFileSync(p, 'utf8'));
 }
 
 async function fetchJson(url) {
@@ -175,12 +195,12 @@ async function buildHealth() {
     ok: true,
     detail: `snapshot captured ${snapshot.capturedAt} (${snapAgeH.toFixed(1)}h ago); /feed re-verifies every claim live`,
   });
-  const logEntries = readLogEntries();
+  const logEntries = await readLogEntries();
   checks.push({
     name: 'decision_log',
     ok: true,
     detail: logEntries.length === 0
-      ? '0 live decision-log rows published yet (evidence/log/regent-log.jsonl does not exist; /log reports this honestly)'
+      ? '0 live decision-log rows published yet (no log reachable at REGENT_LOG_URL or data/log.jsonl; /log reports this honestly)'
       : `${logEntries.length} decision-log rows mirrored`,
   });
   const coreOk = checks[0].ok && checks[1].ok;
@@ -232,7 +252,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (url.pathname === '/log') {
-    const entries = readLogEntries();
+    const entries = await readLogEntries();
     send(res, 200, {
       entries,
       count: entries.length,
