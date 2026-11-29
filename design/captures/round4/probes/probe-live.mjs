@@ -1,4 +1,4 @@
-// Judge 2 Round 4 — WebKit LIVE probe (https://regent-app-five.vercel.app).
+// QA Round 4 — WebKit LIVE probe (https://regent-app-five.vercel.app).
 // Adjudicates console errors (B1), hash counts (B5), agent feed (B7),
 // anchor latency (B8), /owner overflow (B6), N1/N3. Writes probe-live.json + PNGs.
 import { webkit } from 'playwright';

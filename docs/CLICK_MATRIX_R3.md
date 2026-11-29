@@ -1,4 +1,4 @@
-# CLICK MATRIX — Round 3 (Regent design + frontend QA, Judge 2)
+# CLICK MATRIX — Round 3 (Regent design + frontend QA)
 
 ## Verdict head
 

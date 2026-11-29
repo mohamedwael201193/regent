@@ -1,4 +1,4 @@
-// Judge 2 Round 4 — local Chromium probe against vite preview (dist from 35b48a3,
+// QA Round 4 — local Chromium probe against vite preview (dist from 35b48a3,
 // byte-identical bundle to live). Writes probe-local.json + PNGs to
 // design/captures/round4/. Run: node probe-r4/probe-local.mjs
 import { chromium } from 'playwright';

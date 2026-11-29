@@ -1,4 +1,4 @@
-// Judge 2 Round 4 — local Chromium micro-probes: seal sweep alpha-aware,
+// QA Round 4 — local Chromium micro-probes: seal sweep alpha-aware,
 // scrolled hover at scroll 200, touch-tap diagnostics, judges re-check diagnosis.
 import { chromium } from 'playwright';
 const BASE = 'http://127.0.0.1:4173';

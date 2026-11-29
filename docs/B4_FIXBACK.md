@@ -5,12 +5,12 @@
 fixed (quiet-session proof below), but the measurement is load-dominated and
 two of three sessions on the same bundle still show sub-30 runs. The
 remaining blocker is environmental: VM CPU saturation by other agents'
-Playwright suites. Judge 2 round 5 must re-measure on a quiet box or the
+Playwright suites. Independent review round 5 must re-measure on a quiet box or the
 parent's Chrome.
 
 ## The numbers (same protocol, same bundle, `probe-fps.mjs lenis 4`)
 
-Judge 2 round 4 (old bundle `index-BY_W_N6b.js`): mobile
+Independent review round 4 (old bundle `index-BY_W_N6b.js`): mobile
 25.4 / 50.4 / 59.8 / 56.8; desktop 25.2 / 53.4 / 49.8 / 54.4.
 Unthrottled desktop baseline 44.3.
 
@@ -73,7 +73,7 @@ replaced with composited `transform: translateX`.
   console errors — the pre-existing B9 ENV-BLOCKED onrender-feed proxy
   condition, not an app defect.
 
-## Re-measure (Judge 2 round 5)
+## Re-measure (Independent review round 5)
 
 `node app/scripts/probe-fps.mjs lenis 4` — 8 throttled runs + 2
 unthrottled baselines, one session, mobile 390px + desktop 1440px.

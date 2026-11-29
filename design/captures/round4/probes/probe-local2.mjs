@@ -1,4 +1,4 @@
-// Judge 2 Round 4 — local Chromium RE-PROBE (fixes probe bugs in probe-local.mjs):
+// QA Round 4 — local Chromium RE-PROBE (fixes probe bugs in probe-local.mjs):
 // seal canvas targeting, #story -140 offset, hash count by 8-char prefix,
 // N3 innerHeight fix, judges/lab/overflow/hero-stats (never ran), extra FPS runs.
 import { chromium } from 'playwright';

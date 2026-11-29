@@ -1,4 +1,4 @@
-# Regent — Round-2 click-test matrix (JUDGE 2)
+# Regent — Round-2 click-test matrix
 
 Judge: design + frontend QA (round 2). I test, screenshot, and verdict. I do not
 write product code.

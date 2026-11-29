@@ -1,4 +1,4 @@
-// Click-test matrix for Regent (Judge 2 prep).
+// Click-test matrix for Regent (QA prep).
 // Usage: node scripts/click-matrix.mjs
 // For every route x viewport (1280x800, 390x844): renders, console errors,
 // overflow, then clicks EVERY button/summary on a fresh load and records

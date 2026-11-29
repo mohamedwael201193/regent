@@ -1,4 +1,4 @@
-// B4 fps probe — replicates Judge 2 round 4's protocol:
+// B4 fps probe — replicates the round-4 QA protocol:
 // CDP Emulation.setCPUThrottlingRate 4, rAF count over 5 s while scrolling,
 // 8 runs (4 mobile 390px + 4 desktop 1440px) in ONE browser session,
 // plus unthrottled baselines. Also records, per run:

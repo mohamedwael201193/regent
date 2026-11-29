@@ -39,7 +39,7 @@ claims are untouched.
 The snapshot's `numbers.agentFloatQor` is **3** (recorded 29 Nov 01:30 UTC,
 labelled RECORDED wherever the site shows it). The live agent balance is
 **0.13 QOR** — 130,000 uqor for
-`qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by Judge 2
+`qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by an independent reviewer
 round 4 (`GET /cosmos/bank/v1beta1/balances/<agent>`) and re-verified by a
 direct REST read during the B4 fix-back the same day. The earlier builder
 record stating the float as 0 was wrong. The live figure is still below

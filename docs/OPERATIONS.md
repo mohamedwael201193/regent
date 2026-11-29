@@ -82,7 +82,7 @@ reports 503 — that is the signal, not a bug.
 > The six vars are the app's deploy set; the six *checks* are health's
 > (the two sixes are different things). (2) The agent float is **0.13 QOR**,
 > not 0: live balance 130,000 uqor for
-> `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by Judge 2
+> `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by an independent reviewer
 > round 4 and re-verified by direct REST read during this fix-back
 > (2026-11-29). It is still below the 1 QOR health threshold, so the
 > `agent_float` check fails either way — only the stated figure was wrong.

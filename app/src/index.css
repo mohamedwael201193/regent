@@ -315,7 +315,7 @@ body {
 }
 /* Small screens: the header carries the brand and the menu only. The owner
    console is one tap away in the hero and in the menu overlay — squeezing a
-   third pill in here pushed the hamburger off-screen (Judge 2 B5). */
+   third pill in here pushed the hamburger off-screen. */
 @media (max-width: 640px) {
   .rg-nav {
     padding-left: 16px;

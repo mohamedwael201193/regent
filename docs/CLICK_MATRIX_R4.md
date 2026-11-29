@@ -1,4 +1,4 @@
-# CLICK MATRIX — Judge 2 Round 4 (Regent)
+# CLICK MATRIX — Independent review round 4 (Regent)
 
 Pinned head: `35b48a3` (12 commits on top of `d08f241`, all DEVMO).
 Live URL: https://regent-app-five.vercel.app/ (canonical; `regent-app.vercel.app` 404s, squatted).
@@ -338,7 +338,7 @@ contradiction is closed.
   the enforcement everywhere ("There is no contract, no vault, no relayer
   in the trust path"; "Why no contract or vault? The chain already
   enforces the limits…"). ProxyPolicy absent. **PASS — not a finding.**
-- **Docs correction (122b864)**: the CORRECTION block is in `docs/JUDGE2.md`
+- **Docs correction (122b864)**: the correction is recorded in the commit history
   ("the auto-deploy claim is false") — in place. See also Deploy-path
   below.
 
