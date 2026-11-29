@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DecisionCard, RefusedCard } from '../components/DecisionCard';
 import { Tag } from '../components/bits';
 import { fetchAgentPublicKey, fetchTx } from '../lib/chain';
-import { LIVE_AGENT } from '../lib/liveAgent';
+import { LIVE_AGENT, feedAgent } from '../lib/liveAgent';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { isDecision, parseLogRows, verifyChain, verifyEntry, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
@@ -194,7 +194,7 @@ export function Agent() {
         </span>
       </div>
       <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
-        agent {FIXTURE_AGENT.slice(0, 14)}… · verified in this browser, not by a server
+        agent {feedAgent(logSource, FIXTURE_AGENT).slice(0, 14)}… · verified in this browser, not by a server
       </div>
       {logSource === 'fixture' && entries.length > 0 && (
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>

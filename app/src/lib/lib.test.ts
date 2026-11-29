@@ -216,4 +216,10 @@ describe('live agent and log parsing', () => {
     const res = await verifyChain(broken, acc.account.public_key);
     expect(Object.values(res).some((v) => v.status === 'chain-broken')).toBe(true);
   });
+  it('feed header names the live agent for the live log and the fixture agent only for the fixture', async () => {
+    const { feedAgent, LIVE_AGENT } = await import('./liveAgent');
+    const { FIXTURE_AGENT } = await import('./fixtureKey');
+    expect(feedAgent('live', FIXTURE_AGENT)).toBe(LIVE_AGENT);
+    expect(feedAgent('fixture', FIXTURE_AGENT)).toBe(FIXTURE_AGENT);
+  });
 });
