@@ -84,7 +84,10 @@ test('lab broadcast button reports the missing drill keys honestly', async ({ pa
   const buttons = page.getByRole('button', { name: 'Broadcast for a real hash' });
   await expect(buttons).toHaveCount(5);
   await buttons.first().click();
-  await expect(page.getByText('The drill keys are not published yet')).toBeVisible({ timeout: 10_000 });
+  // Scope to the broadcast result panel: the bare phrase also appears in
+  // the page intro, so an unscoped getByText resolves to 2 elements and
+  // Playwright strict mode fails the test (J2-R3-B9).
+  await expect(page.locator('#lab-broadcast-a')).toContainText('The drill keys are not published yet', { timeout: 10_000 });
   // no invented hash: the attempt's result never claims a mined refusal
   const card = page.locator('article', { has: page.getByTestId('lab-broadcast-a') });
   await expect(card.locator('p[role="status"]').last()).not.toContainText('Mined refusal');
