@@ -18,12 +18,20 @@ test.describe('routes render without console errors', () => {
   }
 });
 
-test('mobile 390px has no horizontal scroll', async ({ page }) => {
+test('mobile 390px has no horizontal scroll and no console errors', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ROUTES) {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
     await page.goto(`${route}?nolenis`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#root')).toBeVisible();
+    await page.waitForTimeout(1200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(1);
+    expect(errors, `console/page errors on ${route} at 390px`).toEqual([]);
   }
 });
 
@@ -34,6 +42,28 @@ test('/agent shows verified decisions and tampering turns a card red', async ({ 
   await expect(cards.first()).toHaveAttribute('data-verify', 'verified');
   await page.locator('[data-testid="tamper-toggle"]').click();
   await expect(page.locator('[data-testid="decision-card"]').nth(3)).toHaveAttribute('data-verify', 'hash-mismatch');
+  // D6 fix-back R2: the header count must drop with the tampered card.
+  await expect(page.getByText('23 of 24 signatures verified — 1 tampered')).toBeVisible();
+});
+
+test('owner buttons answer visibly with no key unlocked, and Rent is pre-filled', async ({ page }) => {
+  await page.goto('/owner?nolenis', { waitUntil: 'domcontentloaded' });
+  // D2 fix-back R2: the Pay card's "to Rent" has its payee listed —
+  // Rent's real address from the recorded grant / mined pay tx.
+  await expect(page.getByLabel('Payee addresses')).toHaveValue('qor12kkvs9gplrqec0knklh9wqppgsqar8p9nj2v6r');
+  // "Let Regent act" with no key: a visible answer under the button,
+  // not silence and not only a top-of-page banner.
+  await page.getByRole('button', { name: 'Let Regent act' }).click();
+  await expect(page.locator('[role="status"]', { hasText: 'Unlock your key first' }).first()).toBeVisible();
+  await expect(page.locator('[role="status"]', { hasText: 'nothing was signed or sent' }).first()).toBeVisible();
+  // "Panic: revoke all" with no key answers the same way.
+  await page.getByRole('button', { name: 'Panic: revoke all' }).click();
+  await expect(page.locator('[role="status"]', { hasText: 'nothing was revoked' }).first()).toBeVisible();
+  // Escalation buttons with no key: Approve answers, Deny confirms.
+  await page.getByRole('button', { name: 'Approve — sign the payment' }).first().click();
+  await expect(page.locator('[role="status"]', { hasText: 'Unlock your key first' }).last()).toBeVisible();
+  await page.getByRole('button', { name: 'Deny — record a local note' }).first().click();
+  await expect(page.locator('[role="status"]', { hasText: 'recorded as a local note only' }).first()).toBeVisible();
 });
 
 test('owner console reaches the signing screen with a throwaway key', async ({ page }) => {
