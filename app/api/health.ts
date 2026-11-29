@@ -62,6 +62,15 @@ async function fetchLog(url: string): Promise<LogEntryLike[] | null> {
   }
 }
 
+// Txs the owner has acknowledged as not agent decisions (ops/acknowledged-txs.json
+// in the repo, next to the public log). Same file the local detector reads.
+async function fetchAcknowledged(logUrl: string): Promise<Set<string>> {
+  const url = logUrl.replace(/evidence\/log\/regent-log\.jsonl$/, 'ops/acknowledged-txs.json');
+  if (url === logUrl) return new Set();
+  const j = (await fetchJson(url)) as { acknowledged?: Array<{ hash?: string }> } | null;
+  return new Set((j?.acknowledged ?? []).map((a) => String(a.hash ?? '').toUpperCase()));
+}
+
 export default async function handler(req: any, res: any): Promise<void> {
   if (String(req.method ?? 'GET').toUpperCase() !== 'GET') {
     res.status(405);
@@ -201,8 +210,11 @@ export default async function handler(req: any, res: any): Promise<void> {
         tx_responses?: Array<{ txhash?: string }>;
       } | null;
       const txs = data?.txs ?? [];
+      const ack = await fetchAcknowledged(logUrl);
+      const hashes = (data?.tx_responses ?? []).map((r) => String(r.txhash ?? '').toUpperCase());
       let unlogged = 0;
-      for (const tx of txs) {
+      for (const [i, tx] of txs.entries()) {
+        if (ack.has(hashes[i] ?? '#')) continue;
         const memo = String(tx.body?.memo ?? '');
         if (/^regent1:head:\d+:[0-9a-f]{64}$/.test(memo)) continue;
         const m = /^regent1:([0-9a-f]{64})\|/.exec(memo);
