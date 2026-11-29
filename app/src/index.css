@@ -509,8 +509,12 @@ summary::-webkit-details-marker {
 }
 
 /* ---- marquee ---- */
+/* One forward marquee (harsh review R1): the edge fade mask stops pills
+   clipping hard at the screen edges; the loop's second half is aria-hidden. */
 .rg-marquee {
   overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
 .rg-marquee__track {
   display: flex;

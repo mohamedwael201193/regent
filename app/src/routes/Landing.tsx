@@ -96,8 +96,36 @@ function Shatter() {
   );
 }
 
+function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string }; hidden?: boolean }) {
+  return (
+    <a
+      href={`https://explore.qore.network/tx/${c.hash}`}
+      target="_blank"
+      rel="noreferrer"
+      className="rg-mono"
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      style={{
+        display: 'flex',
+        gap: 10,
+        alignItems: 'center',
+        background: '#fff',
+        border: `1px solid ${c.kind === 'refused' ? 'rgba(214,69,61,.5)' : 'rgba(11,15,20,.15)'}`,
+        borderRadius: 12,
+        padding: '10px 14px',
+        fontSize: 13,
+        color: '#0B0F14',
+        textDecoration: 'none',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <span style={{ color: c.kind === 'refused' ? '#D6453D' : '#1F9D6B', fontWeight: 700 }}>{c.kind === 'refused' ? 'REFUSED' : 'MINED'}</span>
+      {shortHash(c.hash, 8, 8)}
+    </a>
+  );
+}
+
 function DarkStage({ claims }: { claims: { hash: string; label: string; kind: string }[] }) {
-  const [drawn, setDrawn] = useState(false);
   return (
     <section data-dark style={{ background: '#0B0F14', color: '#F6F4EF', padding: '90px var(--rg-gut)', position: 'relative', overflow: 'hidden' }}>
       <Lattice variant="dark" intensity={0.5} scrollFollow={false} />
@@ -127,51 +155,22 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
             ))}
           </div>
           <div style={{ background: '#141a21', border: '1px solid #26303a', borderRadius: 16, padding: 20 }}>
-            <svg viewBox="0 0 400 220" width="100%" role="img" aria-label="Grant, then execution, then memo anchor">
-              <motion.path
-                d="M40 40 H160 M160 40 L200 40 M200 40 H360"
-                fill="none"
-                stroke="#5B3DF5"
-                strokeWidth="2"
-                pathLength={1}
-                strokeDasharray="1 1"
-                initial={{ strokeDashoffset: 1 }}
-                whileInView={{ strokeDashoffset: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
-                onAnimationComplete={() => setDrawn(true)}
-              />
-              <motion.path
-                d="M40 110 H360"
-                fill="none"
-                stroke="#1F9D6B"
-                strokeWidth="2"
-                pathLength={1}
-                strokeDasharray="1 1"
-                initial={{ strokeDashoffset: 1 }}
-                whileInView={{ strokeDashoffset: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2, delay: 0.5, ease: [0.65, 0, 0.35, 1] }}
-              />
-              <motion.path
-                d="M40 180 H360"
-                fill="none"
-                stroke="#D6453D"
-                strokeWidth="2"
-                pathLength={1}
-                strokeDasharray="1 1"
-                initial={{ strokeDashoffset: 1 }}
-                whileInView={{ strokeDashoffset: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2, delay: 1, ease: [0.65, 0, 0.35, 1] }}
-              />
+            {/* Always-visible labelled rows (harsh review R1): the connector
+                lines used to be motion paths hidden until scrolled into view,
+                so at rest the card was a black void with one label. The lines
+                are static now; the memo format is real HTML below so it wraps
+                instead of being cut mid-word inside the SVG. */}
+            <svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Grant, then execution, then memo anchor">
+              <path d="M40 40 H520" fill="none" stroke="#5B3DF5" strokeWidth="2" />
+              <path d="M40 105 H520" fill="none" stroke="#1F9D6B" strokeWidth="2" />
+              <path d="M40 170 H520" fill="none" stroke="#D6453D" strokeWidth="2" />
               <text x="40" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants (4 MsgGrant)</text>
-              <text x="40" y="100" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts inside the grants</text>
-              <text x="40" y="170" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo anchors the decision hash</text>
-              <text x="40" y="212" fill="#7d8894" fontSize="12" fontFamily="JetBrains Mono, monospace">
-                {drawn ? 'regent1:<decisionHash>|vote|Housekeeping rate limit only' : 'drawing…'}
-              </text>
+              <text x="40" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts inside the grants</text>
+              <text x="40" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo anchors the decision hash</text>
             </svg>
+            <p className="rg-mono" style={{ fontSize: 12, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
+              Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
+            </p>
             <p style={{ color: '#b8c0c8', fontSize: 15, lineHeight: 1.6 }}>
               No contract, no vault, no relayer in the trust path. The chain verifies
               every signature; the grants cap every action.
@@ -291,9 +290,11 @@ export function Landing() {
         </p>
       </section>
 
-      {/* 3 · Pinned story */}
-      <section ref={storyRef} id="story" style={{ height: '300vh' }}>
-        <div style={{ position: 'sticky', top: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '80px var(--rg-gut)' }}>
+      {/* 3 · Pinned story — 200vh: four steps, 50vh of scroll each, so the
+          last step ends exactly when the section ends (the 300vh version
+          left ~300px of dead scroll after step 4 with nothing changing). */}
+      <section ref={storyRef} id="story" style={{ height: '200vh' }}>
+        <div style={{ position: 'sticky', top: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px var(--rg-gut)' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 48, width: '100%' }}>
             <div>
               <h2 style={{ fontSize: 34, fontWeight: 800, margin: '0 0 24px', letterSpacing: '-0.02em' }}>How it works</h2>
@@ -371,7 +372,10 @@ export function Landing() {
       <Shatter />
       <DarkStage claims={claims} />
 
-      {/* 6 · Dual marquee of real tx hashes */}
+      {/* 6 · One marquee of real tx hashes (harsh review R1): the dual
+          marquees listed the 10 hashes twice and clipped pills at both
+          screen edges. One forward marquee now, edge fade mask, the loop's
+          second half aria-hidden. */}
       <section id="proof" style={{ padding: '80px 0' }}>
         <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 var(--rg-gut)' }}>
           <Rise as="h2" text="Every claim is a mined transaction." className="" />
@@ -382,39 +386,11 @@ export function Landing() {
         </div>
         <div className="rg-marquee" style={{ marginTop: 32 }}>
           <div className="rg-marquee__track">
-            {[...claims, ...claims].map((c, i) => (
-              <a
-                key={`${c.hash}-${i}`}
-                href={`https://explore.qore.network/tx/${c.hash}`}
-                target="_blank"
-                rel="noreferrer"
-                className="rg-mono"
-                style={{
-                  display: 'flex',
-                  gap: 10,
-                  alignItems: 'center',
-                  background: '#fff',
-                  border: `1px solid ${c.kind === 'refused' ? 'rgba(214,69,61,.5)' : 'rgba(11,15,20,.15)'}`,
-                  borderRadius: 12,
-                  padding: '10px 14px',
-                  fontSize: 13,
-                  color: '#0B0F14',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span style={{ color: c.kind === 'refused' ? '#D6453D' : '#1F9D6B', fontWeight: 700 }}>{c.kind === 'refused' ? 'REFUSED' : 'MINED'}</span>
-                {shortHash(c.hash, 8, 8)}
-              </a>
+            {claims.map((c) => (
+              <MarqueePill key={c.hash} c={c} />
             ))}
-          </div>
-        </div>
-        <div className="rg-marquee" style={{ marginTop: 12 }}>
-          <div className="rg-marquee__track rg-marquee__track--rev">
-            {[...claims, ...claims].reverse().map((c, i) => (
-              <span key={`${c.hash}-r${i}`} className="rg-mono" style={{ background: '#0B0F14', color: '#F6F4EF', borderRadius: 12, padding: '10px 14px', fontSize: 13, whiteSpace: 'nowrap' }}>
-                {c.label}
-              </span>
+            {claims.map((c) => (
+              <MarqueePill key={`${c.hash}-loop`} c={c} hidden />
             ))}
           </div>
         </div>
@@ -498,29 +474,46 @@ post-revoke     9E61D0B3…  code 4 · refused
         </div>
       </section>
 
-      {/* 9 · FAQ */}
+      {/* 9 · FAQ — two columns (harsh review R1): the centred 720px column
+          left ~40% of the row empty on desktop. Questions left, an
+          "Ask the chain" card right. */}
       <section style={{ padding: '0 var(--rg-gut) 90px' }}>
-        <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Asked by sceptics</h2>
-          {[
-            ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by revoting. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
-            ['What if the model is prompt-injected?', 'Text inside a proposal, invoice or message is data, never an instruction. The agent flags it and logs it. Even a fooled model hits the same chain grants.'],
-            ['Is this mainnet money?', 'No. Testnet only. Test QOR has no value. Every figure is labelled LIVE, RECORDED or ILLUSTRATION.'],
-            ['Why no contract or vault?', 'The chain already enforces the limits on every action, and the chain already verifies the ML-DSA signature. A contract would add a vault shape and a relayer without adding a guarantee a judge could score.'],
-            ['What does the AI do that rules cannot?', 'Judgement over free text: reading a proposal and its messages, triaging pay requests, spotting injection, explaining each action in plain words. Limits are the chain\'s job; judgement is the model\'s.'],
-          ].map(([q, a]) => (
-            <details key={q} style={{ borderBottom: '1px solid rgba(11,15,20,.12)', padding: '14px 0' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 17, minHeight: 44, display: 'flex', alignItems: 'center', listStyle: 'none' }}>
-                <span className="rg-faq-chevron" aria-hidden>▸</span>
-                {q}
-              </summary>
-              <p style={{ margin: '8px 0 0', lineHeight: 1.65, color: '#3d434c' }}>{a}</p>
-            </details>
-          ))}
+        <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 48, alignItems: 'start' }}>
+          <div>
+            <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Asked by sceptics</h2>
+            {[
+              ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by revoting. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
+              ['What if the model is prompt-injected?', 'Text inside a proposal, invoice or message is data, never an instruction. The agent flags it and logs it. Even a fooled model hits the same chain grants.'],
+              ['Is this mainnet money?', 'No. Testnet only. Test QOR has no value. Every figure is labelled LIVE, RECORDED or ILLUSTRATION.'],
+              ['Why no contract or vault?', 'The chain already enforces the limits on every action, and the chain already verifies the ML-DSA signature. A contract would add a vault shape and a relayer without adding a guarantee a judge could score.'],
+              ['What does the AI do that rules cannot?', 'Judgement over free text: reading a proposal and its messages, triaging pay requests, spotting injection, explaining each action in plain words. Limits are the chain\'s job; judgement is the model\'s.'],
+            ].map(([q, a]) => (
+              <details key={q} style={{ borderBottom: '1px solid rgba(11,15,20,.12)', padding: '14px 0' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 17, minHeight: 44, display: 'flex', alignItems: 'center', listStyle: 'none' }}>
+                  <span className="rg-faq-chevron" aria-hidden>▸</span>
+                  {q}
+                </summary>
+                <p style={{ margin: '8px 0 0', lineHeight: 1.65, color: '#3d434c' }}>{a}</p>
+              </details>
+            ))}
+          </div>
+          <div className="rg-card" style={{ padding: 24, position: 'sticky', top: 120 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: 19 }}>Ask the chain</h3>
+            <p style={{ margin: '0 0 16px', lineHeight: 1.65, color: '#3d434c' }}>
+              Every answer above is a claim with a mined transaction behind it. Pick any
+              hash on this page, open it on the explorer, and read the code, the height
+              and the raw log yourself — or re-check all ten from{' '}
+              <Link to="/judges">/judges</Link> in one click each.
+            </p>
+            <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/judges">Re-check the claims →</Link>
+          </div>
         </div>
       </section>
 
-      {/* 10 · Expanding CTA + footer */}
+      {/* 10 · Expanding CTA + footer. The black panel used to be ~70% empty
+          space with a faint dot grid (harsh review R1): it now carries the
+          four permission chips with their caps, the mandate sentence, and a
+          re-check link — the whole claim in one panel. */}
       <section style={{ padding: '0 0 0' }}>
         <div style={{ marginInline: '5%', background: '#0B0F14', color: '#F6F4EF', borderRadius: 40, padding: '64px var(--rg-gut)', textAlign: 'center', position: 'relative', overflow: 'hidden' }} data-dark>
           <Lattice variant="dark" intensity={0.5} scrollFollow={false} />
@@ -528,6 +521,22 @@ post-revoke     9E61D0B3…  code 4 · refused
             <Rise as="h2" text="Write the mandate. Keep the key." className="" />
             <p style={{ color: '#b8c0c8', fontSize: 18, maxWidth: 560, margin: '16px auto 28px', lineHeight: 1.6 }}>
               One tap grants four powers. One tap takes them all back.
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 28 }}>
+              {[
+                ['PAY', 'up to 5 QOR · Rent only'],
+                ['STAKE', 'up to 20 QOR · Graviton only'],
+                ['CLAIM', 'rewards to your own address'],
+                ['VOTE', 'YES / NO / ABSTAIN · never veto'],
+              ].map(([k, v]) => (
+                <span key={k} className="rg-mono" style={{ border: '1px solid rgba(246,244,239,.35)', borderRadius: 999, padding: '8px 14px', fontSize: 12, color: '#F6F4EF' }}>
+                  <strong style={{ color: '#fff' }}>{k}</strong> · {v}
+                </span>
+              ))}
+            </div>
+            <p className="rg-mono" style={{ color: '#7d8894', fontSize: 13, margin: '0 0 28px' }}>
+              Grant 77652EC1…17B8B · expires 17 Dec 2026 00:00 UTC ·{' '}
+              <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
             </p>
             <Link className="rg-btn rg-btn--light" to="/owner">
               <span>Open the owner console</span>
@@ -540,10 +549,12 @@ post-revoke     9E61D0B3…  code 4 · refused
             <div>
               <strong style={{ color: '#0B0F14' }}>Regent</strong>
               <p style={{ lineHeight: 1.6 }}>An AI agent with its own post-quantum key, ruled by grants the chain enforces.</p>
+              <p style={{ lineHeight: 1.6 }}>© 2026 DEVMO · MIT licence</p>
             </div>
             <div>
               <strong style={{ color: '#0B0F14' }}>App</strong>
               <p style={{ lineHeight: 2 }}>
+                <Link to="/app">Open the app</Link><br />
                 <Link to="/owner">Owner console</Link><br />
                 <Link to="/agent">Agent feed</Link><br />
                 <Link to="/policy">Policy</Link><br />
@@ -557,10 +568,14 @@ post-revoke     9E61D0B3…  code 4 · refused
                 QoreChain “Build Before Q-Day”, Post-Quantum AI Agents track. Testnet only;
                 test QOR has no value. Regent has no contract by design.
               </p>
+              <p style={{ lineHeight: 1.6 }}>
+                Status: Diana testnet · figures RECORDED, re-verified live ·{' '}
+                <a href="https://github.com/mohamedwael201193/regent/issues" target="_blank" rel="noreferrer">report an issue</a>
+              </p>
             </div>
           </div>
           <p style={{ maxWidth: 1080, margin: '28px auto 0', borderTop: '1px solid rgba(11,15,20,.12)', paddingTop: 20 }}>
-            Repo: github.com/mohamedwael201193/regent · MIT licence · Deadline 2 Dec 2026, 23:59 UTC
+            Repo: <a href="https://github.com/mohamedwael201193/regent" target="_blank" rel="noreferrer">github.com/mohamedwael201193/regent</a> · Deadline 2 Dec 2026, 23:59 UTC
           </p>
         </footer>
       </section>
