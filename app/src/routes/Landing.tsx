@@ -13,7 +13,7 @@ import { shortHash } from '../lib/labels';
 const STORY_STEPS: [string, string][] = [
   ['Write the mandate', 'You write the rules in plain sentences: who Regent may pay, how much in total, which validators, until when. The policy hashes to one line.'],
   ['Let Regent act', 'One tap signs the mandate\u2019s four grants with your post-quantum key. The chain — not the AI — now enforces who can be paid and how much.'],
-  ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed, hash-chained, and its hash rides in the transaction memo.'],
+  ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed and hash-chained; new transactions are designed to carry its hash in the memo — the recorded ones carried no memo.'],
   ['The chain refuses', 'A stolen key, a prompt injection, a stranger\'s address: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
 ];
 
@@ -138,9 +138,8 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
       <div style={{ maxWidth: 1080, margin: '0 auto', position: 'relative' }}>
         <Rise as="h2" text="The reasoning is on the chain, not in a slide." className="" />
         <p style={{ fontSize: 18, color: '#b8c0c8', maxWidth: 640, lineHeight: 1.6 }}>
-          Each decision's hash and one-line reason travel inside the transaction memo,
-          covered by the chain's own ML-DSA verification. Read the memo back from any
-          transaction below.
+          Each decision's hash and one-line reason are designed to travel inside the transaction memo.
+          The recorded transactions carried no memo, so nothing is anchored on chain yet.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 36 }}>
           <div style={{ background: '#141a21', border: '1px solid #26303a', borderRadius: 16, padding: 20 }}>
@@ -172,7 +171,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
               <path d="M40 170 H520" fill="none" stroke="#D6453D" strokeWidth="2" />
               <text x="40" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants (1 MsgGrant recorded)</text>
               <text x="40" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts inside the grants</text>
-              <text x="40" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo anchors the decision hash</text>
+              <text x="40" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo carries the decision hash (new txs)</text>
             </svg>
             <p className="rg-mono" style={{ fontSize: 12, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
               Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
@@ -475,8 +474,9 @@ export function Landing() {
                   <p style={{ lineHeight: 1.6, color: '#3d434c' }}>
                     Proposal #51: YES attempted — the chain refused it: the proposal
                     was inactive, so the vote was not counted (code 3). A failed vote,
-                    recorded honestly. The decision hash and one-line reason ride in
-                    the transaction memo.
+                    recorded honestly. The decision hash and one-line reason are
+                    designed to ride in the transaction memo — this recorded vote
+                    carried no memo.
                   </p>
                   {claims[8] && <TxLink hash={claims[8].hash} label="open the vote tx ↗" />}
                 </div>

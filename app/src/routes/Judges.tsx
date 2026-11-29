@@ -152,7 +152,7 @@ export function Judges() {
       <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li>An AI agent with its own ML-DSA-87 key does the owner's on-chain chores.</li>
         <li>The owner grants it four native authz powers as written, capped and expiring. One is on chain today — a single 0.1 QOR send-only MsgGrant, expired 29 Nov 2026. The other three take effect when the owner signs them from the console; until then the chain enforces only the one.</li>
-        <li>Every decision is signed, hash-chained, and anchored in the transaction memo.</li>
+        <li>Every decision is signed and hash-chained. New grants signed from this console are designed to anchor the policy hash in the transaction memo — the recorded grant carried no memo, so nothing is anchored on chain yet.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
         <li>There is no contract, no vault, no relayer in the trust path.</li>
       </ol>

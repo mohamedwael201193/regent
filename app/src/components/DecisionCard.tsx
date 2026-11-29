@@ -90,7 +90,10 @@ export function DecisionCard({
         )}
         {memoText !== undefined && (
           <div className="rg-mono rg-memo-row" style={{ fontSize: 12, overflowWrap: 'anywhere', color: '#3d434c' }}>
-            On-chain memo: {memoText ? safeText(memoText) : 'not read back yet'}
+            {/* J1-R2-02: an empty memo must read as empty, not as 'not read
+                back yet' — all 10 recorded txs carry no memo. null means
+                the read-back never landed (still fetching / fetch failed). */}
+            On-chain memo: {memoText === null ? 'not read back yet' : memoText === '' ? 'empty — this transaction carries no memo' : safeText(memoText)}
             {memoMatches === true && <span style={{ color: '#1F9D6B' }}> · memo hash matches log</span>}
             {memoMatches === false && <span style={{ color: '#D6453D' }}> · memo does NOT match log</span>}
           </div>

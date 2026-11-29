@@ -28,7 +28,7 @@ export function Agent() {
     }
   });
   const [statuses, setStatuses] = useState<Record<string, { status: VerifyStatus; detail: string }>>({});
-  const [memos, setMemos] = useState<Record<string, { memo: string; matches: boolean | null }>>({});
+  const [memos, setMemos] = useState<Record<string, { memo: string | null; matches: boolean | null }>>({});
   const [filter, setFilter] = useState<Filter>('all');
   const [tampered, setTampered] = useState(false);
   const [tamperStatus, setTamperStatus] = useState<{ status: VerifyStatus; detail: string } | null>(null);
@@ -107,7 +107,7 @@ export function Agent() {
   useEffect(() => {
     let alive = true;
     const readMemos = async () => {
-      const next: Record<string, { memo: string; matches: boolean | null }> = {};
+      const next: Record<string, { memo: string | null; matches: boolean | null }> = {};
       for (const e of entries) {
         if (!e.txHash) continue;
         try {
@@ -115,7 +115,9 @@ export function Agent() {
           const expected = `regent1:${e.hash}|${e.kind}|`;
           next[e.id] = { memo: tx.memo, matches: tx.memo ? tx.memo.startsWith(expected) : null };
         } catch {
-          next[e.id] = { memo: '', matches: null };
+          // Read-back failed — null, not '': an unread memo must not
+          // render as the empty memo the recorded txs actually carry.
+          next[e.id] = { memo: null, matches: null };
         }
         if (!alive) return;
       }
@@ -159,7 +161,7 @@ export function Agent() {
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Agent feed</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         {logSource === 'live'
-          ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. The chain\u2019s own verification covers the same hash through the transaction memo.'
+          ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. New decisions are designed to carry their hash in the transaction memo; the recorded transactions carried no memo, so nothing is anchored on chain yet.'
           : 'A signed fixture of the agent\u2019s decisions — real ML-DSA-87 signatures under a throwaway key, verified in your browser, not by a server. The live agent log lands with Phase 3 and replaces this feed automatically.'}
       </p>
       <div className="rg-agent-status" style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', marginTop: 16 }}>

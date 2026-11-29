@@ -33,8 +33,10 @@ export function Policy() {
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Policy</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         The mandate, in words the owner writes and the agent reads. The front-matter
-        compiles into grants; the whole document hashes to one line that rides in the
-        memo of the owner's hybrid-signed grant transaction.
+        compiles into grants; the whole document hashes to one line that new grants
+        signed from this console carry in the memo of the owner's hybrid-signed grant
+        transaction. The recorded grant carried no memo, so nothing is anchored on
+        chain yet.
       </p>
 
       <div className="rg-card" style={{ padding: 20, marginTop: 20 }}>
