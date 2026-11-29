@@ -19,6 +19,8 @@ export function Agent() {
   const [tampered, setTampered] = useState(false);
   const [tamperStatus, setTamperStatus] = useState<{ status: VerifyStatus; detail: string } | null>(null);
   const [logSource, setLogSource] = useState<'live' | 'fixture'>('fixture');
+  const [verifying, setVerifying] = useState(false);
+  const [verifiedSoFar, setVerifiedSoFar] = useState(0);
 
   const toggleTamper = async () => {
     if (tampered) {
@@ -46,15 +48,21 @@ export function Agent() {
         if (!alive) return;
         setEntries(parsed);
         setLogSource(LOG_URL ? 'live' : 'fixture');
-        // verify in the browser, entry by entry
+        // verify in the browser, entry by entry, with a live count
+        setVerifying(true);
+        setVerifiedSoFar(0);
         let prev = '0'.repeat(64);
         const next: Record<string, { status: VerifyStatus; detail: string }> = {};
         for (let idx = 0; idx < parsed.length; idx++) {
           const e = parsed[idx]!;
           next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX, idx);
           prev = e.hash;
+          if (alive) setVerifiedSoFar(idx + 1);
         }
-        if (alive) setStatuses(next);
+        if (alive) {
+          setStatuses(next);
+          setVerifying(false);
+        }
       } catch {
         if (alive) setEntries([]);
       }
@@ -123,7 +131,12 @@ export function Agent() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 16 }}>
         <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />
         <span style={{ fontSize: 14, color: '#3d434c' }}>
-          {verifiedCount} of {entries.length} signatures verified in this browser · agent{' '}
+          {entries.length === 0
+            ? 'Loading the signed log…'
+            : verifying
+              ? `Verifying signatures… ${verifiedSoFar} of ${entries.length}`
+              : `${verifiedCount} of ${entries.length} signatures verified in this browser`}{' '}
+          · agent{' '}
           <span className="rg-mono" style={{ fontSize: 13 }}>{FIXTURE_AGENT.slice(0, 14)}…</span>
         </span>
       </div>
