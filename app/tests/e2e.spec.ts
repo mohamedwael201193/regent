@@ -55,6 +55,8 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
   await page.getByLabel('Passphrase').fill('test-passphrase-123');
   await page.getByRole('button', { name: 'Store the key in this browser' }).click();
   await expect(page.getByText('Key stored in this browser only')).toBeVisible({ timeout: 30_000 });
+  // the grant needs at least one real payee address before it can be signed
+  await page.getByLabel('Payee addresses').fill(`qor1${'a'.repeat(38)}`);
   // open the grant review — the signing screen
   await page.getByRole('button', { name: 'Let Regent act' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

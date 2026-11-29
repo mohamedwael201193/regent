@@ -57,7 +57,12 @@ export function Owner() {
   const [review, setReview] = useState<{ title: string; rows: ReviewRow[]; raw: string; confirmLabel: string; run: () => Promise<void> } | null>(null);
   const [outcome, setOutcome] = useState<BroadcastOutcome | null>(null);
   const [busy, setBusy] = useState(false);
-  const [payees, setPayees] = useState('qor1rent000000000000000000000000000000000000, qor1alice0000000000000000000000000000000000');
+  // Which key operation is running, if any — the SDK chunk load and the
+  // 600k-iteration PBKDF2 both take seconds with no feedback otherwise.
+  const [keyBusy, setKeyBusy] = useState<string | null>(null);
+  // No pre-filled payees: the old zero-padded qor1rent/qor1alice addresses
+  // were placeholders, not real accounts. The owner types real addresses.
+  const [payees, setPayees] = useState('');
   const [validators, setValidators] = useState('qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y');
   const [escalations, setEscalations] = useState<LogEntry[]>([]);
   const [denied, setDenied] = useState<string[]>([]);
@@ -105,6 +110,7 @@ export function Owner() {
 
   const handleCreate = async () => {
     setError('');
+    setKeyBusy('Loading the signer…');
     try {
       const sdk = await import('@qorechain/sdk');
       const m = sdk.generateMnemonic(256); // 24 words, like the CLI owner key
@@ -115,6 +121,8 @@ export function Owner() {
       setNotice(`Write down all 24 words — you will type word #${idx + 1} back to confirm.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not generate a key.');
+    } finally {
+      setKeyBusy(null);
     }
   };
 
@@ -129,6 +137,7 @@ export function Owner() {
       setError('Choose a passphrase of at least 8 characters.');
       return;
     }
+    setKeyBusy('Storing the key…');
     try {
       const addr = await deriveAddress(newMnemonic);
       await vaultStore(newMnemonic, passphrase, addr);
@@ -141,6 +150,8 @@ export function Owner() {
       setNotice('Key stored in this browser only, encrypted with your passphrase. The words were shown once — keep your copy safe.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not store the key.');
+    } finally {
+      setKeyBusy(null);
     }
   };
 
@@ -150,6 +161,7 @@ export function Owner() {
       setError('Choose a passphrase of at least 8 characters.');
       return;
     }
+    setKeyBusy('Restoring the key…');
     try {
       const addr = await deriveAddress(restoreWords);
       await vaultStore(restoreWords.trim(), passphrase, addr);
@@ -162,11 +174,14 @@ export function Owner() {
       setNotice('Key restored and stored in this browser only, encrypted with your passphrase.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not restore the key.');
+    } finally {
+      setKeyBusy(null);
     }
   };
 
   const handleUnlock = async () => {
     setError('');
+    setKeyBusy('Unlocking…');
     try {
       const { address: addr } = await vaultUnlock(unlockPass);
       setAddress(addr);
@@ -175,6 +190,8 @@ export function Owner() {
       setNotice('Unlocked for 15 minutes. The key is wiped from memory when the time runs out.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not unlock.');
+    } finally {
+      setKeyBusy(null);
     }
   };
 
@@ -237,6 +254,18 @@ export function Owner() {
     }
     const payeeList = payees.split(',').map((s) => s.trim()).filter(Boolean);
     const validatorList = validators.split(',').map((s) => s.trim()).filter(Boolean);
+    if (payeeList.length === 0) {
+      setError('Add at least one payee address (qor1…) before signing — the grant cannot pay anyone without a listed payee.');
+      return;
+    }
+    if (payeeList.some((p) => !p.startsWith('qor1') || p.length < 39)) {
+      setError('Every payee must be a full qor1… address.');
+      return;
+    }
+    if (validatorList.length === 0 || validatorList.some((v) => !v.startsWith('qorvaloper1'))) {
+      setError('List at least one validator (qorvaloper1…) before signing.');
+      return;
+    }
     // The memo carries the hash of the canonical policy document (the same
     // hash the Policy page shows), so anyone can recompute it from the text
     // and compare it with the grant transaction. Never a placeholder.
@@ -379,7 +408,7 @@ export function Owner() {
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Your key</h2>
         {!hasVault && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-            <button className="rg-btn rg-btn--primary" onClick={handleCreate}>Create a new key</button>
+            <button className="rg-btn rg-btn--primary" onClick={handleCreate} disabled={keyBusy !== null}>{keyBusy === 'Loading the signer…' ? keyBusy : 'Create a new key'}</button>
             <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(true)}>Restore from 24 words</button>
           </div>
         )}
@@ -400,7 +429,7 @@ export function Owner() {
                 onKeyDown={(e) => e.key === 'Enter' && handleUnlock()}
                 aria-label="Passphrase to unlock the key"
               />
-              <button className="rg-btn rg-btn--primary" onClick={handleUnlock}>Unlock the key</button>
+              <button className="rg-btn rg-btn--primary" onClick={handleUnlock} disabled={keyBusy !== null}>{keyBusy === 'Unlocking…' ? keyBusy : 'Unlock the key'}</button>
               <button
                 className="rg-btn rg-btn--ghost"
                 onClick={async () => {
@@ -446,7 +475,7 @@ export function Owner() {
             <label style={{ display: 'block', fontWeight: 600, margin: '14px 0 6px' }}>Passphrase (encrypts the key in this browser)</label>
             <input className="rg-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" />
             <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-              <button className="rg-btn rg-btn--primary" onClick={confirmCreate}>Store the key in this browser</button>
+              <button className="rg-btn rg-btn--primary" onClick={confirmCreate} disabled={keyBusy !== null}>{keyBusy === 'Storing the key…' ? keyBusy : 'Store the key in this browser'}</button>
               <button className="rg-btn rg-btn--ghost" onClick={() => { setShowCreate(false); setNewMnemonic(''); }}>Cancel</button>
             </div>
           </div>
@@ -468,7 +497,7 @@ export function Owner() {
             <label style={{ display: 'block', fontWeight: 600, margin: '14px 0 6px' }}>Passphrase (encrypts the key in this browser)</label>
             <input className="rg-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} aria-label="Passphrase" />
             <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-              <button className="rg-btn rg-btn--primary" onClick={confirmRestore}>Restore and store</button>
+              <button className="rg-btn rg-btn--primary" onClick={confirmRestore} disabled={keyBusy !== null}>{keyBusy === 'Restoring the key…' ? keyBusy : 'Restore and store'}</button>
               <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(false)}>Cancel</button>
             </div>
           </div>
@@ -541,7 +570,7 @@ export function Owner() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
           <div>
             <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses)</label>
-            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" ref={payeesRef} />
+            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" placeholder="qor1… , qor1… — the addresses Regent may pay" ref={payeesRef} />
           </div>
           <div>
             <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Validators (comma-separated qorvaloper1… addresses)</label>
@@ -550,8 +579,9 @@ export function Owner() {
         </div>
         <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
           Editing a list replaces that grant on chain with the whole new list and the
-          remaining limit. The payee and validator addresses above are the recorded
-          ones from the build plan; replace them with real addresses before signing.
+          remaining limit. The validator above is the recorded Graviton validator from
+          the build plan. Add the payees you want Regent to pay, as real qor1…
+          addresses, before signing.
         </p>
       </section>
 
