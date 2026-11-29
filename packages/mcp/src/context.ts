@@ -330,10 +330,10 @@ export function assertServerStartup(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Real adapter: implemented in ./realAdapter.ts, which loads packages/core
-// at runtime (compiled dist first, TS source second). Core is owned by
-// Builder 1; until it lands, createRealContext throws a clear error naming
-// the missing module instead of failing obscurely at import time.
+// Real adapter: implemented in ./realAdapter.ts, which consumes
+// @regent/core (Chain, sendTx, keystore, policy, memo, decision/log, msgs).
+// Loaded dynamically so the MCP server can report a clear error if the
+// adapter module itself fails to load.
 // ---------------------------------------------------------------------------
 
 export async function loadRealContext(env: EnvConfig): Promise<RegentContext> {
