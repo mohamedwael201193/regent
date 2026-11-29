@@ -525,7 +525,7 @@ export function Owner() {
               title={g.kind === 'send' ? 'Pay' : g.kind === 'stake' ? 'Stake' : g.kind === 'claim' ? 'Claim rewards' : 'Vote'}
               sentence={g.sentence}
               tag="RECORDED"
-              tagTitle="From the recorded grant transaction"
+              tagTitle="Mandate as written — sign it from this console to put it on chain"
               tone="ok"
               actions={
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => editGrant(g.kind)}>
@@ -534,6 +534,14 @@ export function Owner() {
               }
             />
           ))}
+        </div>
+        <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
+          <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
+          <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
+            A single 0.1 QOR MsgGrant (send-only), expired 29 Nov 2026. The four
+            grants above are the mandate as written — sign them from this console
+            (“Let Regent act”) to put them on chain.
+          </p>
         </div>
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Regent can never</h3>

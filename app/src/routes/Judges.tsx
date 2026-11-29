@@ -76,7 +76,7 @@ export function Judges() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
           ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about 75 executions)`, 'RECORDED'],
-          ['Grants present', '4 of 4 (pay, stake, claim, vote)', 'RECORDED'],
+          ['Grants present', 'Recorded grant: 1 of 4 powers — send-only, 0.1 QOR, expired 29 Nov 2026', 'RECORDED'],
           ['Last heartbeat', 'Recorded log head, 28 Nov 2026', 'RECORDED'],
           ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
         ].map(([label, value, t]) => (

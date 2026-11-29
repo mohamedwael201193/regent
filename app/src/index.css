@@ -373,9 +373,11 @@ body {
   line-height: 1.08;
 }
 /* Hero H1 only (Visual world 2026-11-29): HUGE centred type over the rings.
-   54px floor keeps it huge on phones; 108px cap on wide screens. */
+   54px floor keeps it huge on phones; 88px cap on wide screens — the
+   108px cap wrapped the H1 to four lines and pushed both hero CTAs below
+   the fold at 1440x900 (J2-R3-N1). */
 .rg-rise--h1.rg-rise--hero {
-  font-size: clamp(54px, 9.5vw, 108px);
+  font-size: clamp(54px, 9.5vw, 88px);
   line-height: 1.02;
 }
 /* FAQ chevron (harsh review R1): the <details> expand on click but showed

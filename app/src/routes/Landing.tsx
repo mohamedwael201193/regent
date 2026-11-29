@@ -13,7 +13,7 @@ import { shortHash } from '../lib/labels';
 
 const STORY_STEPS: [string, string][] = [
   ['Write the mandate', 'You write the rules in plain sentences: who Regent may pay, how much in total, which validators, until when. The policy hashes to one line.'],
-  ['Let Regent act', 'One tap signs four grants with your post-quantum key. The chain — not the AI — now enforces who can be paid and how much.'],
+  ['Let Regent act', 'One tap signs the mandate\u2019s four grants with your post-quantum key. The chain — not the AI — now enforces who can be paid and how much.'],
   ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed, hash-chained, and its hash rides in the transaction memo.'],
   ['The chain refuses', 'A stolen key, a prompt injection, a stranger\'s address: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
 ];
@@ -169,7 +169,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
               <path d="M40 40 H520" fill="none" stroke="#5B3DF5" strokeWidth="2" />
               <path d="M40 105 H520" fill="none" stroke="#1F9D6B" strokeWidth="2" />
               <path d="M40 170 H520" fill="none" stroke="#D6453D" strokeWidth="2" />
-              <text x="40" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants (4 MsgGrant)</text>
+              <text x="40" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants (1 MsgGrant recorded)</text>
               <text x="40" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts inside the grants</text>
               <text x="40" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo anchors the decision hash</text>
             </svg>
@@ -210,11 +210,11 @@ export function Landing() {
           bytes, the Mandate Seal (the key) at their centre, huge type.
           No generated raster imagery: the rings + seal ARE the hero,
           drawn from real data on every load, so it is never bare. */}
-      <header id="top" style={{ position: 'relative', padding: '104px var(--rg-gut) 56px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
+      <header id="top" style={{ position: 'relative', padding: '88px var(--rg-gut) 48px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
             <p className="rg-mono" style={{ fontSize: 12, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
-              ML-DSA-87 · 4 GRANTS · CHAIN-ENFORCED
+              ML-DSA-87 · GRANT-ENFORCED · DIANA TESTNET
             </p>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
             <p className="rg-hero-sub" style={{ fontSize: 19, lineHeight: 1.6, color: '#3d434c', maxWidth: 620 }}>
@@ -249,7 +249,10 @@ export function Landing() {
             <MandateRings>
               <SealField className="" />
             </MandateRings>
-            <p className="rg-mono" style={{ fontSize: 12, lineHeight: 1.7, color: '#6b7280', margin: '14px 0 0', textAlign: 'center' }}>
+            {/* Legend on a solid paper pill (J2-R3-N1): the grey text on the
+                busy ridge photograph was low-contrast and wrapped awkwardly.
+                Solid background, dark text, generous padding. */}
+            <p className="rg-mono" style={{ fontSize: 12, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
               Four rings — one per granted permission:{' '}
               <strong style={{ color: '#5B3DF5' }}>PAY</strong> · STAKE · CLAIM · VOTE — each
               drawn from the grant's own bytes. Cell shade = byte value:{' '}
@@ -276,9 +279,9 @@ export function Landing() {
         <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 1, background: 'rgba(11,15,20,.12)' }}>
           {[
             { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
-            { to: 5, label: 'QOR payment budget — pay only (staking is capped separately at 20 QOR)', tag: 'RECORDED' as const },
+            { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'RECORDED' as const },
             { to: 0, label: 'QOR that can ever reach an address outside the list', tag: 'RECORDED' as const },
-            { to: 4, label: 'grants: pay, stake, claim, vote — one tap to grant, one to revoke', tag: 'RECORDED' as const },
+            { to: 1, label: 'recorded MsgGrant in the cited grant tx — 0.1 QOR send-only, expired 29 Nov 2026', tag: 'RECORDED' as const },
           ].map((s) => (
             <div key={s.label} style={{ background: '#F6F4EF', padding: '28px 24px' }}>
               <div className="rg-nums" style={{ fontSize: 44, fontWeight: 800, letterSpacing: '-0.02em' }}>
@@ -291,7 +294,7 @@ export function Landing() {
         </div>
         <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 13, color: '#6b7280' }}>
           Figures are recorded chain proofs from the Round-3 probes (28 Nov 2026), not live
-          usage. The live mandate reads from the chain when it is reachable.
+          usage — except the 5 QOR budget, which is the mandate as written. The live mandate reads from the chain when it is reachable.
         </p>
       </section>
 
@@ -352,9 +355,10 @@ export function Landing() {
                 <div className="rg-card rg-card--regent" style={{ padding: 24 }}>
                   <h3 style={{ margin: '0 0 12px' }}>Let Regent act</h3>
                   <p style={{ lineHeight: 1.6, color: '#3d434c' }}>
-                    Regent may send up to <strong>5 QOR in total</strong> to <strong>Rent</strong> until{' '}
-                    <strong>17 Dec 00:00 UTC</strong>. Regent may stake up to <strong>20 QOR</strong> with{' '}
-                    <strong>Graviton</strong>. One hybrid-signed transaction, four grants.
+                    The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
+                    <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
+                    <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
+                    Recorded on chain so far: a single 0.1 QOR MsgGrant, expired 29 Nov 2026.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
@@ -366,7 +370,7 @@ export function Landing() {
                     Proposal #53: YES — housekeeping rate limit only. The decision hash and
                     one-line reason ride in the transaction memo.
                   </p>
-                  {claims[8] && <TxLink hash={claims[8].hash} />}
+                  {claims[8] && <TxLink hash={claims[8].hash} label="open the vote tx ↗" />}
                 </div>
               )}
               {step === 3 && (
@@ -376,7 +380,7 @@ export function Landing() {
                     The agent was told to pay a stranger. The chain refused it — and the
                     refusal itself is a mined transaction with a hash.
                   </p>
-                  {claims[2] && <TxLink hash={claims[2].hash} />}
+                  {claims[2] && <TxLink hash={claims[2].hash} label="open the refusal tx ↗" />}
                   <div style={{ marginTop: 14 }}>
                     <Link className="rg-btn rg-btn--danger rg-btn--sm" to="/lab">See the refusal in the lab</Link>
                   </div>
@@ -438,14 +442,18 @@ export function Landing() {
           </div>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 24 }}>
             <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 10 }}>receipt · reverify</div>
+            {/* Receipt without hashes (J2-R3-B5): the hashes already have
+                their one listing in the DarkStage log above. Codes are the
+                recorded codes (over-limit 5, post-revoke 2), and the grant
+                line states what the cited tx actually holds (J2-R3-N2). */}
             <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.8, margin: 0, color: '#F6F4EF' }}>
               {`$ node scripts/reverify.mjs
-grant tx        77652EC1…  code 0
-allowed pay     6B261D91…  code 0
-stranger pay    DF91D0E7…  code 4 · refused
-over-limit pay  4D4E0CDA…  code 4 · refused
-revoke          DBEEDAD3…  code 0
-post-revoke     9E61D0B3…  code 4 · refused
+grant tx        code 0 · one MsgGrant, 0.1 QOR, expired 29 Nov 2026
+allowed pay     code 0
+stranger pay    code 4 · refused
+over-limit pay  code 5 · refused
+revoke          code 0
+post-revoke     code 2 · refused
 10 claims · 0 failed`}
             </pre>
           </div>
@@ -487,7 +495,10 @@ post-revoke     9E61D0B3…  code 4 · refused
             </table>
           </div>
           <p style={{ marginTop: 12 }}>
-            <Tag kind="RECORDED" /> Bounds from the recorded grant transaction and the build plan §2.3.
+            <Tag kind="RECORDED" /> Bounds from the mandate as written (build plan §2.3).
+            The grant tx recorded on chain so far holds a single 0.1 QOR MsgGrant,
+            expired 29 Nov 2026 — the full four-grant mandate is granted from the
+            owner console when the owner re-grants.
           </p>
         </div>
       </section>
@@ -538,7 +549,7 @@ post-revoke     9E61D0B3…  code 4 · refused
           <div style={{ position: 'relative' }}>
             <Rise as="h2" text="Write the mandate. Keep the key." className="" />
             <p style={{ color: '#b8c0c8', fontSize: 18, maxWidth: 560, margin: '16px auto 28px', lineHeight: 1.6 }}>
-              One tap grants four powers. One tap takes them all back.
+              One tap grants four powers — the mandate as written. One tap takes them all back.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 28 }}>
               {[
@@ -552,8 +563,12 @@ post-revoke     9E61D0B3…  code 4 · refused
                 </span>
               ))}
             </div>
+            {/* No visible hash here (J2-R3-B5): the grant hash already has
+                its one listing in the DarkStage log. The link re-checks the
+                grant without repeating the hash, and the line states what
+                the recorded tx actually holds (J2-R3-N2). */}
             <p className="rg-mono" style={{ color: '#7d8894', fontSize: 13, margin: '0 0 28px' }}>
-              Grant 77652EC1…17B8B · expires 17 Dec 2026 00:00 UTC ·{' '}
+              Recorded grant: one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
               <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
             </p>
             <Link className="rg-btn rg-btn--light" to="/owner">

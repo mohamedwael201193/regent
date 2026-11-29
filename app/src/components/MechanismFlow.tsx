@@ -13,12 +13,12 @@ const STEPS = [
     n: '1',
     title: 'Grant',
     value: 'policy ebe6c42e…',
-    note: 'Owner writes four powers; the policy hash rides the grant memo.',
+    note: 'Owner writes four powers; the policy hash rides new grant memos.',
   },
   {
     n: '2',
     title: 'Decision',
-    value: 'decision 6674a9cf…',
+    value: 'decision 2cc0b1d6…',
     note: 'Agent pays Rent 0.5 QOR — inside the grants, hash of the why.',
   },
   {
@@ -30,7 +30,7 @@ const STEPS = [
   {
     n: '4',
     title: 'Anchor',
-    value: 'tx 77652EC1…',
+    value: 'grant tx · code 0',
     note: 'The recorded grant tx, code 0. The chain enforces the rest.',
   },
 ];
