@@ -44,6 +44,15 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
 
 ## Deploy the app (5.1)
 
+> **API functions (2026-11-29, fix-back R3):** the project `rootDirectory`
+> is null (repo root), so Vercel collects Serverless Functions from
+> repo-root `api/` only — the handlers also live in `app/api/` for vitest,
+> and the two copies must stay byte-identical (`npm run check:api-sync`).
+> Do NOT move the static build to `rootDirectory=app`: the 00:38 UTC ERROR
+> deploy proved the app build then had no `@types/node` (fixed 00:55 in
+> 26cf9a0), and the app's `tsc -b` still reaches `../packages/core` via
+> `lib.test.ts`, so the root build is the safe one.
+
 ```bash
 vercel link   # project regent-app (from the repo root, not app/)
 # set in the Vercel project (public values only, never keys):

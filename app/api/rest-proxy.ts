@@ -1,3 +1,9 @@
+// SYNC NOTE — this handler exists twice: api/rest-proxy.ts and app/api/rest-proxy.ts.
+// Vercel collects Serverless Functions from <rootDirectory>/api/ only, and
+// this project's rootDirectory is null (repo root), so the repo-root copy is
+// the one that serves in production; app/api/ is the copy vitest runs
+// (vitest include: api/**/*.test.ts). Keep both byte-identical:
+// node scripts/check-api-sync.mjs
 // GET-only REST proxy to the QoreChain testnet REST endpoint.
 // Static file (not a [...path] catch-all): the catch-all
 // app/api/rest/[...path].ts never routed in production — Vercel answered

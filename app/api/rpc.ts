@@ -1,3 +1,9 @@
+// SYNC NOTE — this handler exists twice: api/rpc.ts and app/api/rpc.ts.
+// Vercel collects Serverless Functions from <rootDirectory>/api/ only, and
+// this project's rootDirectory is null (repo root), so the repo-root copy is
+// the one that serves in production; app/api/ is the copy vitest runs
+// (vitest include: api/**/*.test.ts). Keep both byte-identical:
+// node scripts/check-api-sync.mjs
 // JSON-RPC proxy to the QoreChain testnet RPC endpoint (plan 4).
 // Allow-listed methods only; body <= 256 KB; batch <= 10. Broadcasts are
 // rate-limited best-effort in memory: 3 per IP per hour (the limit protects

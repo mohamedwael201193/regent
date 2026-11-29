@@ -1,3 +1,9 @@
+// SYNC NOTE — this handler exists twice: api/health.ts and app/api/health.ts.
+// Vercel collects Serverless Functions from <rootDirectory>/api/ only, and
+// this project's rootDirectory is null (repo root), so the repo-root copy is
+// the one that serves in production; app/api/ is the copy vitest runs
+// (vitest include: api/**/*.test.ts). Keep both byte-identical:
+// node scripts/check-api-sync.mjs
 // Liveness truth endpoint (plan 4/5.4): { ok, checks: [{ name, ok, detail }] },
 // HTTP 200 if all pass, 503 otherwise. Read-only; no keys, no signing.
 // Checks: (1) four owner->agent grants present and unexpired for > 48 h;
