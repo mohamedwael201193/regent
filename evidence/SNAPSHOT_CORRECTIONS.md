@@ -34,6 +34,22 @@ vote now correctly recorded as a chain failure, the snapshot contains 5 failed
 claims, so the stat was updated 4 → 5. All other stats, grants, numbers and
 claims are untouched.
 
+## Live balance correction — agent float (J2-R4-B10, 2026-11-29)
+
+The snapshot's `numbers.agentFloatQor` is **3** (recorded 29 Nov 01:30 UTC,
+labelled RECORDED wherever the site shows it). The live agent balance is
+**0.13 QOR** — 130,000 uqor for
+`qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by Judge 2
+round 4 (`GET /cosmos/bank/v1beta1/balances/<agent>`) and re-verified by a
+direct REST read during the B4 fix-back the same day. The earlier builder
+record stating the float as 0 was wrong. The live figure is still below
+the 1 QOR `/api/health` threshold, so the `agent_float` check fails either
+way — only the stated figure was wrong. The snapshot number is left as
+captured (a point-in-time record, like the claim codes above it); the
+Owner console live-reads the balance when reachable and the site labels
+the snapshot value RECORDED. Owner grants are 0 live (the single recorded
+grant expired 2026-11-29T04:53:34Z and is pruned), verified the same way.
+
 ## Known sync gap (not corrected here)
 
 `app/public/snapshot.json` is a byte-identical copy of the bundled snapshot

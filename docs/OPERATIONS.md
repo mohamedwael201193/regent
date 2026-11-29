@@ -63,6 +63,24 @@ reachable with the right chain id, no unlogged agent tx). Until Phase 1
 completes (funding, registration, grants, daemon running) it truthfully
 reports 503 — that is the signal, not a bug.
 
+> **B10 corrections (J2-R4, 2026-11-29 — builder's record, annotated not
+> rewritten):** (1) `/api/health` reads **four** env names, not six —
+> `UPSTREAM_REST_URL`, `VITE_REGENT_OWNER`/`REGENT_OWNER`,
+> `VITE_REGENT_AGENT`/`REGENT_AGENT`, `VITE_REGENT_LOG_URL`/`REGENT_LOG_URL`
+> (see `app/api/health.ts`). The other two vars in the deploy list above
+> are not read by health: `UPSTREAM_RPC_URL` is read by `app/api/rpc.ts:91`,
+> and `VITE_REGENT_POLICY_URL` is read by **no code** (unused until wired).
+> The six vars are the app's deploy set; the six *checks* are health's
+> (the two sixes are different things). (2) The agent float is **0.13 QOR**,
+> not 0: live balance 130,000 uqor for
+> `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`, verified on chain by Judge 2
+> round 4 and re-verified by direct REST read during this fix-back
+> (2026-11-29). It is still below the 1 QOR health threshold, so the
+> `agent_float` check fails either way — only the stated figure was wrong.
+> The snapshot's recorded `agentFloatQor: 3` is the 29 Nov 01:30 snapshot
+> value (labelled RECORDED on the site; the Owner console live-reads the
+> balance when reachable); see `evidence/SNAPSHOT_CORRECTIONS.md`.
+
 ## Always-on host (5.2)
 
 A machine DEVMO owns (mini-PC, home server, personal VPS — not a shared
