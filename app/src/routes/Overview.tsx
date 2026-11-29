@@ -12,7 +12,7 @@ export function Overview() {
 
   const steps = [
     { done: false, title: 'Write the mandate', text: 'Open the owner console and read what Regent may do — in sentences, not code.', cta: 'Open the owner console', to: '/owner' },
-    { done: false, title: 'See the agent work', text: 'Twelve signed decisions, each verified in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
+    { done: false, title: 'See the agent work', text: '24 signed decisions, each verified in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
     { done: false, title: 'Try to steal it', text: 'Fire a forbidden transfer in the lab and watch the chain refuse it.', cta: 'Open the lab', to: '/lab' },
   ];
   const doneCount = steps.filter((s) => s.done).length;

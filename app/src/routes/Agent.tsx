@@ -129,7 +129,7 @@ export function Agent() {
       </div>
       {logSource === 'fixture' && (
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
-          These 12 decisions are a signed fixture: real ML-DSA-87 signatures under a
+          These {entries.length} decisions are a signed fixture: real ML-DSA-87 signatures under a
           throwaway key, so the verification pipeline can be checked end to end. The live
           agent log lands with Phase 3 and replaces this feed automatically.
         </div>

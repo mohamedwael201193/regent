@@ -103,8 +103,8 @@ describe('untrusted text', () => {
 describe('signed log verification', () => {
   const text = fs.readFileSync(new URL('../../public/log-fixture.jsonl', import.meta.url), 'utf8');
   const entries = parseLog(text);
-  it('parses 12 fixture entries', () => {
-    expect(entries).toHaveLength(12);
+  it('parses 24 fixture entries', () => {
+    expect(entries).toHaveLength(24);
   });
   it('recomputes every hash and verifies every signature in the browser path', async () => {
     let prev = '0'.repeat(64);
