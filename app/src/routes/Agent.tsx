@@ -17,7 +17,23 @@ export function Agent() {
   const [memos, setMemos] = useState<Record<string, { memo: string; matches: boolean | null }>>({});
   const [filter, setFilter] = useState<Filter>('all');
   const [tampered, setTampered] = useState(false);
+  const [tamperStatus, setTamperStatus] = useState<{ status: VerifyStatus; detail: string } | null>(null);
   const [logSource, setLogSource] = useState<'live' | 'fixture'>('fixture');
+
+  const toggleTamper = async () => {
+    if (tampered) {
+      setTampered(false);
+      setTamperStatus(null);
+      return;
+    }
+    // Re-verify the tampered copy: one byte changed, so the hash must fail.
+    const target = entries[3];
+    if (target) {
+      const copy = { ...target, why: `${target.why} (tampered)` };
+      setTamperStatus(await verifyEntry(copy, entries[2]!.hash, FIXTURE_PUBLIC_KEY_HEX, 3));
+    }
+    setTampered(true);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -137,7 +153,7 @@ export function Agent() {
         <button
           className="rg-btn rg-btn--sm"
           style={{ border: '1px solid rgba(214,69,61,.6)', color: '#a92e26', background: '#fff' }}
-          onClick={() => setTampered(!tampered)}
+          onClick={() => void toggleTamper()}
           data-testid="tamper-toggle"
         >
           {tampered ? 'Restore the original log' : 'Tamper one byte (test)'}
@@ -151,12 +167,12 @@ export function Agent() {
       )}
 
       <div style={{ display: 'grid', gap: 16, marginTop: 20 }}>
-        {visible.map((e) => (
+        {visible.map((e, vi) => (
           <DecisionCard
             key={e.id}
             entry={e}
-            status={statuses[e.id]?.status ?? null}
-            detail={statuses[e.id]?.detail}
+            status={tampered && vi === 3 ? (tamperStatus?.status ?? null) : (statuses[e.id]?.status ?? null)}
+            detail={tampered && vi === 3 ? tamperStatus?.detail : statuses[e.id]?.detail}
             refused={e.txCode === 4}
             memoText={memos[e.id]?.memo}
             memoMatches={memos[e.id]?.matches ?? null}

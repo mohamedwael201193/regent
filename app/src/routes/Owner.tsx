@@ -105,7 +105,7 @@ export function Owner() {
     setError('');
     try {
       const sdk = await import('@qorechain/sdk');
-      const m = sdk.generateMnemonic();
+      const m = sdk.generateMnemonic(256); // 24 words, like the CLI owner key
       const idx = Math.floor(Math.random() * 24);
       setNewMnemonic(m);
       setConfirmIndex(idx);
