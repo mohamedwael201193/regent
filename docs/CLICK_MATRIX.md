@@ -27,7 +27,12 @@ write product code.
   [Update 2026-11-29: the canonical live URL is now
   `https://regent-app-five.vercel.app` (200, auto-deploy on push to main).
   The "pending" line above is the historical record of the state at
-  capture time and is left as written.]
+  capture time and is left as written.
+  CORRECTION 2026-11-29 ~09:00 EET (link-agent verification): the
+  "auto-deploy on push to main" claim is FALSE — 0 GitHub deployments on
+  the repo ever, no Git repo connected to any Vercel project; every
+  deploy so far was manual/CLI. A push to main does NOT deploy until the
+  Vercel project is linked to the GitHub repo (production branch main).]
 - **Run 1** (`/tmp/regent-r2-matrix.mjs`, 2026-11-29 ~00:52–01:02 UTC): 120 element
   rows + 76 gate rows. **Re-probes** (`/tmp/regent-r2-reprobe2.mjs`, ~01:06–01:09
   UTC): every run-1 FAIL/CHECK re-tested in isolation, plus header geometry at

@@ -147,6 +147,13 @@ Update 2026-11-29: the canonical live URL is now
 is NOT the live URL. The J2-R1-B2 finding above is the historical record
 of the state at round-1 time and is left as written.
 
+> CORRECTION 2026-11-29 ~09:00 EET (link-agent verification): the
+> "auto-deploy on push to main" claim above is FALSE. There are 0 GitHub
+> deployments on the repo ever and no Git repo is connected to any Vercel
+> project — every deploy so far was manual/CLI. A push to main does NOT
+> deploy until the Vercel project is linked to the GitHub repo
+> (production branch main); that link decision is the parent's.
+
 ### Basis change during the round (must be re-tested in round 3)
 
 While this matrix ran, origin/main moved `952837e` → `5bd3864`
