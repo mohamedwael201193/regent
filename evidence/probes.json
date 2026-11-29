@@ -72,6 +72,95 @@
         }
       },
       "at": "2026-11-28T23:37:53.727Z"
+    },
+    {
+      "id": "PR6",
+      "question": "ML-DSA format agreement: Node @qorechain/pqc vs chain pqcVerify precompile vs browser",
+      "procedure": "sign regent-log-v1|qorechain-diana|<sha256 hex> with probe ML-DSA-87 key; verify in Node (mldsa.verify), via eth_call pqcVerify(0x...0a01, selector 0xf52bde0a), and one-bit flip must fail both",
+      "result": "PARTIAL",
+      "txHashes": [],
+      "errorText": "",
+      "decision": "Node and chain agree (good -> 1, one-bit flip -> 0). PARTIAL, not PASS: the browser leg (Vite build + headless Chromium) is still unrun — it runs in the Phase 4 Playwright suite; until then no browser-verification claim is made.",
+      "extra": {
+        "address": "qor12ev8pktt2rmlsshcpajcdycwldl7tmc3v7lnms",
+        "sigBytes": 4627,
+        "pkBytes": 2592,
+        "nodeOk": true,
+        "nodeFlip": false,
+        "chainOk": true,
+        "chainFlipOk": true,
+        "browserLeg": "PENDING (Playwright, Phase 4)"
+      },
+      "at": "2026-11-28T23:59:59.981Z"
+    },
+    {
+      "id": "PR10",
+      "question": "REST shapes and rate behaviour: txs-by-sender/fee-payer, grants, votes, pagination, burst",
+      "procedure": "GET txs?query=message.sender / tx.fee_payer (main test wallet), grants/granter (probe), votes/1/<wallet>, proposals pagination.limit=2, burst of 20 parallel GETs",
+      "result": "PASS",
+      "txHashes": [],
+      "errorText": "",
+      "decision": "REST query shapes confirmed usable; burst behaviour recorded in extra. Rate-limit policy (if any 429s) is noted, not assumed.",
+      "extra": {
+        "txsBySender": {
+          "count": 5,
+          "firstHash": "69776F1FD7BA3D78CE17280AB523BD422BF678CD6EDD60EE0CA9B7CB3F8FC044"
+        },
+        "txsByFeePayer": {
+          "count": 5
+        },
+        "grantsShape": {
+          "grants": 0,
+          "hasPagination": true
+        },
+        "voteShape": "HTTP error (no vote recorded): GET /cosmos/gov/v1/proposals/1/votes/qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus -> HTTP 400: {\"code\":3,\"message\":\"voter: qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6fr",
+        "pagination": {
+          "page1": 2,
+          "nextKey": "AAAAAAAAAAM="
+        },
+        "burst": {
+          "n": 20,
+          "statuses": {
+            "200": 20
+          },
+          "rateLimited": 0
+        }
+      },
+      "at": "2026-11-29T00:00:47.991Z"
+    },
+    {
+      "id": "PR16",
+      "question": "Keystore KDF: scrypt unlock time, wrong-passphrase failure, file modes",
+      "procedure": "open probe keystore 3x (timed), wrong passphrase, stat modes of keystore + passphrase env file",
+      "result": "PARTIAL",
+      "txHashes": [],
+      "errorText": "unlock 2511 ms exceeds the 2 s target",
+      "decision": "Unlock 2511 ms exceeds the 2 s target — per the plan, lower scrypt N to 2^16 and say so (keystores would need re-creation).",
+      "extra": {
+        "unlockMs": 2511,
+        "words": 24,
+        "wrongFails": true,
+        "ksMode": "600",
+        "passMode": "600",
+        "kdf": {
+          "name": "scrypt",
+          "N": 131072,
+          "r": 8,
+          "p": 1,
+          "salt": "35206406824b96811528262a870984b2"
+        }
+      },
+      "at": "2026-11-29T00:01:06.809Z"
+    },
+    {
+      "id": "PR14",
+      "question": "ntfy alerting",
+      "procedure": "POST to ntfy.sh",
+      "result": "FAIL",
+      "txHashes": [],
+      "errorText": "fetch failed (VM egress proxy blocks ntfy.sh: curl CONNECT tunnel failed, 403; probe error: fetch failed)",
+      "decision": "Not proven from this VM: the egress proxy blocks ntfy.sh. Re-run from an unproxied machine, or skip alerting per the plan fallback (skip).",
+      "at": "2026-11-29T00:01:27.101Z"
     }
   ]
 }
