@@ -714,3 +714,16 @@ summary::-webkit-details-marker {
     scroll-behavior: auto;
   }
 }
+
+/* Touch targets: text links in the footer, nav and explorer hash links
+   reach about 40px tall on touch screens without changing their look. */
+@media (pointer: coarse), (max-width: 640px) {
+  footer a,
+  .rg-nav a,
+  a.rg-mono[href*="explore"],
+  .rg-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

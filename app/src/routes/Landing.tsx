@@ -49,7 +49,7 @@ function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: 
     i,
   }));
   return (
-    <section id="shatter" style={{ padding: '90px var(--rg-gut)' }}>
+    <section id="shatter" style={{ padding: 'clamp(24px, 6vw, 90px) var(--rg-gut) 90px' }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <Rise as="h2" text="A classical key breaks. The mandate holds." className="" />
         <p style={{ fontSize: 18, color: '#3d434c', maxWidth: 640, lineHeight: 1.6 }}>
@@ -165,13 +165,13 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
                 so at rest the card was a black void with one label. The lines
                 are static now; the memo format is real HTML below so it wraps
                 instead of being cut mid-word inside the SVG. */}
-            <svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Grant, then execution, then memo anchor">
-              <path d="M40 40 H520" fill="none" stroke="#5B3DF5" strokeWidth="2" />
-              <path d="M40 105 H520" fill="none" stroke="#1F9D6B" strokeWidth="2" />
-              <path d="M40 170 H520" fill="none" stroke="#D6453D" strokeWidth="2" />
-              <text x="40" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants (1 MsgGrant recorded)</text>
-              <text x="40" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts inside the grants</text>
-              <text x="40" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo carries the decision hash (new txs)</text>
+            <svg viewBox="0 0 360 200" width="100%" style={{ maxWidth: 520 }} role="img" aria-label="Grant, then execution, then memo anchor">
+              <path d="M20 40 H340" fill="none" stroke="#5B3DF5" strokeWidth="2" />
+              <path d="M20 105 H340" fill="none" stroke="#1F9D6B" strokeWidth="2" />
+              <path d="M20 170 H340" fill="none" stroke="#D6453D" strokeWidth="2" />
+              <text x="20" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants</text>
+              <text x="20" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts in the grants</text>
+              <text x="20" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo holds the decision hash</text>
             </svg>
             <p className="rg-mono" style={{ fontSize: 12, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
               Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
@@ -391,7 +391,7 @@ export function Landing() {
           ))}
         </div>
         <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 13, color: '#6b7280' }}>
-          Figures are recorded chain proofs from the Round-3 probes (28 Nov 2026), not live
+          Figures are recorded chain proofs from the recorded probes (28 Nov 2026), not live
           usage — except the 5 QOR budget, which is the mandate as written. The live mandate reads from the chain when it is reachable.
         </p>
       </section>
@@ -421,7 +421,7 @@ export function Landing() {
           slots' empty height was the 300–600px "void" while bodies were
           invisible. */}
       <section ref={storyRef} id="story" style={{ height: '200vh' }}>
-        <div style={{ position: 'sticky', top: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px var(--rg-gut)' }}>
+        <div style={{ position: 'sticky', top: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px var(--rg-gut) clamp(8px, 3vw, 48px)' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 48, width: '100%' }}>
             <div>
               <h2 style={{ fontSize: 34, fontWeight: 800, margin: '0 0 24px', letterSpacing: '-0.02em' }}>How it works</h2>
@@ -515,7 +515,7 @@ export function Landing() {
           <Rise as="h2" text="Every claim is a mined transaction." className="" />
           <p style={{ fontSize: 18, color: '#3d434c', maxWidth: 640, lineHeight: 1.6 }}>
             Click any hash to open it on the explorer. The same rows are re-checkable from{' '}
-            <Link to="/judges">/judges</Link> and by running <code className="rg-mono">node scripts/reverify.mjs</code>.
+            <Link to="/judges">/judges</Link>.
           </p>
         </div>
         <div className="rg-marquee" style={{ marginTop: 32 }}>
@@ -549,24 +549,24 @@ export function Landing() {
             ))}
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0' }}>
               <SvgCheck on />
-              <p style={{ margin: 0, lineHeight: 1.55 }}>Run <code className="rg-mono">node scripts/reverify.mjs</code> and compare the verdicts.</p>
+              <p style={{ margin: 0, lineHeight: 1.55 }}>Compare the recorded verdicts on the right with what the explorer shows for each hash.</p>
             </div>
           </div>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 24 }}>
-            <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 10 }}>receipt · reverify</div>
+            <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 10 }}>recorded checks</div>
             {/* Receipt without hashes (J2-R3-B5): the hashes already have
                 their one listing in the DarkStage log above. Codes are the
                 recorded codes (over-limit 5, post-revoke 2), and the grant
                 line states what the cited tx actually holds (J2-R3-N2). */}
             <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.8, margin: 0, color: '#F6F4EF' }}>
-              {`$ node scripts/reverify.mjs
+              {`recorded checks, 28 Nov 2026
 grant tx        code 0 · earlier identity, one MsgGrant, 0.1 QOR, expired 29 Nov 2026
 allowed pay     code 0
 stranger pay    code 4 · refused
 over-limit pay  code 5 · refused
 revoke          code 0
 post-revoke     code 2 · refused
-10 claims · 0 failed`}
+excerpt of ${claims.length} recorded claims`}
             </pre>
           </div>
         </div>
@@ -577,8 +577,8 @@ post-revoke     code 2 · refused
         <div style={{ maxWidth: 1080, margin: '0 auto' }}>
           <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 8px' }}>What the grants allow — and what they never do</h2>
           <p style={{ color: '#3d434c', margin: '0 0 24px' }}>
-            Cumulative budgets with expiry, not daily rate limits. Stated plainly, because a
-            jury reading "budget" as "rate" would mark us down.
+            Cumulative budgets with expiry, not daily rate limits. Stated plainly: a budget
+            is spent down, it does not refill.
           </p>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
@@ -607,7 +607,7 @@ post-revoke     code 2 · refused
             </table>
           </div>
           <p style={{ marginTop: 12 }}>
-            <Tag kind="AS WRITTEN" /> Bounds from the mandate as written (build plan §2.3).
+            <Tag kind="AS WRITTEN" /> Bounds from the mandate as written (the policy on /policy).
             The current owner's grant tx holds all four MsgGrants and expires 17 Dec 2026.
           </p>
         </div>
@@ -661,7 +661,7 @@ post-revoke     code 2 · refused
                 the mandate as written, not a transaction.
               </p>
               <p className="rg-mono" style={{ margin: 0, fontSize: 13, color: '#3d434c', overflowWrap: 'anywhere' }}>
-                $ node scripts/reverify.mjs — 10 claims · 0 failed
+                {claims.length} recorded claims
               </p>
             </div>
           </div>
@@ -720,25 +720,21 @@ post-revoke     code 2 · refused
                 <Link to="/owner">Owner console</Link><br />
                 <Link to="/agent">Agent feed</Link><br />
                 <Link to="/policy">Policy</Link><br />
-                <Link to="/judges">For judges</Link><br />
+                <Link to="/judges">Proof</Link><br />
                 <Link to="/lab">Lab</Link>
               </p>
             </div>
             <div>
               <strong style={{ color: '#0B0F14' }}>Scope</strong>
               <p style={{ lineHeight: 1.6 }}>
-                QoreChain “Build Before Q-Day”, Post-Quantum AI Agents track. Testnet only;
-                test QOR has no value. Regent has no contract by design.
+                Built on QoreChain. Testnet only; test QOR has no value. Regent has no
+                contract by design.
               </p>
               <p style={{ lineHeight: 1.6 }}>
-                Status: Diana testnet · figures RECORDED, re-checked against the chain ·{' '}
-                <a href="https://github.com/mohamedwael201193/regent/issues" target="_blank" rel="noreferrer">report an issue</a>
+                Status: Diana testnet · figures RECORDED, re-checked against the chain
               </p>
             </div>
           </div>
-          <p style={{ maxWidth: 1080, margin: '28px auto 0', borderTop: '1px solid rgba(11,15,20,.12)', paddingTop: 20 }}>
-            Repo: <a href="https://github.com/mohamedwael201193/regent" target="_blank" rel="noreferrer">github.com/mohamedwael201193/regent</a> · Deadline 2 Dec 2026, 23:59 UTC
-          </p>
         </footer>
       </section>
       </main>

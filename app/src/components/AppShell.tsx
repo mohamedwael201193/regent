@@ -54,7 +54,7 @@ function TabIcon({ name }: { name: string }) {
           <path d="M9 16h6" />
         </svg>
       );
-    case 'Judges':
+    case 'Proof':
       return (
         <svg {...common}>
           <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />
@@ -77,7 +77,7 @@ const TABS = [
   { to: '/owner', label: 'Owner' },
   { to: '/agent', label: 'Agent' },
   { to: '/policy', label: 'Policy' },
-  { to: '/judges', label: 'Judges' },
+  { to: '/judges', label: 'Proof' },
   { to: '/lab', label: 'Lab' },
 ];
 

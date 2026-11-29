@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 
 const LINKS: [string, string][] = [
   ['How it works', '/#story'],
-  ['Proof', '/#proof'],
-  ['For judges', '/judges'],
+  ['Evidence', '/#proof'],
+  ['Proof', '/judges'],
   ['Lab', '/lab'],
 ];
 

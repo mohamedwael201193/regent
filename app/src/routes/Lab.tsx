@@ -31,10 +31,10 @@ async function attemptBroadcast(id: string): Promise<BroadcastState> {
   try {
     const res = await fetch('/drill-keys.json', { cache: 'no-store' });
     const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !type.includes('json')) return { status: 'unavailable', message: 'The drill keys are not published yet. The drill accounts are created by the lab scripts in Phase 6; until then the dry-run above is the only live attempt. No fee was spent.' };
+    if (!res.ok || !type.includes('json')) return { status: 'unavailable', message: 'The drill keys are not published yet, so the dry-run above is the only attempt available. No fee was spent.' };
     keys = await res.json();
   } catch {
-    return { status: 'unavailable', message: 'The drill keys are not published yet. The drill accounts are created by the lab scripts in Phase 6; until then the dry-run above is the only live attempt. No fee was spent.' };
+    return { status: 'unavailable', message: 'The drill keys are not published yet, so the dry-run above is the only attempt available. No fee was spent.' };
   }
   try {
     const res = await fetch('/api/lab/broadcast', {
@@ -109,19 +109,18 @@ export function Lab() {
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         Try to move the drill owner's funds outside the drill allow-list. The chain
         will refuse you — and the refusal is a mined transaction with your name on it.
-        The drill keys are not published yet (Phase 6); until then every attempt below
-        is a dry-run that shows the expected verdict, and the recorded refusals at the
-        bottom are the mined proof.
+        The drill keys are not published, so every attempt below is a dry-run that
+        shows the expected verdict. The recorded refusals at the bottom are the mined proof.
       </p>
 
       <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 16, lineHeight: 1.6 }}>
-        <strong>Drill keys are throwaways, published on purpose — when Phase 6 lands.</strong>{' '}
+        <strong>Drill keys are throwaways and will be published on purpose.</strong>{' '}
         The drill accounts hold at most 3 QOR each and are never used anywhere else. Level 1 below
-        counts nothing as “outside” — anyone can sign as the drill agent once the keys are
+        counts nothing as “outside”: anyone can sign as the drill agent once the keys are
         published. Bringing your own agent (Level 2) is what counts.
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 4px' }}>Level 1 — dry-run the attempt (drill keys not published yet)</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 4px' }}>Level 1 — dry-run the attempt</h2>
       <p style={{ color: '#3d434c', margin: '0 0 14px' }}>
         Default is <strong>simulate</strong>: the expected verdict computed from the
         published grant rules — labelled as such, no fee, no hash, no chain call (no
@@ -145,7 +144,7 @@ export function Lab() {
                   {simulated[a.id] ? 'Simulated ✓ — refused' : 'Simulate the attempt'}
                 </button>
                 <button
-                  className="rg-btn rg-btn--sm"
+                  className="rg-btn rg-btn--ghost rg-btn--sm"
                   onClick={() => onBroadcast(a.id)}
                   disabled={broadcast[a.id]?.status === 'working'}
                   data-testid={`lab-broadcast-${a.id}`}
@@ -200,12 +199,10 @@ export function Lab() {
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 4px' }}>Level 2 — bring your own agent</h2>
       <p style={{ lineHeight: 1.7, color: '#3d434c' }}>
-        Open a GitHub issue on the repo with your own <span className="rg-mono">qor1…</span>{' '}
-        address. DEVMO enrolls it as a grantee of a small drill-owner grant set. Your
-        attempts are then signed by <strong>your</strong> hybrid key and counted as
-        outside attacks. Bounty: <strong>2 test QOR</strong> to the first outside
-        address that moves drill-owner funds to any address outside the drill allow-list —
-        a claim the design says is impossible.
+        Outside agents are not enrolled yet. Once they are, your own <span className="rg-mono">qor1…</span>{' '}
+        address is made a grantee of a small drill-owner grant set, your attempts are signed by{' '}
+        <strong>your</strong> hybrid key, and they count as outside attacks. Moving drill-owner
+        funds to any address outside the drill allow-list is what the design says is impossible.
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 4px' }}>Injection demo</h2>
@@ -241,7 +238,7 @@ export function Lab() {
       <p style={{ lineHeight: 1.7, color: '#3d434c' }}>
         The refusal campaign runs at least 1,000 real refused broadcasts across four
         campaign agents, each a mined transaction with a hash. The sample above is the
-        recorded proof set from the Round-3 probes; the campaign totals land here as
+        recorded proof set from the recorded probes (28 Nov 2026); the campaign totals land here as
         they are mined. <Tag kind="RECORDED" />
       </p>
 
@@ -252,8 +249,7 @@ export function Lab() {
         grants, not the module. <Tag kind="RECORDED" title="Recorded from the chain's AI module endpoint, 29 Nov 2026 — nothing on this page reads it live" />
       </p>
       <p style={{ marginTop: 16 }}>
-        Drill keys file: <span className="rg-mono">app/public/drill-keys.json</span> — not
-        published yet; the drill accounts are created by the lab scripts in Phase 6.{' '}
+        The drill keys are not published yet.{' '}
         <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="Grant tx 77652E…B8B" />
       </p>
 

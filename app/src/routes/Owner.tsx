@@ -752,7 +752,7 @@ export function Owner() {
           Editing a list replaces that grant on chain with the whole new list and the
           remaining limit. The payee above is Rent, pre-filled from the recorded
           grant — the address the chain already paid (tx 6B261D…8140). The validator
-          above is the recorded Graviton validator from the build plan. Add further
+          above is the recorded Graviton validator. Add further
           payees as real qor1… addresses before signing.
         </p>
       </section>

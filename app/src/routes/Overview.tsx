@@ -14,7 +14,7 @@ export function Overview() {
   // AppShell records the visit in localStorage on navigation.
   const steps = [
     { done: localStorage.getItem('rg-visited-owner') === '1', title: 'Write the mandate', text: 'Open the owner console and read what Regent may do — in sentences, not code.', cta: 'Open the owner console', to: '/owner' },
-    { done: localStorage.getItem('rg-visited-agent') === '1', title: 'See the agent work', text: '24 signed decisions, each verified in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
+    { done: localStorage.getItem('rg-visited-agent') === '1', title: 'See the agent work', text: 'Every decision the agent made, each signature checked in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
     { done: localStorage.getItem('rg-visited-lab') === '1', title: 'Try to steal it', text: 'Fire a forbidden transfer in the lab and watch the chain refuse it.', cta: 'Open the lab', to: '/lab' },
   ];
   const doneCount = steps.filter((s) => s.done).length;

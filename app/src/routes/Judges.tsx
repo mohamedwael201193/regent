@@ -69,11 +69,10 @@ export function Judges() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>For judges</h1>
+      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Proof</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         Everything below is checkable. Re-check any claim against the live chain with
-        one click — the same logic as <code className="rg-mono">node scripts/reverify.mjs</code>.
-        Run it yourself: clone the repo, <code className="rg-mono">node scripts/reverify.mjs</code>.
+        one click.
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
@@ -175,10 +174,6 @@ export function Judges() {
           <code className="rg-mono">{ids?.earlier.agent ?? 'qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty'}</code>. Every claim marked
           “earlier identity” below was signed by it.
         </li>
-        <li>How to run: clone the repo, <code className="rg-mono">npm ci</code>, <code className="rg-mono">regent keys init</code>, <code className="rg-mono">regent grant plan</code></li>
-        <li>Architecture, threat model and failure cases: README and THREAT_MODEL.md in the repo</li>
-        <li>AI usage: AI_USAGE.md — the model judges free text; the chain enforces limits; runs are labelled supervised or unattended</li>
-        <li>Video: the 30-second demo beat is filmed from this app and the phone owner console</li>
       </ul>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Outside activity</h2>

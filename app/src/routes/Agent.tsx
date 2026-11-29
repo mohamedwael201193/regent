@@ -181,7 +181,7 @@ export function Agent() {
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         {logSource === 'live'
           ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. New decisions are designed to carry their hash in the transaction memo; the recorded transactions carried no memo, so nothing is anchored on chain yet.'
-          : 'A signed fixture of the agent\u2019s decisions — real ML-DSA-87 signatures under a throwaway key, verified in your browser, not by a server. The live agent log lands with Phase 3 and replaces this feed automatically.'}
+          : 'A signed fixture of the agent\u2019s decisions — real ML-DSA-87 signatures under a throwaway key, verified in your browser, not by a server. The live agent log replaces this feed automatically when it is reachable.'}
       </p>
       <div className="rg-agent-status" style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', marginTop: 16 }}>
         <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />
@@ -200,7 +200,7 @@ export function Agent() {
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
           These {entries.length} decisions are a signed fixture: real ML-DSA-87 signatures under a
           throwaway key, so the verification pipeline can be checked end to end. The live
-          agent log lands with Phase 3 and replaces this feed automatically.
+          agent log replaces this feed automatically when it is reachable.
         </div>
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }} role="group" aria-label="Filter decisions">
