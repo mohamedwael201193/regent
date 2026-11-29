@@ -2,6 +2,23 @@ import { expect, test } from '@playwright/test';
 
 const ROUTES = ['/', '/app', '/owner', '/agent', '/policy', '/judges', '/lab'];
 
+// Console-error collection: the landing page fetches the live claims feed
+// from the Render monitor API on load; in this VM the browser's proxy
+// tunnel to onrender fails (ERR_TUNNEL_CONNECTION_FAILED, pre-existing
+// B9) while curl from the same box returns 200 — the fetch is caught and
+// the page keeps the honestly-labelled snapshot, but Chromium still logs
+// the failed resource. That one environmental failure is filtered by
+// exact URL + error; every other console error or pageerror still fails.
+function isTunnelFeedError(text: string): boolean {
+  return text.includes('regent-monitor-api.onrender.com') && text.includes('ERR_TUNNEL_CONNECTION_FAILED');
+}
+function expectNoAppErrors(errors: string[]) {
+  expect(
+    errors.filter((e) => !isTunnelFeedError(e)),
+    'console/page errors',
+  ).toEqual([]);
+}
+
 // B9 (pre-existing, environmental): this VM's proxy cannot reach the
 // Render monitor feed (https://regent-monitor-api.onrender.com/feed —
 // net::ERR_TUNNEL_CONNECTION_FAILED), so every route logs one failed
@@ -21,7 +38,7 @@ test.describe('routes render without console errors', () => {
       await page.goto(`${route}?nolenis`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#root')).toBeVisible();
       await page.waitForTimeout(1500);
-      expect(errors, `console/page errors on ${route}`).toEqual([]);
+      expectNoAppErrors(errors);
     });
   }
 });
@@ -39,7 +56,7 @@ test('mobile 390px has no horizontal scroll and no console errors', async ({ pag
     await page.waitForTimeout(1200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(1);
-    expect(errors, `console/page errors on ${route} at 390px`).toEqual([]);
+    expectNoAppErrors(errors);
   }
 });
 
@@ -130,4 +147,160 @@ test('lab broadcast button reports the missing drill keys honestly', async ({ pa
   // The result panel is a <div role="status"> (id lab-broadcast-a), not a
   // <p role="status"> — the earlier locator matched nothing in the article.
   await expect(page.locator('#lab-broadcast-a')).not.toContainText('Mined refusal');
+});
+
+test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {
+  const STEP_BODIES = [
+    'You write the rules in plain sentences',
+    'One tap signs the mandate',
+    'Regent reads proposals, pays approved payees',
+    'A stolen key, a prompt injection',
+  ];
+
+  test('D1+D5: headlines legible on first paint; all four How-it-works bodies visible at every scroll step', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
+    // D5: hero H1 is plain text at full opacity immediately — no
+    // word-mask spans, no transform, nothing to wait for.
+    const h1 = page.locator('h1').first();
+    await expect(h1).toBeVisible();
+    expect(await h1.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    expect(await page.locator('.rg-rise-mask').count()).toBe(0);
+    // D1: all four step bodies are opacity 1 at every scroll position —
+    // no fade to wait for, no step that never appears, no fixed-height
+    // slots left empty.
+    expect(await page.locator('.rg-story-slot').count()).toBe(0);
+    const assertBodiesVisible = async () => {
+      for (const t of STEP_BODIES) {
+        const p = page.locator('#story p', { hasText: t }).first();
+        await expect(p).toBeVisible();
+        expect(await p.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+      }
+    };
+    await assertBodiesVisible();
+    const storyTop = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().top + window.scrollY);
+    const storyH = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().height);
+    const vh = await page.evaluate(() => window.innerHeight);
+    for (const frac of [0.25, 0.5, 0.75, 1]) {
+      await page.evaluate(([top, h, v, f]) => window.scrollTo(0, top + f * (h - v)), [storyTop, storyH, vh, frac]);
+      await page.waitForTimeout(200);
+      await assertBodiesVisible();
+    }
+    // D5 (closing CTA): legible the moment it is scrolled to, not after
+    // a ~6s word-rise.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    const cta = page.locator('h2', { hasText: 'Write the mandate. Keep the key.' });
+    await expect(cta).toBeVisible();
+    expect(await cta.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    // No void between the story and the shatter heading: the gap is the
+    // section's own 90px padding, not hundreds of px of empty slot.
+    const gap = await page.evaluate(() => {
+      const story = document.querySelector('#story')!;
+      const h2 = document.querySelector('#shatter h2')!;
+      const s = story.getBoundingClientRect();
+      const h = h2.getBoundingClientRect();
+      return h.top + window.scrollY - (s.top + window.scrollY + s.height);
+    });
+    expect(gap).toBeLessThan(200);
+    expectNoAppErrors(errors);
+  });
+
+  test('D1 at 390px: all four How-it-works bodies visible, no horizontal scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
+    const storyTop = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().top + window.scrollY);
+    const storyH = await page.evaluate(() => document.querySelector('#story')!.getBoundingClientRect().height);
+    const vh = await page.evaluate(() => window.innerHeight);
+    for (const frac of [0, 0.5, 1]) {
+      await page.evaluate(([top, h, v, f]) => window.scrollTo(0, top + f * (h - v)), [storyTop, storyH, vh, frac]);
+      await page.waitForTimeout(200);
+      for (const t of STEP_BODIES) {
+        const p = page.locator('#story p', { hasText: t }).first();
+        await expect(p).toBeVisible();
+        expect(await p.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+      }
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expectNoAppErrors(errors);
+  });
+
+  test('nav pill is opaque from first paint, top and bottom', async ({ page }) => {
+    await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
+    const atTop = await page.evaluate(() => {
+      const cs = getComputedStyle(document.querySelector('.rg-nav')!);
+      return { bg: cs.backgroundColor, filter: cs.backdropFilter };
+    });
+    expect(atTop.bg).toBe('rgb(246, 244, 239)');
+    expect(atTop.filter).toBe('none');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.rg-nav')!).backgroundColor)).toBe('rgb(246, 244, 239)');
+  });
+
+  test('FAQ right column runs to the same depth as the questions', async ({ page }) => {
+    await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Labels on this page')).toBeVisible();
+    const { left, right } = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('h2')].find((e) => e.textContent === 'Asked by sceptics')!;
+      const grid = h.closest('section')!.querySelector(':scope > div')!;
+      const [l, r] = [...grid.children];
+      return { left: l.getBoundingClientRect().height, right: r.getBoundingClientRect().height };
+    });
+    expect(right).toBeGreaterThanOrEqual(left * 0.8);
+  });
+
+  test('park-at-rest: pointerenter visibly restores the live lattice and seal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.goto('/?nolenis', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    // Lattice parked at rest: canvas hidden, snapshot on the parent.
+    const parked = await page.evaluate(() => {
+      const cv = document.querySelector('canvas.rg-lattice')!;
+      return { hidden: getComputedStyle(cv).visibility === 'hidden', snap: (cv.parentElement!.style.backgroundImage || '').startsWith('url(') };
+    });
+    expect(parked).toEqual({ hidden: true, snap: true });
+    const before = await page.evaluate(() => (document.querySelector('canvas.rg-lattice') as HTMLCanvasElement).toDataURL());
+    // Hover the DarkStage section: the live canvas returns AND the bitmap
+    // changes (wake shockwave ring at the entry point + parting).
+    const dark = page.locator('section[data-dark]').first();
+    await dark.hover({ position: { x: 500, y: 200 } });
+    const box = (await dark.boundingBox())!;
+    await page.mouse.move(box.x + 600, box.y + 300, { steps: 5 });
+    await page.waitForTimeout(300);
+    const live = await page.evaluate(() => {
+      const cv = document.querySelector('canvas.rg-lattice')!;
+      return { hidden: getComputedStyle(cv).visibility === 'hidden', snap: cv.parentElement!.style.backgroundImage };
+    });
+    expect(live.hidden).toBe(false);
+    expect(live.snap).toBe('');
+    const after = await page.evaluate(() => (document.querySelector('canvas.rg-lattice') as HTMLCanvasElement).toDataURL());
+    expect(after).not.toBe(before);
+    // Seal: entering the parked seal shows the wake ring, and moving onto
+    // a cell shows the live tooltip.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(100, 500);
+    await page.waitForTimeout(1200);
+    const sealBox = page.locator('.rg-rings > div').first();
+    await sealBox.hover({ position: { x: 200, y: 200 } });
+    await page.waitForFunction(() => document.querySelectorAll('.rg-seal-wake').length === 1, undefined, { timeout: 400 });
+    const seal = (await sealBox.boundingBox())!;
+    await page.mouse.move(seal.x + 120, seal.y + 120, { steps: 5 });
+    await expect(page.locator('[data-seal-tip]')).toBeVisible();
+    expectNoAppErrors(errors);
+  });
 });
