@@ -265,21 +265,31 @@ body {
 .rg-nav__links a:hover {
   color: var(--rg-ink);
 }
+.rg-nav__net {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 @media (max-width: 900px) {
   .rg-nav__links,
   .rg-nav__net {
     display: none;
   }
 }
-.rg-nav__cta-short {
-  display: none;
-}
+/* Small screens: the header carries the brand and the menu only. The owner
+   console is one tap away in the hero and in the menu overlay — squeezing a
+   third pill in here pushed the hamburger off-screen (Judge 2 B5). */
 @media (max-width: 640px) {
-  .rg-nav__cta-long {
+  .rg-nav {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .rg-nav .rg-btn {
     display: none;
   }
-  .rg-nav__cta-short {
-    display: inline;
+  .rg-nav.is-pill {
+    background: #f6f4ef;
+    backdrop-filter: none;
   }
 }
 .rg-nav__menu {

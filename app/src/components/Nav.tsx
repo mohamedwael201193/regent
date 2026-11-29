@@ -9,6 +9,9 @@ const LINKS: [string, string][] = [
   ['Lab', '/lab'],
 ];
 
+// Internal routes navigate client-side (no full reload); anchors stay plain <a>.
+const MotionLink = motion(Link);
+
 export function SealMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
@@ -47,12 +50,11 @@ export function Nav() {
           )}
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="rg-nav__net rg-mono" style={{ fontSize: 12, color: '#3d434c', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="rg-nav__net rg-mono" style={{ fontSize: 12, color: '#3d434c' }}>
             <i className="rg-dot" aria-hidden /> Diana testnet
           </span>
           <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/owner">
-            <span className="rg-nav__cta-long">Open the owner console</span>
-            <span className="rg-nav__cta-short">Owner console</span>
+            <span>Open the owner console</span>
             <span className="rg-btn__arrow" aria-hidden>
               →
             </span>
@@ -87,19 +89,33 @@ export function Nav() {
             >
               Close
             </button>
-            {LINKS.map(([label, href], i) => (
-              <motion.a
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                style={{ fontSize: 32, fontWeight: 700, color: '#F6F4EF', textDecoration: 'none', padding: '14px 0' }}
-                initial={{ y: 40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.15 + i * 0.06 }}
-              >
-                {label}
-              </motion.a>
-            ))}
+            {LINKS.map(([label, href], i) =>
+              href.startsWith('/#') ? (
+                <motion.a
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  style={{ fontSize: 32, fontWeight: 700, color: '#F6F4EF', textDecoration: 'none', padding: '14px 0' }}
+                  initial={{ y: 40, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.15 + i * 0.06 }}
+                >
+                  {label}
+                </motion.a>
+              ) : (
+                <MotionLink
+                  key={href}
+                  to={href}
+                  onClick={() => setOpen(false)}
+                  style={{ fontSize: 32, fontWeight: 700, color: '#F6F4EF', textDecoration: 'none', padding: '14px 0' }}
+                  initial={{ y: 40, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.15 + i * 0.06 }}
+                >
+                  {label}
+                </MotionLink>
+              ),
+            )}
             <Link className="rg-btn rg-btn--light" to="/owner" onClick={() => setOpen(false)} style={{ marginTop: 24 }}>
               <span>Open the owner console</span>
             </Link>
