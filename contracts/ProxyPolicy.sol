@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: MIT
+// NOTE (2026-11-29, approved wallet decision): this contract is an
+// EVALUATED-AND-REJECTED alternative. It is NOT deployed, NOT part of the
+// product, and MUST NOT be presented as the enforcement: the enforcement is
+// native authz (MsgGrant/MsgRevoke on chain; ProxyPolicy was deliberately
+// removed, D2). The code is kept, not deleted, as the record of the
+// evaluation. Do not deploy it.
+//
 // ProxyPolicy — Regent's on-chain policy gate (restored, v1 design).
 //
 // What it is: a conditionality-only policy/anchor contract on QoreChain Diana

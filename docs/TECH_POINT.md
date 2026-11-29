@@ -1,5 +1,41 @@
 # Regent Tech point — recovery decision (file 25: v2 84, TIES −1)
 
+> **SUPERSEDED — approved wallet decision, 2026-11-29.** See "Decision
+> (approved, 2026-11-29)" below. Option A (restore the ProxyPolicy
+> contract gate) is REJECTED, not pending: the contract will NOT be
+> deployed.
+
+## Decision (approved, 2026-11-29) — ProxyPolicy evaluated and REJECTED
+
+The parent reviewed the wallet decision against the plan + field evidence
+and APPROVED it. This supersedes the Option A recommendation below.
+
+- ProxyPolicy was evaluated and REJECTED. Per the approved wallet
+  decision (D2 deliberate removal), native authz IS the enforcement:
+  owner MsgGrant (SendAuthorization allow_list, StakeAuthorization
+  allow_list, GenericAuthorization for withdraw rewards + MsgVote) and
+  MsgRevoke to stop — all ordinary messages QoreX allows, chain-enforced
+  (proven in probes_r3b). There is NO contract gate to restore, and no
+  contract is presented as the enforcement in copy or UI.
+- The contract code in `contracts/ProxyPolicy.sol` is an
+  evaluated-and-rejected alternative: built, NOT deployed, NOT part of
+  the product. It is kept, not deleted, as the record of the evaluation.
+- Honest standing: **Tech 20 / v2 84 (tie) BY DESIGN**. The contract point
+  is not recovered, and is not recoverable by a contract under this
+  decision. The path to 85+ is the other flip conditions — real votes on
+  natural proposals, real outside users, the refusal campaign — not a
+  contract.
+- Owner flow (target, AFTER the gate): QoreX Pattern B — connect QoreX,
+  write policy in plain sentences, page shows exact grants, QoreX signs
+  one MsgGrant batch, agent feed shows each action, "Stop" signs
+  MsgRevoke, next attempt refused on chain. Agent: hybrid ML-DSA-87
+  account in the owner's local MCP server — no browser, no QoreX.
+- **GATE (mandatory before building the wallet flow):** one live probe of
+  signArbitrary from the REAL QoreX extension on testnet, signature
+  verified by the deployed contract, tx hash recorded. The parent runs
+  this in the user's Chrome (it needs the real extension). The QoreX
+  connect/signing flow is NOT built until the gate is done and recorded.
+
 ## The gap
 
 File 25 scored Regent v2 at 84, TIES −1: the ProxyPolicy contract was REMOVED
@@ -54,9 +90,12 @@ point on the same basis the judges already accepted.
 - `docs/TECH_POINT.md` updated with the deployment address and the judges'
   sign-off.
 
-## Decision
+## Decision (SUPERSEDED 2026-11-29 — see the approved decision above)
 
-**Option A is the recovery path. The contract is BUILT (see "Status" below)
+Superseded by the approved wallet decision above. Kept for the record of
+what was evaluated; Option A is NOT the recovery path.
+
+**Option A is the recovery path. The contract is BUILT (see \"Status\" below)
 but NOT YET DEPLOYED**: deployment is blocked on funding (all team accounts
 at 0 uqor; faucet claims pending via the coordinator). Until the contract is
 deployed AND the first owner-signed anchor is mined and verified, Regent
@@ -67,7 +106,7 @@ If the coordinator declines Option A, the fallback is to ship at Tech 20
 and say so in the README (the grants + signed log + reverify are the
 enforcement story as scored), not to invent a replacement primitive.
 
-## Status: contract built, NOT yet deployed (2026-11-29)
+## Status: contract built, evaluated and REJECTED — NOT deployed (2026-11-29)
 
 ### What was built
 
