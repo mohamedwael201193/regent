@@ -5,6 +5,13 @@ import { fetchTx } from '../lib/chain';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { parseLog, verifyEntry, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
+// The signed fixture is bundled as text and parsed synchronously for the
+// first paint (J2-R3-B7): the feed used to mount empty, fetch the fixture
+// over the network, and flash "These 0 decisions" + "Loading the signed
+// log…" for ~2–8 s. Now all 24 cards exist on the first paint; the
+// signatures still verify asynchronously in the browser, and the live log
+// (when it lands) swaps in over the top.
+import fixtureRaw from '../../public/log-fixture.jsonl?raw';
 
 const LOG_URL = import.meta.env.VITE_REGENT_LOG_URL as string | undefined;
 
@@ -12,7 +19,14 @@ type Filter = 'all' | 'pay' | 'stake' | 'vote' | 'refused' | 'flagged';
 
 export function Agent() {
   const { data } = useSnapshot();
-  const [entries, setEntries] = useState<LogEntry[]>([]);
+  // Paint the fixture FIRST, synchronously — never an empty feed.
+  const [entries, setEntries] = useState<LogEntry[]>(() => {
+    try {
+      return parseLog(fixtureRaw);
+    } catch {
+      return [];
+    }
+  });
   const [statuses, setStatuses] = useState<Record<string, { status: VerifyStatus; detail: string }>>({});
   const [memos, setMemos] = useState<Record<string, { memo: string; matches: boolean | null }>>({});
   const [filter, setFilter] = useState<Filter>('all');
@@ -37,6 +51,9 @@ export function Agent() {
     setTampered(true);
   };
 
+  // Fetch the log URL (live when configured, else the same fixture file).
+  // The fixture is already painted; swap only when the fetched log
+  // actually differs — the live log, when it lands, replaces the feed.
   useEffect(() => {
     let alive = true;
     const load = async () => {
@@ -44,27 +61,14 @@ export function Agent() {
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('log fetch failed');
-        const parsed = parseLog(await res.text());
+        const text = await res.text();
         if (!alive) return;
-        setEntries(parsed);
         setLogSource(LOG_URL ? 'live' : 'fixture');
-        // verify in the browser, entry by entry, with a live count
-        setVerifying(true);
-        setVerifiedSoFar(0);
-        let prev = '0'.repeat(64);
-        const next: Record<string, { status: VerifyStatus; detail: string }> = {};
-        for (let idx = 0; idx < parsed.length; idx++) {
-          const e = parsed[idx]!;
-          next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX, idx);
-          prev = e.hash;
-          if (alive) setVerifiedSoFar(idx + 1);
-        }
-        if (alive) {
-          setStatuses(next);
-          setVerifying(false);
+        if (text.trim() !== fixtureRaw.trim()) {
+          setEntries(parseLog(text));
         }
       } catch {
-        if (alive) setEntries([]);
+        // Keep the synchronously-painted fixture.
       }
     };
     load();
@@ -72,6 +76,32 @@ export function Agent() {
       alive = false;
     };
   }, []);
+
+  // Verify in the browser, entry by entry, with a live count — over
+  // whatever entries are currently painted (fixture first, live later).
+  useEffect(() => {
+    let alive = true;
+    const verify = async (list: LogEntry[]) => {
+      setVerifying(true);
+      setVerifiedSoFar(0);
+      let prev = '0'.repeat(64);
+      const next: Record<string, { status: VerifyStatus; detail: string }> = {};
+      for (let idx = 0; idx < list.length; idx++) {
+        const e = list[idx]!;
+        next[e.id] = await verifyEntry(e, prev, FIXTURE_PUBLIC_KEY_HEX, idx);
+        prev = e.hash;
+        if (alive) setVerifiedSoFar(idx + 1);
+      }
+      if (alive) {
+        setStatuses(next);
+        setVerifying(false);
+      }
+    };
+    void verify(entries);
+    return () => {
+      alive = false;
+    };
+  }, [entries]);
 
   // read the on-chain memo back for entries with a tx hash
   useEffect(() => {
@@ -132,7 +162,7 @@ export function Agent() {
         <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />
         <span style={{ fontSize: 14, color: '#3d434c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flex: '1 1 auto' }}>
           {entries.length === 0
-            ? 'Loading the signed log…'
+            ? 'No decisions in the log yet.'
             : verifying
               ? `Verifying signatures… ${verifiedSoFar} of ${entries.length}`
               : `${verifiedCount} of ${entries.length} signatures verified`}
@@ -141,7 +171,7 @@ export function Agent() {
       <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
         agent {FIXTURE_AGENT.slice(0, 14)}… · verified in this browser, not by a server
       </div>
-      {logSource === 'fixture' && (
+      {logSource === 'fixture' && entries.length > 0 && (
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
           These {entries.length} decisions are a signed fixture: real ML-DSA-87 signatures under a
           throwaway key, so the verification pipeline can be checked end to end. The live
