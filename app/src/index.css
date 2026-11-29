@@ -47,7 +47,13 @@ body {
   font-family: Inter, system-ui, sans-serif;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* J2-R5-D1: `hidden` — not `clip` — made body a scroll container, which
+     breaks `position: sticky` for descendants: the #story pin never
+     engaged and the section's second half rendered as a full viewport of
+     blank paper (sticky-inner top −305 @scrollY 1700, −805 @2200). `clip`
+     keeps the J2-R3-B6 no-horizontal-scroll intent (html already clips)
+     without creating a scroll container, so sticky works again. */
+  overflow-x: clip;
 }
 
 ::selection {
