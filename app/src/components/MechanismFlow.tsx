@@ -3,7 +3,7 @@
 // The mechanism in four steps, every value real:
 //   Grant     — the owner writes the policy; its hash rides the grant memo.
 //   Decision  — the agent decides inside the grants and hashes the why.
-//   Signature — the decision is signed ML-DSA-87 (+ secp256k1): 4,629 bytes.
+//   Signature — the decision is signed ML-DSA-87 (+ secp256k1): 4,627 bytes.
 //   Anchor    — the hash rides the memo of the recorded grant transaction.
 // The connectors are real SVGs: the line draws itself in on load
 // (stroke-dashoffset), and a pulse dot travels along it forever. Reduced
@@ -24,7 +24,7 @@ const STEPS = [
   {
     n: '3',
     title: 'Signature',
-    value: '4,629 bytes',
+    value: '4,627 bytes',
     note: 'ML-DSA-87 + secp256k1 sign the decision. No key leaves the agent.',
   },
   {

@@ -54,6 +54,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-right: 6px;
   border: 1px solid rgba(11, 15, 20, 0.18);
   border-radius: 999px;
   padding: 2px 9px;
@@ -349,6 +350,45 @@ body {
   font-weight: 800;
   line-height: 1.08;
 }
+/* Hero H1 only (Visual world 2026-11-29): HUGE centred type over the rings.
+   54px floor keeps it huge on phones; 108px cap on wide screens. */
+.rg-rise--h1.rg-rise--hero {
+  font-size: clamp(54px, 9.5vw, 108px);
+  line-height: 1.02;
+}
+/* ---- two-column hero (harsh review R1) ---- */
+/* Desktop: type left, rings + seal right, so the whole mosaic is visible
+   above the fold at 1920x842. Phones: stacked and centred. */
+.rg-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.rg-hero-copy {
+  text-align: center;
+}
+.rg-hero-sub {
+  margin: 20px auto 0;
+}
+.rg-hero-cta-row {
+  justify-content: center;
+}
+@media (min-width: 960px) {
+  .rg-hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    gap: 48px;
+  }
+  .rg-hero-copy {
+    text-align: left;
+  }
+  .rg-hero-sub {
+    margin-left: 0;
+  }
+  .rg-hero-cta-row {
+    justify-content: flex-start;
+  }
+}
 .rg-rise--h2 {
   font-size: clamp(28px, 4vw, 34px);
   font-weight: 800;
@@ -385,9 +425,10 @@ body {
   border-radius: 4px;
 }
 /* Anchored sections and the main landmark must not hide under the fixed
-   header when jumped to by keyboard or anchor (focus-not-obscured). */
+   header when jumped to by keyboard or anchor (focus-not-obscured). 140px:
+   the floating pill nav covers headings at 96px (harsh review R1). */
 :where(section, footer, main)[id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 140px;
 }
 /* ---- mechanism flow (hero diagram) ---- */
 /* The connector line draws itself in on load; the pulse dot travels it

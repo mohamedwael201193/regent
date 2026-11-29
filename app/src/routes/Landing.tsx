@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
+import { MandateRings } from '../components/MandateRings';
 import { MechanismFlow } from '../components/MechanismFlow';
 import { Nav } from '../components/Nav';
 import { SealField } from '../components/SealField';
@@ -74,7 +75,7 @@ function Shatter() {
           <div className="rg-card rg-card--ok" style={{ padding: 28, minHeight: 260 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>The hybrid mandate</h3>
             <p style={{ color: '#3d434c', fontSize: 15, margin: '0 0 18px', lineHeight: 1.6 }}>
-              The agent's own key is ML-DSA-87. Every action carries a 4,629-byte hybrid
+              The agent's own key is ML-DSA-87. Every action carries a 4,627-byte ML-DSA-87
               signature the chain verifies — and the grants cap what the key can ever do.
             </p>
             <div className="rg-mono" style={{ fontSize: 13, lineHeight: 2, overflowWrap: 'anywhere' }}>
@@ -183,7 +184,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
 }
 
 export function Landing() {
-  const { data, tag, updatedAt } = useSnapshot();
+  const { data, reverifiedAt } = useSnapshot();
   const claims = data?.claims ?? [];
   const storyRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: storyRef, offset: ['start start', 'end end'] });
@@ -197,21 +198,29 @@ export function Landing() {
     <div>
       <Nav />
       <main id="main" tabIndex={-1}>
-      {/* 1 · Artefact hero — the generated paper backdrop (hero-bg.webp,
-          text-free, palette-locked) replaces the lattice here; the paper
-          colour underneath means the hero is never an empty ground. */}
-      <header id="top" style={{ position: 'relative', padding: '130px var(--rg-gut) 60px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-bg.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 40, alignItems: 'center' }}>
-          <div>
-            <Rise as="h1" text="Give your AI a mandate, not your key." className="" />
-            <p style={{ fontSize: 19, lineHeight: 1.6, color: '#3d434c', maxWidth: 540, marginTop: 20 }}>
+      {/* 1 · Artefact hero — "The Four Rings" (design/IDENTITY_BRIEF.md,
+          Visual world 2026-11-29). Two columns on desktop so the whole
+          mosaic — seal + rings — is visible above the fold at 1920×842:
+          type left, rings + seal right. Stacked and centred on phones.
+          The rings are stipple drawn live from the real grant/refusal
+          bytes, the Mandate Seal (the key) at their centre, huge type.
+          No generated raster imagery: the rings + seal ARE the hero,
+          drawn from real data on every load, so it is never bare. */}
+      <header id="top" style={{ position: 'relative', padding: '104px var(--rg-gut) 56px', overflow: 'hidden', backgroundColor: '#F6F4EF' }}>
+        <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <div className="rg-hero-copy">
+            <p className="rg-mono" style={{ fontSize: 12, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
+              ML-DSA-87 · 4 GRANTS · CHAIN-ENFORCED
+            </p>
+            <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
+            <p className="rg-hero-sub" style={{ fontSize: 19, lineHeight: 1.6, color: '#3d434c', maxWidth: 620 }}>
               Regent is an AI agent with its own post-quantum key. It pays your bills,
               compounds your staking and votes in governance for you — and cannot do
               anything your chain-enforced grants do not allow, even if its key is stolen.
               The seal is built from the real grant and refusal transactions: every cell,
               one byte. Hover a cell to inspect it.
             </p>
-            <div style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+            <div className="rg-hero-cta-row" style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
               <Magnetic>
                 <Link className="rg-btn rg-btn--primary" to="/owner">
                   <span>Open the owner console</span>
@@ -226,23 +235,44 @@ export function Landing() {
               </Magnetic>
             </div>
             <p className="rg-mono" style={{ fontSize: 13, color: '#6b7280', marginTop: 22 }}>
-              <Tag kind={tag} title={tag === 'LIVE' ? `Chain reachable at ${updatedAt}` : 'Snapshot captured 29 Nov 2026; live chain read upgrades this tag'} />{' '}
-              Diana testnet · chain qorechain-diana · test QOR has no value
+              <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-verified live against the chain" />{' '}
+              Recorded 29 Nov 2026
+              {reverifiedAt ? ` · re-verified live ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
+              testnet · chain qorechain-diana · test QOR has no value
             </p>
           </div>
-          <div>
-            <SealField className="" />
+          <div className="rg-hero-art">
+            <MandateRings>
+              <SealField className="" />
+            </MandateRings>
+            <p className="rg-mono" style={{ fontSize: 12, lineHeight: 1.7, color: '#6b7280', margin: '14px 0 0', textAlign: 'center' }}>
+              Four rings — one per granted permission:{' '}
+              <strong style={{ color: '#5B3DF5' }}>PAY</strong> · STAKE · CLAIM · VOTE — each
+              drawn from the grant's own bytes. Cell shade = byte value:{' '}
+              <span style={{ color: '#5B3DF5' }}>■ ≥E0</span> ·{' '}
+              <span style={{ color: '#3a3f47' }}>■ ≥A0</span> ·{' '}
+              <span style={{ color: '#14181d' }}>■ ≥60</span> ·{' '}
+              <span style={{ color: '#6b7280' }}>■ &lt;60</span>
+            </p>
           </div>
         </div>
-        <MechanismFlow />
       </header>
+
+      {/* Mechanism flow — the hero's second anchor, below the fold line.
+          Same geometry as the header (outer gutter + centred 1200px) so
+          the flow's left edge aligns with the hero grid's at every width. */}
+      <div style={{ padding: '0 var(--rg-gut)' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <MechanismFlow />
+        </div>
+      </div>
 
       {/* 2 · Big-number strip */}
       <section style={{ borderTop: '1px solid rgba(11,15,20,.12)', borderBottom: '1px solid rgba(11,15,20,.12)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 1, background: 'rgba(11,15,20,.12)' }}>
           {[
-            { to: data?.numbers.hybridSignatureBytes ?? 4629, label: 'bytes in one hybrid signature (ML-DSA-87 + secp256k1)', tag: 'RECORDED' as const },
-            { to: 5, label: 'QOR total payment budget in the live mandate', tag: 'RECORDED' as const },
+            { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
+            { to: 5, label: 'QOR payment budget — pay only (staking is capped separately at 20 QOR)', tag: 'RECORDED' as const },
             { to: 0, label: 'QOR that can ever reach an address outside the list', tag: 'RECORDED' as const },
             { to: 4, label: 'grants: pay, stake, claim, vote — one tap to grant, one to revoke', tag: 'RECORDED' as const },
           ].map((s) => (
@@ -270,7 +300,7 @@ export function Landing() {
               <div style={{ position: 'relative', paddingLeft: 20 }}>
                 <motion.div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, background: '#5B3DF5', transformOrigin: 'top', scaleY: bar }} />
                 {STORY_STEPS.map(([h, p], i) => (
-                  <motion.div key={h} animate={{ opacity: i === step ? 1 : 0.28 }} style={{ padding: '14px 0' }}>
+                  <motion.div key={h} animate={{ opacity: i === step ? 1 : 0.78 }} style={{ padding: '14px 0' }}>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
                       <span className="rg-mono" style={{ color: '#5B3DF5', fontWeight: 700 }}>{i + 1}</span>
                       <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{h}</h3>
@@ -303,7 +333,7 @@ export function Landing() {
                 <div className="rg-card rg-card--regent" style={{ padding: 24 }}>
                   <h3 style={{ margin: '0 0 12px' }}>Let Regent act</h3>
                   <p style={{ lineHeight: 1.6, color: '#3d434c' }}>
-                    Regent may send up to <strong>5 QOR in total</strong> to <strong>Rent, Alice</strong> until{' '}
+                    Regent may send up to <strong>5 QOR in total</strong> to <strong>Rent</strong> until{' '}
                     <strong>17 Dec 00:00 UTC</strong>. Regent may stake up to <strong>20 QOR</strong> with{' '}
                     <strong>Graviton</strong>. One hybrid-signed transaction, four grants.
                   </p>
@@ -396,16 +426,21 @@ export function Landing() {
           <div>
             <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Check it yourself</h2>
             {[
-              'Open /agent: every decision carries a browser-verified ML-DSA signature.',
-              'Open /judges: re-check any claim against the live chain.',
-              'Open /lab: fire a forbidden transfer and watch the chain refuse it.',
-              'Run node scripts/reverify.mjs and compare the verdicts.',
-            ].map((t) => (
-              <div key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0' }}>
+              { to: '/agent', text: 'every decision carries a browser-verified ML-DSA signature.' },
+              { to: '/judges', text: 're-check any claim against the live chain.' },
+              { to: '/lab', text: 'fire a forbidden transfer and watch the chain refuse it.' },
+            ].map(({ to, text }) => (
+              <div key={to} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0' }}>
                 <SvgCheck on />
-                <p style={{ margin: 0, lineHeight: 1.55 }}>{t}</p>
+                <p style={{ margin: 0, lineHeight: 1.55 }}>
+                  Open <Link to={to}>{to}</Link>: {text}
+                </p>
               </div>
             ))}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0' }}>
+              <SvgCheck on />
+              <p style={{ margin: 0, lineHeight: 1.55 }}>Run <code className="rg-mono">node scripts/reverify.mjs</code> and compare the verdicts.</p>
+            </div>
           </div>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 24 }}>
             <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 10 }}>receipt · reverify</div>
@@ -445,7 +480,7 @@ post-revoke     9E61D0B3…  code 4 · refused
                   ['Pay approved payees', '5 QOR total, listed payees only', 'SendAuthorization allow_list'],
                   ['Stake', '20 QOR total, listed validators only', 'StakeAuthorization allow_list'],
                   ['Claim rewards', 'Rewards go to your own withdraw address', 'MsgSetWithdrawAddress never granted'],
-                  ['Vote in governance', 'YES / NO / ABSTAIN; NO_WITH_VETO only if the policy allows', 'GenericAuthorization + server rule'],
+                  ['Vote in governance', 'YES / NO / ABSTAIN only — never NO_WITH_VETO (policy G4)', 'GenericAuthorization + server rule'],
                   ['Undelegate, redelegate, IBC, EVM calls', 'Never granted', 'Compiler denylist + AuthzLimiter'],
                 ].map(([a, b, c]) => (
                   <tr key={a} style={{ borderBottom: '1px solid rgba(11,15,20,.12)' }}>

@@ -23,16 +23,16 @@ export function Count({
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const still = useReducedMotion();
-  const [val, setVal] = useState(still ? to : 0);
+  // NEVER lead with zeroes (harsh review R1): the final value is painted
+  // first. The count-up used to start at 0 and read 0,0,0,0 in the DOM on
+  // first paint. Now the value starts at `to`; the animation, if any, runs
+  // from 90% of `to` after paint, never from 0.
+  const [val, setVal] = useState(to);
   useEffect(() => {
-    if (!seen) return;
-    if (still) {
-      setVal(to);
-      return;
-    }
-    const controls = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: setVal });
+    if (!seen || still) return;
+    const controls = animate(to * 0.9, to, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: setVal });
     return () => controls.stop();
-  }, [seen, to, still]);
+  }, [seen, still, to]);
   return (
     <span ref={ref} className={className}>
       {format(val)}

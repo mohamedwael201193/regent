@@ -18,6 +18,11 @@ export interface LiveState {
   source: 'live' | 'snapshot';
   tag: TagKind;
   updatedAt: string;
+  /** When the Render feed last re-verified the claims live (null = never).
+   *  The data itself is always RECORDED proofs — re-verified, never "live"
+   *  usage (harsh review R1: a "Live" pill next to "Recorded" tags plus a
+   *  footnote saying recorded proofs is self-contradictory). */
+  reverifiedAt: string | null;
 }
 
 const FALLBACK: Snapshot = {
@@ -25,8 +30,8 @@ const FALLBACK: Snapshot = {
   chain: { chainId: 'qorechain-diana', evmId: 9800, explorer: 'https://explore.qore.network/tx/', rest: 'https://api-testnet.qore.host' },
   claims: [],
   grants: [],
-  numbers: { hybridSignatureBytes: 4629, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
-  stats: { claimsRecorded: 10, refusalsRecorded: 4, outsidePayees: 0, outsideAttackers: 0 },
+  numbers: { hybridSignatureBytes: 4627, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
+  stats: { claimsRecorded: 10, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
   source: 'Built-in fallback. snapshot.json failed to load.',
 };
 
@@ -40,6 +45,7 @@ export function useSnapshot(): LiveState {
   const [data, setData] = useState<Snapshot | null>(bundledSnapshot as Snapshot);
   const [live, setLive] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(new Date().toISOString());
+  const [reverifiedAt, setReverifiedAt] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -67,7 +73,10 @@ export function useSnapshot(): LiveState {
                 label: c.label,
                 code: c.code,
                 memo: c.memo ?? '',
-                rawLog: c.rawLog ?? '',
+                // Prefer the verbatim on-chain raw log: the bundled
+                // snapshot's refusal logs are truncated substrings
+                // ("cannot send to qor1... address") that read as typos.
+                rawLog: c.onChainRawLog ?? c.rawLog ?? '',
                 recorded: c.recorded,
                 verified: c.verified,
                 height: c.height,
@@ -77,6 +86,7 @@ export function useSnapshot(): LiveState {
           : prev,
       );
       setLive(true);
+      setReverifiedAt(feed.verifiedAt ?? new Date().toISOString());
       setUpdatedAt(new Date().toISOString());
     });
     const poll = async () => {
@@ -102,5 +112,8 @@ export function useSnapshot(): LiveState {
     };
   }, []);
 
-  return { data, source: live ? 'live' : 'snapshot', tag: live ? 'LIVE' : 'SNAPSHOT', updatedAt };
+  // The tag is ALWAYS RECORDED: the numbers are recorded proofs from the
+  // 29 Nov 2026 snapshot. The live feed re-verifies them (reverifiedAt),
+  // it does not turn them into live usage figures.
+  return { data, source: live ? 'live' : 'snapshot', tag: 'RECORDED', updatedAt, reverifiedAt };
 }

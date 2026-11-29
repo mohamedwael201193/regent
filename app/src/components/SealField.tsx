@@ -1,12 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { useScroll } from 'framer-motion';
 
 /**
  * The Mandate Seal. A square seal whose cells are bytes rooted in two real
  * recorded transactions: the owner grant tx and the stranger-refusal tx.
  * Bytes are derived by hashing the two hashes (deterministic, real-rooted).
  * The centre is cut as a key silhouette — the permissioned key.
- * Hover inspects a byte's exact hex; scrolling scatters the cells.
+ * Hover inspects a byte's exact hex. The seal NEVER moves on scroll: an
+ * earlier scroll-scatter transform sheared the mosaic diagonally as the
+ * page scrolled (cells staggered, gaps widened, a diagonal tail below the
+ * fold) and the tooltip tracked the unscattered cell, so it sat ~250 px
+ * from the cursor. The scatter lives in the Shatter section now; the hero
+ * seal is pinned and stable.
+ *
+ * Hover-flicker fix (2026-11-29, user-reported): hover used to be React
+ * state in this canvas effect's dependency list, so EVERY cell crossing
+ * tore the effect down, cleared the canvas (setting cv.width) and replayed
+ * the 1.1 s fly-in from alpha 0 — the whole grid vanished on fast sweeps
+ * (probe: nonZero 0 mid-sweep) while the DOM tooltip stayed. Now the hover
+ * lives in a ref the draw loop reads each frame; the effect depends only on
+ * [bytes], so the canvas, the rAF loop and the settled cache survive hover
+ * untouched. The tooltip is separate state that re-renders the div only.
+ *
+ * Balance fix (same day): `cell` used to be captured once at effect time,
+ * so after the initial 300 → 400 resize the grid still drew at 15 px pitch
+ * inside a 400 px canvas — a 100 px empty band right + bottom, figure
+ * off-centre. The cell size is now derived from the live canvas size on
+ * every draw, so the grid always fills its frame.
  */
 const GRANT_HASH = '77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B';
 const REFUSAL_HASH = 'DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423';
@@ -31,24 +50,40 @@ async function deriveBytes(count: number): Promise<Uint8Array> {
   return out;
 }
 
-/** Key silhouette: bow circle + shaft + two teeth. True = cell is part of the key (left empty). */
+/** The seal is ROUND (a seal, not a block): cells outside the disc are left
+ * empty, so the figure reads as one deliberate disc with a key cut from it. */
+function isSeal(col: number, row: number): boolean {
+  const dx = col - 9.5;
+  const dy = row - 9.5;
+  return dx * dx + dy * dy <= 9.5 * 9.5;
+}
+
+/** Key silhouette, bold enough to read at a glance: round bow + wide shaft
+ * + two teeth. True = cell is part of the key (left empty). */
 function isKey(col: number, row: number): boolean {
   const dx = col - 9.5;
   const dy = row - 4.5;
-  if (dx * dx + dy * dy <= 3.4 * 3.4) return true; // bow
-  if (col >= 9 && col <= 10 && row >= 8 && row <= 17) return true; // shaft
-  if (row === 13 && col >= 11 && col <= 13) return true; // tooth 1
-  if (row === 16 && col >= 11 && col <= 12) return true; // tooth 2
+  if (dx * dx + dy * dy <= 3.8 * 3.8) return true; // bow
+  if (col >= 8 && col <= 11 && row >= 8 && row <= 17) return true; // shaft
+  if (row === 13 && col >= 12 && col <= 14) return true; // tooth 1
+  if (row === 16 && col >= 12 && col <= 13) return true; // tooth 2
   return false;
 }
 
 export function SealField({ className }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hover, setHover] = useState<{ i: number; hex: string; x: number; y: number } | null>(null);
+  // Tooltip state only — re-renders the tooltip div, never the canvas.
+  const [tip, setTip] = useState<{ i: number; hex: string; x: number; y: number } | null>(null);
+  // Hover cell for the DRAW loop: a ref, so moving across cells never
+  // re-runs the canvas effect, never clears the canvas, never restarts
+  // the entry animation.
+  const hoverRef = useRef<number | null>(null);
+  const tipRef = useRef<number | null>(null);
+  // Last pointer type seen: touch taps fire pointerleave on touch-end,
+  // which must NOT clear the tap readout (onLeave checks this).
+  const lastPointerTypeRef = useRef<string | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
-  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end start'] });
-  const progressRef = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -60,13 +95,9 @@ export function SealField({ className }: { className?: string }) {
     };
   }, []);
 
-  useEffect(() => {
-    const unsub = scrollYProgress.on('change', (v) => {
-      progressRef.current = v;
-    });
-    return unsub;
-  }, [scrollYProgress]);
-
+  // The canvas effect depends ONLY on [bytes]. Hover is read through a ref
+  // inside the loop — nothing about it can tear the canvas down. There is
+  // NO scroll transform here: the seal is pinned (see the header comment).
   useEffect(() => {
     if (!bytes) return;
     const cv = canvasRef.current;
@@ -78,7 +109,11 @@ export function SealField({ className }: { className?: string }) {
     let raf = 0;
     let visible = true;
     let settled: HTMLCanvasElement | null = null;
+    let entered = false;
     const t0 = performance.now();
+    // Live canvas size (a ref, not a captured const): the grid must fill
+    // the frame after ANY resize, not just the size at mount.
+    const sizeRef = { s: 0 };
     const size = () => {
       const r = cv.parentElement!.getBoundingClientRect();
       const s = Math.min(r.width, r.height);
@@ -87,18 +122,22 @@ export function SealField({ className }: { className?: string }) {
       cv.style.width = `${s}px`;
       cv.style.height = `${s}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sizeRef.s = s;
       return s;
     };
-    let S = size();
-    const cell = S / COLS;
-    const cx = S / 2;
-    const cy = S / 2;
+    size();
 
     const draw = (now: number) => {
-      const t = Math.min(1, (now - t0) / 1100);
+      const S = sizeRef.s;
+      if (S < 20) return;
+      const cell = S / COLS;
+      const cx = S / 2;
+      const cy = S / 2;
+      const t = entered ? 1 : Math.min(1, (now - t0) / 1100);
       const ease = 1 - Math.pow(1 - t, 4);
-      const scatter = progressRef.current;
-      if (settled && t >= 1 && scatter === 0 && !hover) {
+      if (t >= 1) entered = true;
+      const hover = hoverRef.current;
+      if (settled && t >= 1 && hover === null) {
         ctx.clearRect(0, 0, S, S);
         ctx.drawImage(settled, 0, 0, S, S);
         return;
@@ -107,18 +146,17 @@ export function SealField({ className }: { className?: string }) {
       for (let row = 0; row < ROWS; row++) {
         for (let col = 0; col < COLS; col++) {
           const i = row * COLS + col;
-          if (isKey(col, row)) continue;
+          if (!isSeal(col, row) || isKey(col, row)) continue;
           const b = bytes[i];
           const x0 = col * cell;
           const y0 = row * cell;
           const dx = x0 + cell / 2 - cx;
           const dy = y0 + cell / 2 - cy;
-          const dist = Math.hypot(dx, dy) || 1;
           const fly = (1 - ease) * 90;
           const ang = Math.atan2(dy, dx);
-          const sx = dx + Math.cos(ang) * fly + (dx / dist) * scatter * 220;
-          const sy = dy + Math.sin(ang) * fly + (dy / dist) * scatter * 220;
-          const alpha = ease * (1 - scatter * 0.55);
+          const sx = dx + Math.cos(ang) * fly;
+          const sy = dy + Math.sin(ang) * fly;
+          const alpha = ease;
           const pad = cell * 0.14;
           const s = cell - pad * 2;
           ctx.globalAlpha = Math.max(0, alpha);
@@ -126,7 +164,7 @@ export function SealField({ className }: { className?: string }) {
           else if (b >= 160) ctx.fillStyle = '#3a3f47';
           else if (b >= 96) ctx.fillStyle = '#14181d';
           else ctx.fillStyle = '#6b7280';
-          if (hover && hover.i === i) {
+          if (hover === i) {
             ctx.fillStyle = '#D6453D';
             ctx.fillRect(cx + sx - s / 2 - 2, cy + sy - s / 2 - 2, s + 4, s + 4);
           } else {
@@ -135,7 +173,7 @@ export function SealField({ className }: { className?: string }) {
         }
       }
       ctx.globalAlpha = 1;
-      if (t >= 1 && scatter === 0 && !hover && !settled) {
+      if (t >= 1 && hover === null && !settled) {
         settled = document.createElement('canvas');
         settled.width = cv.width;
         settled.height = cv.height;
@@ -146,12 +184,12 @@ export function SealField({ className }: { className?: string }) {
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       if (!visible || document.hidden) return;
-      if (touch && now - (loop as unknown as { last?: number }).last! < 33 && progressRef.current === 0) return;
+      if (touch && now - (loop as unknown as { last?: number }).last! < 33) return;
       (loop as unknown as { last?: number }).last = now;
       draw(now);
     };
     const ro = new ResizeObserver(() => {
-      S = size();
+      size();
       settled = null;
       if (still) draw(performance.now());
     });
@@ -170,32 +208,92 @@ export function SealField({ className }: { className?: string }) {
       ro.disconnect();
       io.disconnect();
     };
-  }, [bytes, hover]);
+  }, [bytes]);
 
   const onMove = (e: React.PointerEvent) => {
+    updateFromPoint(e.clientX, e.clientY, e.pointerType);
+  };
+
+  // Touch has no hover: a tap inspects the tapped cell (same readout), then
+  // the tooltip clears itself after 2.5 s so it never looks stuck.
+  const touchClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'touch') return;
+    updateFromPoint(e.clientX, e.clientY, e.pointerType);
+    if (touchClearRef.current) clearTimeout(touchClearRef.current);
+    touchClearRef.current = setTimeout(() => {
+      hoverRef.current = null;
+      tipRef.current = null;
+      setTip(null);
+    }, 2500);
+  };
+
+  const updateFromPoint = (clientX: number, clientY: number, pointerType: string) => {
+    lastPointerTypeRef.current = pointerType;
     if (!bytes || !canvasRef.current) return;
     const r = canvasRef.current.getBoundingClientRect();
     const s = Math.min(r.width, r.height);
-    const col = Math.floor(((e.clientX - r.left) / s) * COLS);
-    const row = Math.floor(((e.clientY - r.top) / s) * ROWS);
+    const col = Math.floor(((clientX - r.left) / s) * COLS);
+    const row = Math.floor(((clientY - r.top) / s) * ROWS);
     if (col < 0 || col >= COLS || row < 0 || row >= ROWS) {
-      setHover(null);
+      hoverRef.current = null;
+      if (tipRef.current !== null) {
+        tipRef.current = null;
+        setTip(null);
+      }
       return;
     }
     const i = row * COLS + col;
-    setHover({ i, hex: bytes[i].toString(16).toUpperCase().padStart(2, '0'), x: e.clientX - r.left, y: e.clientY - r.top });
+    // Hovering blank space — the key cutout or outside the round seal —
+    // inspects nothing: clear the highlight AND the tooltip. A stale
+    // readout over the void (the reported byte #190 over empty space) is
+    // worse than no readout.
+    if (!isSeal(col, row) || isKey(col, row)) {
+      hoverRef.current = null;
+      if (tipRef.current !== null) {
+        tipRef.current = null;
+        setTip(null);
+      }
+      return;
+    }
+    hoverRef.current = i;
+    // Only the tooltip re-renders, and only when the cell actually changes.
+    if (tipRef.current !== i) {
+      tipRef.current = i;
+      setTip({ i, hex: bytes[i].toString(16).toUpperCase().padStart(2, '0'), x: clientX - r.left, y: clientY - r.top });
+    } else if (pointerType !== 'touch') {
+      // Same cell, mouse still moving: keep the tooltip glued to the cursor
+      // without a re-render storm — update position via state only when the
+      // cell changes; the tooltip is small and pointer-events-none.
+      setTip((prev) =>
+        prev && Math.abs(prev.x - (clientX - r.left)) > 24
+          ? { ...prev, x: clientX - r.left, y: clientY - r.top }
+          : prev,
+      );
+    }
+  };
+
+  const onLeave = () => {
+    // After a touch tap Chromium fires pointerleave when the touch ends —
+    // clearing here would erase the tap readout before anyone reads it.
+    // Touch tooltips are cleared by the 2.5 s timeout in onDown instead.
+    if (lastPointerTypeRef.current === 'touch') return;
+    hoverRef.current = null;
+    tipRef.current = null;
+    setTip(null);
   };
 
   return (
     <div ref={wrapRef} className={className} style={{ position: 'relative', aspectRatio: '1 / 1' }}>
-      <canvas ref={canvasRef} onPointerMove={onMove} onPointerLeave={() => setHover(null)} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
-      {hover && (
+      <canvas ref={canvasRef} onPointerMove={onMove} onPointerDown={onDown} onPointerLeave={onLeave} style={{ display: 'block', margin: '0 auto', width: '100%', height: '100%' }} aria-hidden />
+      {tip && (
         <div
+          data-seal-tip
           className="rg-mono"
           style={{
             position: 'absolute',
-            left: Math.min(hover.x + 12, 220),
-            top: Math.max(hover.y - 12, 8),
+            left: Math.min(tip.x + 12, 220),
+            top: Math.max(tip.y - 12, 8),
             background: '#0B0F14',
             color: '#F6F4EF',
             fontSize: 12,
@@ -205,7 +303,7 @@ export function SealField({ className }: { className?: string }) {
             whiteSpace: 'nowrap',
           }}
         >
-          byte #{hover.i} · 0x{hover.hex}
+          byte #{tip.i} · 0x{tip.hex}
         </div>
       )}
     </div>

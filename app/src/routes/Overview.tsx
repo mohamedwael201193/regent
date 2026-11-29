@@ -100,11 +100,11 @@ export function Overview() {
             <Tag kind="RECORDED" />
           </div>
           <p className="rg-nums" style={{ fontSize: 40, fontWeight: 800, margin: '14px 0 4px' }}>
-            <Count to={4629} /> B
+            <Count to={4627} /> B
           </p>
           <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
-            Hybrid signature on every agent action (ML-DSA-87 + secp256k1), verified by
-            consensus. A classical-only key signs nothing from a registered account.
+            ML-DSA-87 signature on every agent action (hybrid-signed with
+            secp256k1), verified by consensus. A classical-only key signs nothing from a registered account.
           </p>
           <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/agent" style={{ marginTop: 14 }}>
             Verify a signature →

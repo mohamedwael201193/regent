@@ -12,6 +12,8 @@ The hero artefact is built from real bytes: the grant transaction hash
 transaction hash `DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423`
 (Recorded, Diana testnet). Every cell of the hero seal is one byte of those hashes;
 hovering a cell shows its exact byte offset and hex. Nothing decorative is invented.
+The ML-DSA-87 signature is 4,627 bytes (NIST FIPS 204; explorer-verified
+2026-11-29 — the build plan's 4,629 figure is corrected here).
 
 ## Audiences & jobs
 1. First-time visitor → understand in 5 s that the agent cannot pay a stranger even
@@ -111,6 +113,15 @@ Rules of the world (hard):
 - Hero: full-bleed rings canvas behind huge centred type
   (`clamp(54px, 9.5vw, 108px)`), one sub-line, two buttons, the Seal at the
   centre of the rings. Nothing else in the first screen.
+- Harsh review R1 (2026-11-29) corrected the layout: TWO COLUMNS on desktop
+  (type left, rings + seal right) so the whole mosaic is visible above the
+  fold at 1920×842; stacked and centred on phones. The seal is PINNED — no
+  scroll transform on it (an earlier scroll-scatter sheared the mosaic and
+  put the tooltip ~250 px from the cursor; the scatter lives in the Shatter
+  section only). Hovering blank space (key cutout / outside the round disc)
+  inspects nothing — no stale tooltip. A legend line under the rings names
+  the four permissions and the cell-shade scale, so the rings are explained,
+  not decoration.
 - No generated raster imagery anywhere on the site. The previous hero
   backdrop (`hero-bg.webp`, a generated paper texture) is DELETED — the live
   data-art replaces it, and the hero is never bare because the rings + seal
