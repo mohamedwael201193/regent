@@ -257,3 +257,124 @@ Re-test when J2-R3-B1–B3 are fixed and B4–B11 have fixes to verify, re-pinne
 to the new post-fix head, with the live bundle re-confirmed before testing.
 Round 4 also re-measures the story tail alignment (J2-R3-N3) and the live
 CLS from the parent's Chrome (J2-R3-B3).
+
+---
+
+## Verdict: NOT SIGN-OFF (Round 4)
+
+## Round 4 — 2026-11-29 (tested head `35b48a3`, live bundle `index-BY_W_N6b.js`)
+
+Full matrix: `docs/CLICK_MATRIX_R4.md`. Live: https://regent-app-five.vercel.app.
+Gate passed first: live `/` 200, bundle sha256
+`0047c70139c68e728bf8b0d9ae0b4ad86dc296919d5f8a6b69b904f3d4d0e4c4` —
+**byte-identical** to the local build from `35b48a3`; live fixture and
+snapshot byte-identical to the repo files. Engines: Playwright Chromium
+against local `vite preview` (dist from `35b48a3`), desktop 1440px + mobile
+390px. **Live browser ENV-BLOCKED in this round**: Chromium cannot reach
+ANY external HTTPS host from this VM (`ERR_TUNNEL_CONNECTION_FAILED` for
+`example.com` too, while `curl` returns 200); WebKit cannot launch
+(`libgstreamer-1.0.so.0` missing; apt hung, `.deb` downloads timed out).
+Live surfaces were verified by curl (headers, bundle hash, fixture/snapshot
+bytes, feed, chain REST) and by the byte-identical local build. Live CLS,
+live anchor latency, live console sweep, B6 overflow and the judges
+button-click remain the parent's Chrome call.
+
+### What the fix-backs fixed (verified independently)
+- **B1 CSP: PASS** — live header `font-src 'self' data:`; zero non-tunnel
+  console errors on all 7 routes × 2 viewports on the identical bundle.
+- **B2 Seal tooltip: PASS** — hover `byte #63 · 0x53`; 200 px scroll clears
+  to null; 60-step sweep alpha-pixels 47,628–47,772 (grid never vanishes);
+  scrolled hover `byte #126 · 0xE9`; touch tap `byte #105 · 0xBA`.
+- **B3 CLS: PASS (local)** — 0.0000 on all 7 routes × 2 viewports, 2 runs,
+  lenis ON (round-3 baseline was desktop 0.1556).
+- **B5 Hash duplication: PASS** — 10 hashes, marquee 2× each (allowed),
+  outside-marquee ≤1 (4 ×1 DarkStage, 6 ×0).
+- **B7 Agent feed: PASS** — first paint 377 ms, 24 cards at 377 ms, zero
+  flashes, nav 293 ms, no loading text.
+- **B8 Anchors: PASS (local)** — /#story 182 ms, /#proof 159 ms,
+  /judges 429 ms, no Loading.
+- **B10 /api/health 503: TRUTHFUL, not a fail** — live 503 (REST ok,
+  owner/agent/log "not configured"); chain: owner grants 0 (expired 29 Nov,
+  pruned); agent float 0.13 QOR. Env missing because the vars were set on
+  the wrong-account project, not on `-five`.
+- **B11 Fixture-13: PASS** — live fixture: 4 pays, all Rent
+  (0.5/0.2/0.4/0.5), 0 Alice, 0 Hosting, agent `qor1qkuvghnu…`.
+- **N1: PASS** — legend solid paper pill; hero CTAs top 629 / bottom 677
+  @1440×900. **N2: PASS** — grant copy names the real tx (one MsgGrant,
+  0.1 QOR, fee 0.06, expired 2026-11-29T04:53:34Z, verified on chain);
+  "four powers / 5 QOR" strictly mandate-as-written. **N3: PASS** — step 4
+  active at story end, Shatter gap 0 px, slots [96,96,96,96].
+- **Standing items hold**: judges re-check data path 10/10 (live feed
+  `onChainCode` vs claimed codes; `Judges.tsx` changed one copy line only
+  since round 3); lab 5/5 + Fire change; mosaic no flicker; footer real;
+  FAQ 5 chevrons toggle; marquee single, FAILED 50E58554 honest; hero
+  cinematic (hero-ridge.webp 128,362 bytes); copy clean (4,627; fee 0.06
+  on /lab; drill keys NOT published; Alice 0); hero stats [4,627, 5, 0, 1];
+  no contract-gate language anywhere (wallet decision holds).
+- **Vitest: 21/21 PASS** (13 lib + 8 api). Correction: round 3's "30/30"
+  was a miscount — the suite was 21 even at `93eb6e3`. The fix-back
+  agent's 21 is correct.
+
+### What still fails (the NOT SIGN-OFF list)
+| ID | Sev | Finding | Closes when |
+|----|-----|---------|-------------|
+| J2-R4-B4 | BLOCKING | **Throttled scroll fps: two sub-30 runs at 4× CPU** — mobile 25.4, desktop 25.2 (of 8 runs: mobile 25.4/50.4/59.8/56.8, desktop 25.2/53.4/49.8/54.4). The brief's rule is explicit: <30 FAILS regardless of the VM-contention caveat. Unthrottled desktop baseline 44.3 fps while scrolling. | ≥30 fps in a clean run with no sub-30 run in the same session (or the parent revises the <30 rule). |
+
+### Guarded / env-blocked (not blocking, parent's Chrome to close)
+- **B6 /owner overflow: GUARDED, not verified** — not reproduced locally
+  (max 0 px over 15 s fresh-load + 15 s SPA-nav @390 px); guard
+  (`overflow-x: clip`) in place. Parent's Chrome is the final call.
+- **B9 e2e: ENV-BLOCKED, 6/12 on this VM** — all 6 failures are the
+  console-error tests tripping on the onrender feed tunnel failure (VM
+  proxy; feed alive, curl 200). Builder's 12/12 not reproduced here; not
+  an app defect. Note: the suite's zero-console-error assertion fails 6
+  tests on any external-feed blip — consider filtering the feed URL.
+- **B1/B8 live halves, live CLS, judges button-click**: parent's Chrome
+  (no live browser on this VM; data paths verified by curl instead).
+- **B10 corrections (builder's record, not the product):** "agent float 0"
+  is wrong — live balance is **0.13 QOR**. Health reads 4 env names, not
+  6 (`UPSTREAM_RPC_URL` is `api/rpc.ts`; `VITE_REGENT_POLICY_URL` is read
+  by no code).
+
+### Deploy-path finding (report, not a code defect)
+Live serves the byte-identical bundle of `35b48a3`, but GitHub shows
+**0 deployments ever** on `mohamedwael201193/regent` — so no
+push-triggered auto-deploy exists for this repo, and the `35b48a3` deploy
+was a manual/CLI deploy by someone with `-five` access (OPERATIONS.md:
+"coordinator's deploy"). The user's 08:43 EET correction ("auto-deploy
+works normally; the missing piece is the LINK") is not yet demonstrated
+for Regent by the deployments evidence.
+
+### New notes
+- **J2-R4-N1** — B10 builder claim correction (float 0.13, not 0; env
+  attribution). **J2-R4-N2** — e2e brittleness (see B9). **J2-R4-N3** —
+  OPERATIONS.md staleness: "/api/rest 404s in production" is false now
+  (live `/api/rest` returns the tx); the deploy block still says
+  `vercel link # project regent-app` while the live project is
+  `regent-app-five`. **J2-R4-N4** — round-3 vitest miscount corrected
+  (30 → 21).
+
+### Checks status (the 9 from round 1/2)
+1. 100% Playwright click-test — RUN (Chromium local; live browser
+   ENV-BLOCKED). Not 100% green — see B4.
+2. Copy check — RUN, PASS (grant tx verified on chain; Alice 0; fee 0.06;
+   drill keys honest).
+3. Mobile 390px — RUN; no overflow (B6 guarded, not reproduced).
+4. Reduced-motion — RUN, PASS (landing loads with `prefers-reduced-motion:
+   reduce`, zero non-tunnel console errors, media query respected).
+5. 4x CPU-throttled mobile scroll — RUN, FAIL (B4).
+6. Performance (CLS < 0.1, CSP) — RUN, PASS locally; live CLS parent's
+   Chrome.
+7. Security spot-checks — NOT re-run in round 4 (passed round 3; no
+   vault/signing code changed in the 12 commits except the fixture key
+   rotation, verified by the fixture contents).
+8. Design smell test — RUN, PASS (6 hard bans per page/viewport; anti-clone
+   PASS — Four Rings / paper + ink + #5B3DF5, zero gradients, zero Pocket
+   Drop identity).
+9. Contract/test evidence — RUN (vitest 21/21; re-check data path 10/10
+   live; e2e 6/12 ENV-blocked; live bundle hash-verified).
+
+### Next round trigger
+Re-test when B4 has a fix to verify (FPS ≥30 with no sub-30 run in the
+same session), plus the parent's Chrome confirms: live console sweep,
+live CLS, live anchor latency, B6 overflow, judges button-click 10/10.
