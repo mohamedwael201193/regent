@@ -12,6 +12,7 @@
     "fetch-fixtures": "node scripts/fetch-fixtures.mjs",
     "lint": "node scripts/secret-scan.mjs .",
     "live": "node packages/lab/run-live.mjs",
+    "prepare": "npm run build -w @regent/core",
     "reverify": "node scripts/reverify.mjs",
     "secret-scan": "node scripts/secret-scan.mjs .",
     "test": "npm run test -w @regent/core && npm run test -w @regent/mcp",
