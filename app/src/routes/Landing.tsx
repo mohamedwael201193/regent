@@ -460,10 +460,12 @@ export function Landing() {
               )}
               {step === 2 && (
                 <div className="rg-card rg-card--ok" style={{ padding: 24 }}>
-                  <h3 style={{ margin: '0 0 12px' }}>Voted as you</h3>
+                  <h3 style={{ margin: '0 0 12px' }}>Voted as you — and refused once</h3>
                   <p style={{ lineHeight: 1.6, color: '#3d434c' }}>
-                    Proposal #53: YES — housekeeping rate limit only. The decision hash and
-                    one-line reason ride in the transaction memo.
+                    Proposal #51: YES attempted — the chain refused it: the proposal
+                    was inactive, so the vote was not counted (code 3). A failed vote,
+                    recorded honestly. The decision hash and one-line reason ride in
+                    the transaction memo.
                   </p>
                   {claims[8] && <TxLink hash={claims[8].hash} label="open the vote tx ↗" />}
                 </div>
