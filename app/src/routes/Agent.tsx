@@ -124,9 +124,9 @@ export function Agent() {
     <div>
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Agent feed</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
-        Every decision the agent made, signed with its ML-DSA-87 key and verified in your
-        browser — not by a server. The chain's own verification covers the same hash
-        through the transaction memo.
+        {logSource === 'live'
+          ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. The chain\u2019s own verification covers the same hash through the transaction memo.'
+          : 'A signed fixture of the agent\u2019s decisions — real ML-DSA-87 signatures under a throwaway key, verified in your browser, not by a server. The live agent log lands with Phase 3 and replaces this feed automatically.'}
       </p>
       <div className="rg-agent-status" style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', marginTop: 16 }}>
         <Tag kind={logSource === 'live' ? 'LIVE' : 'ILLUSTRATION'} title={logSource === 'live' ? 'Live signed log' : 'Signed fixture log — throwaway key, not the live agent'} />

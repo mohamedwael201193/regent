@@ -356,7 +356,21 @@ body {
   font-size: clamp(54px, 9.5vw, 108px);
   line-height: 1.02;
 }
-/* ---- two-column hero (harsh review R1) ---- */
+/* FAQ chevron (harsh review R1): the <details> expand on click but showed
+   no indicator. ▸ rotates to ▾ when open. */
+.rg-faq-chevron {
+  display: inline-block;
+  margin-right: 10px;
+  color: #5B3DF5;
+  transition: transform 0.2s ease;
+  flex: none;
+}
+details[open] .rg-faq-chevron {
+  transform: rotate(90deg);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
 /* Desktop: type left, rings + seal right, so the whole mosaic is visible
    above the fold at 1920x842. Phones: stacked and centred. */
 .rg-hero-grid {

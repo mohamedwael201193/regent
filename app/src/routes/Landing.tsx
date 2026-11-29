@@ -510,7 +510,10 @@ post-revoke     9E61D0B3…  code 4 · refused
             ['What does the AI do that rules cannot?', 'Judgement over free text: reading a proposal and its messages, triaging pay requests, spotting injection, explaining each action in plain words. Limits are the chain\'s job; judgement is the model\'s.'],
           ].map(([q, a]) => (
             <details key={q} style={{ borderBottom: '1px solid rgba(11,15,20,.12)', padding: '14px 0' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 17, minHeight: 44, display: 'flex', alignItems: 'center' }}>{q}</summary>
+              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 17, minHeight: 44, display: 'flex', alignItems: 'center', listStyle: 'none' }}>
+                <span className="rg-faq-chevron" aria-hidden>▸</span>
+                {q}
+              </summary>
               <p style={{ margin: '8px 0 0', lineHeight: 1.65, color: '#3d434c' }}>{a}</p>
             </details>
           ))}
