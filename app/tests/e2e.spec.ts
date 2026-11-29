@@ -54,7 +54,7 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
   await page.getByLabel(/Word \d+ of the mnemonic/).fill(words[idx]);
   await page.getByLabel('Passphrase').fill('test-passphrase-123');
   await page.getByRole('button', { name: 'Store the key in this browser' }).click();
-  await expect(page.getByText('Unlocked for 15 minutes')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Key stored in this browser only')).toBeVisible({ timeout: 30_000 });
   // open the grant review — the signing screen
   await page.getByRole('button', { name: 'Let Regent act' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
