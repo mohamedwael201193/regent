@@ -222,4 +222,31 @@ describe('live agent and log parsing', () => {
     expect(feedAgent('live', FIXTURE_AGENT)).toBe(LIVE_AGENT);
     expect(feedAgent('fixture', FIXTURE_AGENT)).toBe(FIXTURE_AGENT);
   });
+  it('readPqAccount: registered only when the chain found a key', async () => {
+    const { readPqAccount } = await import('./pqStatus');
+    const acc = JSON.parse(fs.readFileSync(new URL('./testdata/live-agent-account.json', import.meta.url), 'utf8'));
+    expect(readPqAccount(acc)).toMatchObject({ registered: true, possession: true });
+    expect(readPqAccount({ found: false })).toMatchObject({ registered: false });
+    expect(readPqAccount({ found: true, account: { address: 'qor1x' } }).registered).toBe(false);
+    expect(readPqAccount(null).registered).toBe(false);
+  });
+  it('registration tx is signed classically (no extension); every other owner tx is hybrid (extension present)', async () => {
+    const sdk = await import('@qorechain/sdk');
+    const { buildOwnerSigner, ownerSignMode, REGISTER_PQC_V2_TYPE_URL } = await import('./browserSigning');
+    const { TxBody } = await import('cosmjs-types/cosmos/tx/v1beta1/tx');
+    const account = await sdk.deriveUnifiedAccount(sdk.generateMnemonic(), 0);
+    const reg = { typeUrl: REGISTER_PQC_V2_TYPE_URL, value: {} };
+    expect(ownerSignMode([reg])).toBe('classical');
+    expect(ownerSignMode([reg, reg])).toBe('hybrid');
+    const send = sdk.msg.bank.send({ fromAddress: account.cosmos, toAddress: account.cosmos, amount: [{ denom: 'uqor', amount: '1' }] });
+    expect(ownerSignMode([send as { typeUrl: string }])).toBe('hybrid');
+    const params = (messages: unknown[]) => ({ chainId: 'qorechain-diana', accountNumber: 1, sequence: 0, messages: messages as never, fee: { amount: [{ denom: 'uqor', amount: '40000' }], gas: '400000' }, memo: 't' });
+    const proof = sdk.signProofOfPossession({ keypair: account.pqc, chainId: 'qorechain-diana', account: account.cosmos });
+    const ecdsa = Uint8Array.from((account.publicKey as string).replace(/^0x/, '').match(/../g)!.map((h) => parseInt(h, 16)));
+    const regMsg = sdk.buildRegisterPqcKeyMsg(account.cosmos, { pqcKeypair: account.pqc, ecdsaPubkey: ecdsa, proofOfPossession: proof });
+    const classical = buildOwnerSigner(sdk, account, [regMsg], { signBytesVersion: 'v2' }).sign(params([regMsg]));
+    expect(TxBody.decode(classical.bodyBytes).extensionOptions).toHaveLength(0);
+    const hybrid = buildOwnerSigner(sdk, account, [send as { typeUrl: string }], { signBytesVersion: 'v2' }).sign(params([send]));
+    expect(TxBody.decode(hybrid.bodyBytes).extensionOptions.length).toBeGreaterThan(0);
+  });
 });

@@ -8,12 +8,13 @@ import { buildApproveSend, buildGrantMsgs, buildRevokeMsgs, GRANT_MSG_TYPES, typ
 import { buildApproveMemo, buildPolicyMemo } from '../lib/memo';
 import { parsePolicy, policyHash } from '../lib/policy';
 import { POLICY_MD } from '../lib/policyText';
-import { fetchAccountInfo, ProxyBroadcaster } from '../lib/browserSigning';
+import { buildOwnerSigner, fetchAccountInfo, ProxyBroadcaster } from '../lib/browserSigning';
 import { useSnapshot } from '../lib/useSnapshot';
 import { scrollToElement } from '../lib/scroll';
 import { vaultDelete, vaultExists, vaultLock, vaultMeta, vaultStore, vaultUnlock, vaultUnlockedMnemonic } from '../lib/vault';
 import { worstCaseSentences } from '../lib/worstCase';
 import { LIVE_AGENT } from '../lib/liveAgent';
+import { readPqAccount } from '../lib/pqStatus';
 import type { LogEntry } from '../lib/verifyLog';
 import { safeText } from '../lib/sanitize';
 
@@ -34,6 +35,8 @@ export function Owner() {
   const [unlocked, setUnlocked] = useState(false);
   const [address, setAddress] = useState('');
   const [pqStatus, setPqStatus] = useState<string | null>(null);
+  const [pqRegistered, setPqRegistered] = useState<boolean | null>(null);
+  const [pqRefresh, setPqRefresh] = useState(0);
   // Paint the recorded float first (harsh review R1: the line read "— QOR"
   // until the balance fetch returned). The live chain read upgrades it
   // when it succeeds; on failure the recorded figure stays, labelled so.
@@ -114,13 +117,20 @@ export function Owner() {
     fetch(`/api/rest/qorechain/pqc/v1/account/${address}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('pq lookup failed'))))
       .then((j) => {
-        const a = (j as { account?: { registered?: boolean; possession_proven?: boolean; algo_id?: number } }).account;
+        // The chain answers {found, account:{public_key, algorithm_name, possession_proven}}; there is no "registered" field.
+        const { registered, algorithm, possession } = readPqAccount(j);
+        setPqRegistered(registered);
         setPqStatus(
-          a ? `${a.registered ? 'registered' : 'not registered'} · algo ${a.algo_id ?? '—'} · possession ${a.possession_proven ? 'proven' : 'not proven'}` : 'no PQ record on chain',
+          registered
+            ? `post-quantum key registered · ${algorithm} · possession ${possession ? 'proven' : 'not proven'}`
+            : 'no post-quantum key registered on chain yet. Register it below before signing anything.',
         );
       })
-      .catch(() => setPqStatus('PQ status unavailable — chain unreachable'));
-  }, [address]);
+      .catch(() => {
+        setPqRegistered(null);
+        setPqStatus('PQ status unavailable — chain unreachable');
+      });
+  }, [address, pqRefresh]);
 
   const deriveAddress = useCallback(async (mnemonic: string): Promise<string> => {
     const sdk = await import('@qorechain/sdk');
@@ -228,7 +238,7 @@ export function Owner() {
       if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
       const sdk = await import('@qorechain/sdk');
       const account = await sdk.deriveUnifiedAccount(mnemonic, 0);
-      const signer = new sdk.EthNativeSigner(account, { signMode: 'hybrid', rest: `${window.location.origin}/api/rest` });
+      const signer = buildOwnerSigner(sdk, account, messages, { rest: `${window.location.origin}/api/rest` });
       const { accountNumber, sequence } = await fetchAccountInfo(signer.address);
       const result = await signer.signAndBroadcast(ProxyBroadcaster as never, {
         chainId: CHAIN_ID,
@@ -270,10 +280,55 @@ export function Owner() {
     }
   };
 
+  const registerPqKey = () => {
+    if (!unlocked) {
+      setError('Unlock your key first — the registration is signed in this browser.');
+      return;
+    }
+    setReview({
+      title: 'Register your post-quantum key',
+      rows: [
+        { key: 'Owner', value: address },
+        { key: 'What it does', value: 'Publishes the ML-DSA-87 key derived from your 24 words, with a proof that you hold it. The chain needs this once before it accepts any owner transaction.', highlight: true },
+        { key: 'Fee', value: 'up to 0.04 QOR' },
+        { key: 'Memo', value: 'regent:register-pqc-v2' },
+      ],
+      raw: JSON.stringify({ msgs: ['MsgRegisterPQCKeyV2 (with proof of possession)'], memo: 'regent:register-pqc-v2', gas: '400000', fee: '40000 uqor' }, null, 2),
+      confirmLabel: 'Register the key',
+      run: async () => {
+        setBusy(true);
+        setOutcome(null);
+        try {
+          const mnemonic = vaultUnlockedMnemonic();
+          if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
+          const sdk = await import('@qorechain/sdk');
+          const account = await sdk.deriveUnifiedAccount(mnemonic, 0);
+          const proof = sdk.signProofOfPossession({ keypair: account.pqc, chainId: CHAIN_ID, account: account.cosmos });
+          const hex = (account.publicKey as string).replace(/^0x/, '');
+          const ecdsaPubkey = Uint8Array.from(hex.match(/../g)!.map((h) => parseInt(h, 16)));
+          const msg = sdk.buildRegisterPqcKeyMsg(account.cosmos, { pqcKeypair: account.pqc, ecdsaPubkey, proofOfPossession: proof });
+          const out = await signAndBroadcast([msg as unknown as EncodeObject], 'regent:register-pqc-v2', '400000', '40000');
+          setOutcome(out);
+          setPqRefresh((n) => n + 1);
+        } catch (e) {
+          setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
+        } finally {
+          setBusy(false);
+          setReview(null);
+        }
+      },
+    });
+  };
+
   const openGrantReview = async () => {
     if (!unlocked) {
       setError('Unlock your key first — the grant is signed in this browser.');
       showMandateMsg('Unlock your key first — the grant is signed in this browser. No key is unlocked, so nothing was signed or sent.');
+      return;
+    }
+    if (pqRegistered === false) {
+      setError('Register your post-quantum key first (button in “Your key”). The chain refuses every owner transaction until it is registered.');
+      showMandateMsg('Register your post-quantum key first. Nothing was signed or sent.');
       return;
     }
     const payeeList = payees.split(',').map((s) => s.trim()).filter(Boolean);
@@ -485,7 +540,10 @@ export function Owner() {
                   <span style={{ color: '#3d434c' }}>{pqStatus ?? 'Checking PQ status…'}</span>
                 </p>
               </div>
-              <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {pqRegistered === false && <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={registerPqKey}>Register post-quantum key</button>}
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
+              </div>
             </div>
           </div>
         )}
@@ -665,8 +723,7 @@ export function Owner() {
           </div>
         )}
         <p style={{ color: '#6b7280', fontSize: 13, marginTop: 10 }}>
-          <Tag kind="ILLUSTRATION" /> Escalations shown here come from the signed fixture
-          log until the live agent log lands. Approving signs a real owner transaction.
+          Escalations appear here when the live agent asks for you. Approving signs a real owner transaction.
         </p>
       </section>
 

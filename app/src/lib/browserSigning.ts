@@ -70,3 +70,20 @@ export async function fetchAccountInfo(address: string): Promise<{ accountNumber
     sequence: Number(data.account?.sequence ?? 0),
   };
 }
+
+export const REGISTER_PQC_V2_TYPE_URL = '/qorechain.pqc.v1.MsgRegisterPQCKeyV2';
+
+/** The chain accepts a bare key registration only without the hybrid extension (the account has no key yet), and every other owner tx only with it. Decided by message type, never by a caller flag. */
+export function ownerSignMode(messages: ReadonlyArray<{ typeUrl: string }>): 'classical' | 'hybrid' {
+  return messages.length === 1 && messages[0]!.typeUrl === REGISTER_PQC_V2_TYPE_URL ? 'classical' : 'hybrid';
+}
+
+export function buildOwnerSigner(
+  sdk: typeof import('@qorechain/sdk'),
+  account: import('@qorechain/sdk').UnifiedAccount,
+  messages: ReadonlyArray<{ typeUrl: string }>,
+  hybridOptions: { rest?: string; signBytesVersion?: 'v1' | 'v2' },
+) {
+  const mode = ownerSignMode(messages);
+  return new sdk.EthNativeSigner(account, mode === 'classical' ? { signMode: 'classical' } : { signMode: 'hybrid', ...hybridOptions });
+}
