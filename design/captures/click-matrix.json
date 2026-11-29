@@ -1,0 +1,1602 @@
+{
+  "generatedAt": "2026-11-29T01:12:24.736Z",
+  "viewports": {
+    "desktop": {
+      "routes": {
+        "/": {
+          "buttons": [
+            {
+              "tag": "summary",
+              "name": "What if the agent key is stolen?",
+              "disabled": false,
+              "result": "click-failed: locator.click: Timeout 5000ms exceeded."
+            },
+            {
+              "tag": "summary",
+              "name": "What if the model is prompt-injected?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "Is this mainnet money?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "Why no contract or vault?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "What does the AI do that rules cannot?",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/#story",
+              "text": "How it works",
+              "result": "internal"
+            },
+            {
+              "href": "/#proof",
+              "text": "Proof",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "For judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Lab",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner consoleOwner console→",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner console→",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Try to steal it→",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "/judges",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "MINED77652EC1…E5317B8B",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "MINED6B261D91…3FCA8140",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "REFUSEDDF91D0E7…D9EB9423",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "REFUSED4D4E0CDA…83DEEC35",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89",
+              "text": "MINEDDBEEDAD3…81CACB89",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "REFUSED9E61D0B3…957F632A",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "MINED6AD548B9…A8C35FB3",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "REFUSED6FFFCB6C…EE572B05",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "MINED50E58554…45EA2935",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
+              "text": "MINED05EFBF51…98006916",
+              "result": "external-ok"
+            },
+            {
+              "href": "/owner",
+              "text": "Owner console",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Agent feed",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "Policy",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Give your AI a mandate, not your key. "
+        },
+        "/app": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Collapse sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Dismiss the start-here card",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner console →",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Open the agent feed →",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Open the lab →",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Verify a signature →",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Try it in the lab →",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Overview"
+        },
+        "/owner": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Expand sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Create a new key",
+              "disabled": false,
+              "result": "NO-OP"
+            },
+            {
+              "tag": "button",
+              "name": "Restore from 24 words",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Let Regent act",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Panic: revoke all",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Approve — sign the payment",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Deny — record a local note",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Copy the agent address to top up",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Owner console"
+        },
+        "/agent": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Collapse sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "All",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Pay",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Stake",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Vote",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Refused",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Flagged",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Tamper one byte (test)",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Read the full reasoning",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "50E585…2935 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "6B261D…8140 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "6AD548…5FB3 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Agent feed"
+        },
+        "/policy": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Expand sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/owner",
+              "text": "the owner console",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Policy"
+        },
+        "/judges": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Collapse sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "6B261D…8140 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89",
+              "text": "DBEEDA…CB89 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "6AD548…5FB3 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "50E585…2935 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
+              "text": "05EFBF…6916 ↗",
+              "result": "external-ok"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "For judges"
+        },
+        "/lab": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Expand sidebar",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Fire the forced transfer",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "Grant tx 77652E…B8B ↗",
+              "result": "external-ok"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Steal this agent"
+        }
+      }
+    },
+    "mobile": {
+      "routes": {
+        "/": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Menu",
+              "disabled": false,
+              "result": "click-failed: locator.click: Timeout 5000ms exceeded."
+            },
+            {
+              "tag": "summary",
+              "name": "What if the agent key is stolen?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "What if the model is prompt-injected?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "Is this mainnet money?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "Why no contract or vault?",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "summary",
+              "name": "What does the AI do that rules cannot?",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner consoleOwner console→",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner console→",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Try to steal it→",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "/judges",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "MINED77652EC1…E5317B8B",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "MINED6B261D91…3FCA8140",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "REFUSEDDF91D0E7…D9EB9423",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "REFUSED4D4E0CDA…83DEEC35",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89",
+              "text": "MINEDDBEEDAD3…81CACB89",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "REFUSED9E61D0B3…957F632A",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "MINED6AD548B9…A8C35FB3",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "REFUSED6FFFCB6C…EE572B05",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "MINED50E58554…45EA2935",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
+              "text": "MINED05EFBF51…98006916",
+              "result": "external-ok"
+            },
+            {
+              "href": "/owner",
+              "text": "Owner console",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Agent feed",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "For judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Give your AI a mandate, not your key. "
+        },
+        "/app": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Dismiss the start-here card",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "Open the owner console →",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Open the agent feed →",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Open the lab →",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "Verify a signature →",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "Try it in the lab →",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Overview"
+        },
+        "/owner": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Create a new key",
+              "disabled": false,
+              "result": "NO-OP"
+            },
+            {
+              "tag": "button",
+              "name": "Restore from 24 words",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Edit",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Let Regent act",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Panic: revoke all",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Approve — sign the payment",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Deny — record a local note",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Copy the agent address to top up",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Owner console"
+        },
+        "/agent": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "All",
+              "disabled": false,
+              "result": "NO-OP"
+            },
+            {
+              "tag": "button",
+              "name": "Pay",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Stake",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Vote",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Refused",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Flagged",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Tamper one byte (test)",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Read the full reasoning",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "50E585…2935 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "6B261D…8140 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "6AD548…5FB3 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Agent feed"
+        },
+        "/policy": {
+          "buttons": [],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/owner",
+              "text": "the owner console",
+              "result": "internal"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Policy"
+        },
+        "/judges": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Re-check now",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "77652E…7B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140",
+              "text": "6B261D…8140 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89",
+              "text": "DBEEDA…CB89 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3",
+              "text": "6AD548…5FB3 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
+              "text": "50E585…2935 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
+              "text": "05EFBF…6916 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "For judges"
+        },
+        "/lab": {
+          "buttons": [
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Simulate the attempt",
+              "disabled": false,
+              "result": "text-changed"
+            },
+            {
+              "tag": "button",
+              "name": "Fire the forced transfer",
+              "disabled": false,
+              "result": "text-changed"
+            }
+          ],
+          "links": [
+            {
+              "href": "/",
+              "text": "Regent",
+              "result": "internal"
+            },
+            {
+              "href": "https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
+              "text": "DF91D0…9423 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
+              "text": "4D4E0C…EC35 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
+              "text": "9E61D0…632A ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
+              "text": "6FFFCB…2B05 ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
+              "text": "Grant tx 77652E…B8B ↗",
+              "result": "external-ok"
+            },
+            {
+              "href": "/app",
+              "text": "▦Overview",
+              "result": "internal"
+            },
+            {
+              "href": "/owner",
+              "text": "◈Owner",
+              "result": "internal"
+            },
+            {
+              "href": "/agent",
+              "text": "≡Agent",
+              "result": "internal"
+            },
+            {
+              "href": "/policy",
+              "text": "§Policy",
+              "result": "internal"
+            },
+            {
+              "href": "/judges",
+              "text": "✓Judges",
+              "result": "internal"
+            },
+            {
+              "href": "/lab",
+              "text": "⚗Lab",
+              "result": "internal"
+            }
+          ],
+          "errors": [],
+          "overflow": 0,
+          "h1": "Steal this agent"
+        }
+      }
+    }
+  }
+}
