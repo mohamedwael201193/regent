@@ -251,14 +251,19 @@ body {
 }
 
 /* ---- nav ---- */
-/* The pill geometry is CONSTANT from first paint: the header is always
-   the centred floating pill (width, position, padding never change), and
-   scrolling only swaps the background/border/shadow. The old version
-   morphed from a full-width bar into the pill on scroll — that move was
-   the largest scroll-phase layout shift (+0.027, J2-R3-B3) and the
-   framer-motion layout spring behind it held nav clicks un-actionable
-   for ~4 s (J2-R3-B8). Border is transparent at rest so its appearance
-   cannot move the children by a pixel either. */
+/* The pill is OPAQUE from first paint (R2): it used to be transparent
+   until scrollY passed 40px, so page text scrolling under it showed
+   through the pill — footnotes, FAQ questions and claims-table rows
+   were readable-through / covered while scrolling. The geometry is
+   constant (always the centred floating pill, width/position/padding
+   never change — the old full-width-bar-to-pill morph was the largest
+   scroll-phase layout shift, J2-R3-B3); only the background used to
+   change on scroll, and now it doesn't change at all. Solid paper, NO
+   backdrop-filter blur (J2-R4-B4): blurring the scrolling content
+   behind the fixed pill re-rastered the backdrop on every scroll frame.
+   Over the paper page it reads identically; over dark sections it reads
+   as a solid paper pill. Border + shadow are constant too, so their
+   appearance cannot move the children by a pixel. */
 .rg-nav {
   position: fixed;
   top: 12px;
@@ -273,19 +278,8 @@ body {
   width: min(920px, calc(100% - 24px));
   padding: 10px 12px 10px 20px;
   border-radius: 999px;
-  border: 1px solid transparent;
-  transition: background-color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease), box-shadow 0.35s var(--rg-ease);
-}
-.rg-nav.is-pill {
-  /* Solid paper, NO backdrop-filter blur (J2-R4-B4): blurring the
-     scrolling content behind the fixed pill re-rastered the backdrop on
-     every scroll frame — in software rastering that was one of the
-     largest per-frame paint costs on desktop. The pill is opaque paper
-     now; over the paper page it reads identically, over dark sections it
-     reads as a solid paper pill — the same treatment phones already had
-     (the ≤640px rule below). Border + shadow unchanged. */
+  border: 1px solid rgba(11, 15, 20, 0.12);
   background: #f6f4ef;
-  border-color: rgba(11, 15, 20, 0.12);
   box-shadow: 0 8px 30px rgba(11, 15, 20, 0.1);
 }
 .rg-nav__links {
@@ -316,10 +310,6 @@ body {
   }
   .rg-nav .rg-btn {
     display: none;
-  }
-  .rg-nav.is-pill {
-    background: #f6f4ef;
-    backdrop-filter: none;
   }
 }
 .rg-nav__menu {

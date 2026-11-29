@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const LINKS: [string, string][] = [
@@ -25,26 +25,11 @@ export function SealMark({ size = 28 }: { size?: number }) {
 }
 
 export function Nav() {
-  // Plain scroll listener (J2-R4-B4): the old version subscribed to
-  // framer-motion's useScroll, which runs its scroll-info measurement on
-  // every scroll event. The pill only needs a 40px threshold flip — a
-  // passive listener reading window.scrollY (no layout) is the whole job,
-  // and it only calls setState when the side of the threshold changes.
-  const [pill, setPill] = useState(false);
+  // No scroll listener, no `is-pill` state (R2): the pill is opaque from
+  // first paint (see .rg-nav), so there is nothing to flip at 40px — the
+  // old threshold flip was the only reason this component listened to
+  // scroll at all.
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    let cur = window.scrollY > 40;
-    setPill(cur);
-    const onScroll = () => {
-      const next = window.scrollY > 40;
-      if (next !== cur) {
-        cur = next;
-        setPill(next);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
   return (
     <>
       {/* Plain header, no framer-motion `layout` spring: the spring kept
@@ -52,8 +37,8 @@ export function Nav() {
           nav clicks waited ~4 s for a stable target (J2-R3-B8) and the
           morph itself was the largest scroll-phase layout shift
           (J2-R3-B3, +0.027). The pill geometry is now constant — see
-          .rg-nav — and only the background changes on scroll. */}
-      <header className={`rg-nav ${pill ? 'is-pill' : ''}`}>
+          .rg-nav — and the background never changes. */}
+      <header className="rg-nav">
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
           <SealMark />
           <span style={{ fontWeight: 800, fontSize: 19, letterSpacing: '-0.01em' }}>Regent</span>
