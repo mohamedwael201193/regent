@@ -11,6 +11,9 @@ interface Recheck {
   detail: string;
 }
 
+// Measured on chain: 239,997 uqor in fees over 7 agent executions on 29 Nov 2026.
+const MEASURED_FEE_QOR = 0.034;
+
 export function Judges() {
   const { data, tag } = useSnapshot();
   const [checks, setChecks] = useState<Record<string, Recheck>>({});
@@ -76,9 +79,9 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
-          ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about 75 executions)`, 'RECORDED'],
+          ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about ${Math.floor((data?.numbers.agentFloatQor ?? 3) / MEASURED_FEE_QOR)} executions at the measured fee of about ${MEASURED_FEE_QOR} QOR)`, 'RECORDED'],
           ['Grants present', 'Current owner: 4 of 4 powers, one hybrid-signed tx (29 Nov 2026 evening), expiring 17 Dec 2026', 'RECORDED'],
-          ['Last heartbeat', 'Recorded log head, 28 Nov 2026', 'RECORDED'],
+          ['Last heartbeat', 'Recorded log head, 29 Nov 2026', 'RECORDED'],
           ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
         ].map(([label, value, t]) => (
           <div key={label} className="rg-card" style={{ padding: 16 }}>

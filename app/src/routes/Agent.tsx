@@ -243,8 +243,8 @@ export function Agent() {
             ))}
           </div>
           <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
-            Vote weight: the owner stakes 400 QOR against 338,170,844 QOR bonded across 4
-            validators — about one millionth of the vote. The claim is never missing a window
+            Vote weight: the owner stakes 1 QOR against 338,170,844 QOR bonded across 4
+            validators — a few billionths of the vote. The claim is never missing a window
             and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />
           </p>
         </>

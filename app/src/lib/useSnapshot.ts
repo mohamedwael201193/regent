@@ -31,7 +31,7 @@ const FALLBACK: Snapshot = {
   chain: { chainId: 'qorechain-diana', evmId: 9800, explorer: 'https://explore.qore.network/tx/', rest: 'https://api-testnet.qore.host' },
   claims: [],
   grants: [],
-  numbers: { hybridSignatureBytes: 4627, validators: 4, bondedQor: 338170844, ownerStakeQor: 400 },
+  numbers: { hybridSignatureBytes: 4627, validators: 4, bondedQor: 338170844, ownerStakeQor: 1 },
   stats: { claimsRecorded: 17, refusalsRecorded: 5, outsidePayees: 0, outsideAttackers: 0 },
   source: 'Built-in fallback. snapshot.json failed to load.',
 };

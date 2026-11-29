@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-29T18:16:00Z",
+  "capturedAt": "2026-11-29T18:20:00Z",
   "chain": {
     "chainId": "qorechain-diana",
     "evmId": 9800,
@@ -72,7 +72,7 @@
       "code": 0,
       "hash": "77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B",
       "kind": "grant",
-      "label": "Owner grants a 0.1 QOR send allowance in one MsgGrant \u2014 expired 29 Nov 2026",
+      "label": "Owner grants a 0.1 QOR send allowance in one MsgGrant — expired 29 Nov 2026",
       "memo": "",
       "recorded": "2026-11-28",
       "identity": "earlier"
@@ -89,7 +89,7 @@
       "code": 4,
       "hash": "DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423",
       "kind": "refused",
-      "label": "Agent pays a stranger \u2014 refused by the chain: unauthorized",
+      "label": "Agent pays a stranger — refused by the chain: unauthorized",
       "rawLog": "failed to execute message; message index: 0: cannot send to qor1cfqyez7a5xfxk37a5x9x0rf04pmcdg72tffgfx address: unauthorized",
       "recorded": "2026-11-28",
       "identity": "earlier"
@@ -98,7 +98,7 @@
       "code": 5,
       "hash": "4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35",
       "kind": "refused",
-      "label": "Agent pays over the remaining limit \u2014 refused",
+      "label": "Agent pays over the remaining limit — refused",
       "rawLog": "requested amount is more than spend limit",
       "recorded": "2026-11-28",
       "identity": "earlier"
@@ -107,7 +107,7 @@
       "code": 0,
       "hash": "DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89",
       "kind": "revoke",
-      "label": "Owner revokes a grant \u2014 effective the next block",
+      "label": "Owner revokes a grant — effective the next block",
       "recorded": "2026-11-28",
       "identity": "earlier"
     },
@@ -115,7 +115,7 @@
       "code": 2,
       "hash": "9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A",
       "kind": "refused",
-      "label": "Agent acts after revoke \u2014 refused: authorization not found",
+      "label": "Agent acts after revoke — refused: authorization not found",
       "rawLog": "authorization not found",
       "recorded": "2026-11-28",
       "identity": "earlier"
@@ -132,7 +132,7 @@
       "code": 4,
       "hash": "6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05",
       "kind": "refused",
-      "label": "Agent delegates to another validator \u2014 refused",
+      "label": "Agent delegates to another validator — refused",
       "recorded": "2026-11-28",
       "identity": "earlier"
     },
@@ -140,7 +140,7 @@
       "code": 3,
       "hash": "50E585548BB5C45F02A4596E11449072DF92D51463BA8C2B4E40807945EA2935",
       "kind": "vote",
-      "label": "Agent votes as the owner (gov v1 MsgVote via MsgExec) \u2014 FAILED: proposal 51 inactive, vote not counted",
+      "label": "Agent votes as the owner (gov v1 MsgVote via MsgExec) — FAILED: proposal 51 inactive, vote not counted",
       "recorded": "2026-11-28",
       "rawLog": "failed to execute message; message index: 0: failed to execute message; message proposal_id:51 voter:\"qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle\" option:VOTE_OPTION_YES : 51: inactive proposal",
       "identity": "earlier"
@@ -149,7 +149,7 @@
       "code": 0,
       "hash": "05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916",
       "kind": "proof",
-      "label": "Agent tx carries PQCHybridSignature, algorithm_id 1 \u2014 pqc_hybrid_verify status=verified",
+      "label": "Agent tx carries PQCHybridSignature, algorithm_id 1 — pqc_hybrid_verify status=verified",
       "recorded": "2026-11-28",
       "identity": "earlier"
     }
@@ -195,21 +195,21 @@
       "kind": "vote",
       "limitQor": null,
       "remainingQor": null,
-      "sentence": "Regent may vote in governance as you. YES / NO / ABSTAIN only \u2014 never NO_WITH_VETO (policy G4).",
+      "sentence": "Regent may vote in governance as you. YES / NO / ABSTAIN only — never NO_WITH_VETO (policy G4).",
       "typeUrl": "/cosmos.authz.v1beta1.GenericAuthorization",
       "identity": "earlier"
     }
   ],
   "numbers": {
-    "agentFloatQor": 3,
+    "agentFloatQor": 4.76,
     "bondedQor": 338170844,
     "govMinDepositQor": 10,
     "hybridSignatureBytes": 4627,
     "memoMaxChars": 256,
-    "ownerStakeQor": 400,
+    "ownerStakeQor": 1,
     "validators": 4
   },
-  "source": "Recorded proofs from the Regent build plan \u00a71.2 (Round-3 probes on Diana testnet, 28 Nov 2026). Every hash links to the explorer. Entries marked identity=earlier were signed by the earlier owner and agent; the entry marked identity=current is the new owner's grant tx (29 Nov 2026 evening).",
+  "source": "Recorded proofs from the Regent build plan §1.2 (Round-3 probes on Diana testnet, 28 Nov 2026). Every hash links to the explorer. Entries marked identity=earlier were signed by the earlier owner and agent; the entry marked identity=current is the new owner's grant tx (29 Nov 2026 evening).",
   "stats": {
     "claimsRecorded": 17,
     "outsideAttackers": 0,
