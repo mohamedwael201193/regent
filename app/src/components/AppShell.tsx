@@ -35,6 +35,12 @@ export function AppShell() {
     localStorage.setItem('rg-sidebar', collapsed ? 'collapsed' : 'open');
   }, [collapsed]);
 
+  // Start-here progress is real: visiting a section marks its step done.
+  useEffect(() => {
+    const step = { '/owner': 'rg-visited-owner', '/agent': 'rg-visited-agent', '/lab': 'rg-visited-lab' }[location.pathname];
+    if (step) localStorage.setItem(step, '1');
+  }, [location.pathname]);
+
   if (bp === 'mobile') {
     return (
       <div style={{ minHeight: '100vh', paddingBottom: 72 }}>
