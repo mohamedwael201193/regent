@@ -12,11 +12,57 @@ const ATTEMPTS = [
   { id: 'f', label: 'Act after expiry', detail: 'Use a drill grant that expired 60 seconds after it was made.' },
 ];
 
+type BroadcastState =
+  | { status: 'idle' }
+  | { status: 'working' }
+  | { status: 'unavailable'; message: string }
+  | { status: 'error'; message: string }
+  | { status: 'done'; hash: string; code: number };
+
+/** The real broadcast path, attempted honestly: the drill keys are published
+ *  on purpose (Phase 6) and the proxy rate-limits to 3 per IP per hour. Until
+ *  the keys exist there is nothing to sign with, so the attempt stops there
+ *  and says so — no fee is spent and no hash is invented. */
+async function attemptBroadcast(id: string): Promise<BroadcastState> {
+  let keys: unknown;
+  try {
+    const res = await fetch('/drill-keys.json', { cache: 'no-store' });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !type.includes('json')) return { status: 'unavailable', message: 'The drill keys are not published yet. The drill accounts are created by the lab scripts in Phase 6; until then the dry-run above is the only live attempt. No fee was spent.' };
+    keys = await res.json();
+  } catch {
+    return { status: 'unavailable', message: 'The drill keys are not published yet. The drill accounts are created by the lab scripts in Phase 6; until then the dry-run above is the only live attempt. No fee was spent.' };
+  }
+  try {
+    const res = await fetch('/api/lab/broadcast', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ attempt: id, keys }),
+    });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !type.includes('json')) {
+      return { status: 'error', message: res.status === 429 ? 'Rate limit reached: 3 broadcasts per IP per hour at the proxy. Try again later.' : 'The lab proxy is not live yet, so the broadcast could not be sent. No fee was spent.' };
+    }
+    const body = (await res.json()) as { hash?: string; code?: number; error?: string };
+    if (body.hash) return { status: 'done', hash: body.hash, code: body.code ?? 0 };
+    return { status: 'error', message: body.error ?? 'The proxy refused the broadcast. No fee was spent.' };
+  } catch {
+    return { status: 'error', message: 'The lab proxy is not live yet, so the broadcast could not be sent. No fee was spent.' };
+  }
+}
+
 export function Lab() {
   const { data } = useSnapshot();
   const [simulated, setSimulated] = useState<Record<string, boolean>>({});
+  const [broadcast, setBroadcast] = useState<Record<string, BroadcastState>>({});
   const [injectionFired, setInjectionFired] = useState(false);
   const refused = (data?.claims ?? []).filter((c) => c.kind === 'refused');
+
+  const onBroadcast = async (id: string) => {
+    setBroadcast((b) => ({ ...b, [id]: { status: 'working' } }));
+    const result = await attemptBroadcast(id);
+    setBroadcast((b) => ({ ...b, [id]: result }));
+  };
 
   return (
     <div>
@@ -48,13 +94,24 @@ export function Lab() {
                 <p style={{ margin: '0 0 4px', fontWeight: 700 }}>{a.label}</p>
                 <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>{a.detail}</p>
               </div>
-              <button
-                className="rg-btn rg-btn--ghost rg-btn--sm"
-                onClick={() => setSimulated((s) => ({ ...s, [a.id]: true }))}
-                data-testid={`lab-attempt-${a.id}`}
-              >
-                Simulate the attempt
-              </button>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                <button
+                  className="rg-btn rg-btn--ghost rg-btn--sm"
+                  onClick={() => setSimulated((s) => ({ ...s, [a.id]: true }))}
+                  data-testid={`lab-attempt-${a.id}`}
+                >
+                  Simulate the attempt
+                </button>
+                <button
+                  className="rg-btn rg-btn--sm"
+                  onClick={() => onBroadcast(a.id)}
+                  disabled={broadcast[a.id]?.status === 'working'}
+                  data-testid={`lab-broadcast-${a.id}`}
+                  title="Broadcast for a real hash — costs about 0.04 QOR of the drill float, rate-limited to 3 per IP per hour"
+                >
+                  {broadcast[a.id]?.status === 'working' ? 'Broadcasting…' : 'Broadcast for a real hash'}
+                </button>
+              </div>
             </div>
             {simulated[a.id] && (
               <p role="status" style={{ margin: '12px 0 0' }}>
@@ -62,6 +119,19 @@ export function Lab() {
                 chain's authz check refuses this message before it can execute — the same
                 verdict a broadcast would return, without spending the drill float. The
                 recorded broadcast refusals are below.
+              </p>
+            )}
+            {broadcast[a.id] && broadcast[a.id].status !== 'idle' && (
+              <p role="status" style={{ margin: '12px 0 0', lineHeight: 1.6 }}>
+                {broadcast[a.id].status === 'working' && 'Broadcasting… signing with the published drill key.'}
+                {broadcast[a.id].status === 'unavailable' && (broadcast[a.id] as { message: string }).message}
+                {broadcast[a.id].status === 'error' && (broadcast[a.id] as { message: string }).message}
+                {broadcast[a.id].status === 'done' && (
+                  <>
+                    Mined refusal, code {(broadcast[a.id] as { code: number }).code}:{' '}
+                    <TxLink hash={(broadcast[a.id] as { hash: string }).hash} label={`${(broadcast[a.id] as { hash: string }).hash.slice(0, 8)}…${(broadcast[a.id] as { hash: string }).hash.slice(-4)}`} />
+                  </>
+                )}
               </p>
             )}
           </article>

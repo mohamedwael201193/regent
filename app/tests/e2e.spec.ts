@@ -76,3 +76,14 @@ test('untrusted text is rendered as text, not HTML', async ({ page }) => {
   // the app ships no <img> from untrusted content at all
   expect(imgs).toBe(0);
 });
+
+test('lab broadcast button reports the missing drill keys honestly', async ({ page }) => {
+  await page.goto('/lab?nolenis', { waitUntil: 'domcontentloaded' });
+  const buttons = page.getByRole('button', { name: 'Broadcast for a real hash' });
+  await expect(buttons).toHaveCount(5);
+  await buttons.first().click();
+  await expect(page.getByText('The drill keys are not published yet')).toBeVisible({ timeout: 10_000 });
+  // no invented hash: the attempt's result never claims a mined refusal
+  const card = page.locator('article', { has: page.getByTestId('lab-broadcast-a') });
+  await expect(card.locator('p[role="status"]').last()).not.toContainText('Mined refusal');
+});
