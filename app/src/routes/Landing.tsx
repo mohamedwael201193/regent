@@ -648,7 +648,7 @@ excerpt of ${claims.length} recorded claims`}
             <p style={{ margin: '0 0 16px', lineHeight: 1.65, color: '#3d434c' }}>
               Every answer above is a claim with a mined transaction behind it. Pick any
               hash on this page, open it on the explorer, and read the code, the height
-              and the raw log yourself — or re-check all ten from{' '}
+              and the raw log yourself — or re-check all {claims.length} from{' '}
               <Link to="/judges">/judges</Link> in one click each.
             </p>
             <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/judges">Re-check the claims →</Link>
