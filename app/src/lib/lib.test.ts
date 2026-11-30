@@ -66,7 +66,7 @@ G1. Vote YES on testnet housekeeping only.`;
     // shows the same value. If the policy text changes, update this pin
     // deliberately — never silently, and never back to zeros.
     const hash = await policyHash(parsePolicy(POLICY_MD));
-    expect(hash).toBe('6671cabe165a9cd172616a3df25f5e740cad6c52e677f56c3f2adb7f47508f5c');
+    expect(hash).toBe('9cdf16c45d0d65b5b325e81ffe8170443214a9e253f56cfb98b23b21e0991f59');
     expect(hash).toBe(hashPolicyMarkdown(POLICY_MD));
     expect(buildPolicyMemo(hash)).toBe(`regent-policy:v1:${hash}`);
   });
@@ -78,7 +78,7 @@ G1. Vote YES on testnet housekeeping only.`;
     // stripped by the YAML-subset parser, and trailing newlines are
     // trimmed before hashing. The page copy now says exactly this.
     const base = await policyHash(parsePolicy(POLICY_MD));
-    expect(base).toBe('6671cabe165a9cd172616a3df25f5e740cad6c52e677f56c3f2adb7f47508f5c');
+    expect(base).toBe('9cdf16c45d0d65b5b325e81ffe8170443214a9e253f56cfb98b23b21e0991f59');
     const probed = await policyHash(parsePolicy(`${POLICY_MD}\n# probe note`));
     expect(probed).not.toBe(base);
     expect(probed).toBe(hashPolicyMarkdown(`${POLICY_MD}\n# probe note`));
@@ -199,20 +199,20 @@ describe('live agent and log parsing', () => {
     expect(parseLogRows(JSON.stringify(d) + '\n' + JSON.stringify(a))).toHaveLength(2);
     expect(parseLogRows('{"entries":[]}')).toHaveLength(0);
   });
-  it('the real live log: all 13 chain rows verify with the agent registered key, only the fixture key fails', async () => {
+  it('the real live log: both chain rows verify with the agent registered key, only the fixture key fails', async () => {
     const { parseLogRows, parseLog, verifyChain } = await import('./verifyLog');
     const text = fs.readFileSync(new URL('./testdata/live-log.json', import.meta.url), 'utf8');
     const acc = JSON.parse(fs.readFileSync(new URL('./testdata/live-agent-account.json', import.meta.url), 'utf8')) as { account: { public_key: string; address: string } };
     const { LIVE_AGENT } = await import('./liveAgent');
     expect(acc.account.address).toBe(LIVE_AGENT);
     const rows = parseLogRows(text);
-    expect(rows).toHaveLength(13);
-    expect(parseLog(text)).toHaveLength(7); // decisions only; anchors and outcomes are chain rows, not cards
+    expect(rows).toHaveLength(2);
+    expect(parseLog(text)).toHaveLength(1); // decisions only; anchors and outcomes are chain rows, not cards
     const ok = await verifyChain(rows, acc.account.public_key);
-    expect(Object.values(ok).map((v) => v.status)).toEqual(Array(13).fill('verified'));
+    expect(Object.values(ok).map((v) => v.status)).toEqual(Array(2).fill('verified'));
     const bad = await verifyChain(rows, FIXTURE_PUBLIC_KEY_HEX);
     expect(Object.values(bad).every((v) => v.status === 'sig-invalid')).toBe(true);
-    const broken = rows.filter((r) => r.seq !== 5); // a missing row breaks prev linkage
+    const broken = rows.filter((r) => r.seq !== 0); // a missing row breaks prev linkage
     const res = await verifyChain(broken, acc.account.public_key);
     expect(Object.values(res).some((v) => v.status === 'chain-broken')).toBe(true);
   });

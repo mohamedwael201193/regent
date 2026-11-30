@@ -182,8 +182,8 @@ export function Judges() {
       <ul style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li style={{ overflowWrap: 'anywhere' }}>
           Testnet addresses, current identity (since 29 Nov 2026): owner{' '}
-          <code className="rg-mono">{ids?.current.owner ?? 'qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4'}</code> · agent{' '}
-          <code className="rg-mono">{ids?.current.agent ?? 'qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9'}</code>
+          <code className="rg-mono">{ids?.current.owner ?? 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec'}</code> · agent{' '}
+          <code className="rg-mono">{ids?.current.agent ?? 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2'}</code>
         </li>
         <li style={{ overflowWrap: 'anywhere' }}>
           Earlier identity, history only (keys lost with the previous build machine): owner{' '}

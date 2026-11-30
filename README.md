@@ -58,7 +58,22 @@ curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_res
 
 Explorer pattern: `https://explore.qore.network/tx/<HASH>`.
 
-### Current identity (live, expires 17 Dec 2026)
+### Identity 3 (current, started 30 Nov 2026 08:49 Cairo)
+
+On 30 Nov 2026 the keys of identity 2 (owner `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4`, agent `qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9`) were not on any machine we had, so the agent could no longer sign its heartbeat. We did not edit the health check. We created a fresh owner and agent pair, registered their keys, applied the same four grants and sent a new heartbeat. Consequences, stated plainly:
+
+- Identity 3 has its own decision log. It starts at seq 0 on 30 Nov 2026. The 23 signed decisions of identity 2 are kept unchanged in `evidence/log/identity-2/regent-log.jsonl` as history.
+- Everything in the identity 2 table below, and the refusals, the scoped EVM window and the two owner statements, was done by identity 2 (and the first identity before it). It is not claimed for identity 3, and the owner statements were not re-signed.
+- Identity 3 was created by the team on the testnet and funded from the team lab account. It has made no payment, stake or vote yet.
+
+| What | Result | Height | Transaction |
+|---|---|---|---|
+| Owner registers its ML-DSA-87 key | code 0 | 11014275 | [FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D](https://explore.qore.network/tx/FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D) |
+| Agent registers its ML-DSA-87 key | code 0 | 11014278 | [90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856](https://explore.qore.network/tx/90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856) |
+| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 11014291 | [C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014](https://explore.qore.network/tx/C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014) |
+| Log head anchor (heartbeat), seq 0 | code 0 | 11014298 | [EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A](https://explore.qore.network/tx/EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A) |
+
+### Identity 2 (history, 29 to 30 Nov 2026; grants expire 17 Dec 2026)
 
 | What | Result | Height | Transaction |
 |---|---|---|---|
@@ -80,15 +95,15 @@ Accounts on chain right now, from the PQC module (`key_type: hybrid`, `algorithm
 
 | Role | Address |
 |---|---|
-| Owner | `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4` |
-| Agent | `qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9` |
+| Owner (identity 3) | `qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec` |
+| Agent (identity 3) | `qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2` |
 | Payee Rent | `qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns` |
 | Payee Hosting | `qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0` |
 | Allow-listed validator | `qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y` |
 
 The four live grants, read from `/cosmos/authz/v1beta1/grants/granter/<owner>`: `SendAuthorization`, `StakeAuthorization`, `GenericAuthorization` for `MsgWithdrawDelegatorReward`, and `GenericAuthorization` for `MsgVote`. All four expire `2026-12-17T00:00:00Z`.
 
-The signed decision log is `evidence/log/regent-log.jsonl`: 23 entries, and `regent verify-log` reports all 23 valid. The three refusal drills above are in it as signed decisions with their mined outcomes.
+The signed decision log of identity 2 is `evidence/log/identity-2/regent-log.jsonl`: 23 entries, and `regent verify-log` reported all 23 valid. The three refusal drills above are in it as signed decisions with their mined outcomes.
 
 ### More refusals (first identity, recorded on chain)
 
@@ -170,7 +185,7 @@ How the rules are enforced: by the chain's native `x/authz` grants plus one scop
 
 Track mapping, with the real transactions:
 
-- **Scoped EVM window.** The owner opened a window at block 10999335, expiring at block 11016615 (17,280 blocks, about seven hours), limited to 3 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): [EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49](https://explore.qore.network/tx/EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49), code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`, and the window record then showed 1 of 3 transactions used and 15,355 of 1,000,000 uqor spent. An earlier window (blocks 10997551 to 10997851, tx [3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000](https://explore.qore.network/tx/3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000), transfer `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`) is kept as history. Windows expire, so the opening transactions and the in-window transfers are the proof. During the earlier window an EVM transfer to a stranger was a live attempt, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
+- **Scoped EVM window.** Identity 2's owner opened a window at block 10999335, expiring at block 11016615 (17,280 blocks, about seven hours), limited to 3 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): [EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49](https://explore.qore.network/tx/EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49), code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`, and the window record then showed 1 of 3 transactions used and 15,355 of 1,000,000 uqor spent. An earlier window (blocks 10997551 to 10997851, tx [3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000](https://explore.qore.network/tx/3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000), transfer `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`) is kept as history. Windows expire, so the opening transactions and the in-window transfers are the proof. During the earlier window an EVM transfer to a stranger was a live attempt, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
 - **Spending rules.** Native x/authz grants with a spend cap, an allow-list of targets and an expiry on each, listed in the proof tables above.
 - **Authenticated messaging.** The owner key, run by the testnet operator (the owner did not sign personally), signed two statements of the agent's limits in the QoreSign `qorechain-msg-v1` format with ML-DSA-87 (`evidence/messages/owner-commands.json`). Anyone can verify them against the key the chain holds for the owner, and the Judges page does it in the browser, including a changed-text check that is refused. These statements restate limits already on chain and carry no new approval.
 

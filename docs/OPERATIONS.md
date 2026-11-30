@@ -216,6 +216,7 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
   exactly there: `REGENT_AGENT_PASSPHRASE is not set` (no agent
   keystore/passphrase on the build VM — by design, it lives on the
   always-on host).
+- **Identity change 2 (2026-11-30, morning):** the keys of the 2026-11-29 owner and agent were not available on any machine we had, so the agent could not send its heartbeat. Regent moved to identity 3: owner `qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec`, agent `qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2`. The identity 2 decision log is kept in `evidence/log/identity-2/`; the new log starts at seq 0. The health check and its 8 hour threshold were not changed.
 - **Identity change (2026-11-29, evening):** the earlier owner/agent keys
   were lost with the previous build machine, so Regent moves to a fresh
   owner (`qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4`) and agent

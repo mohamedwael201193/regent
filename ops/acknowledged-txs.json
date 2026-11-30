@@ -4,6 +4,11 @@
       "hash": "44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30",
       "reason": "Registration of the current agent's PQC key (qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9), classical-signed as the chain requires; not an agent decision.",
       "height": "10982425"
+    },
+    {
+      "hash": "90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856",
+      "reason": "Registration of identity 3 agent PQC key (qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2), classical-signed as the chain requires; not an agent decision.",
+      "height": "11014278"
     }
   ],
   "note": "Tx hashes the detector is allowed to skip (registration txs, P20 drill tx), each with a reason."

@@ -4,8 +4,8 @@
 // GENERATED from policy/policy.md by scripts/sync-policy-text.mjs. Do not hand-edit.
 export const POLICY_MD = `---
 regent_policy: 1
-owner: qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4
-agent: qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9
+owner: qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec
+agent: qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2
 chain: qorechain-diana
 valid_until: 2026-12-17T00:00:00Z
 payments:
