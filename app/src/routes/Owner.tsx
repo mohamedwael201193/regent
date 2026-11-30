@@ -58,6 +58,13 @@ export function Owner() {
   const [error, setError] = useState('');
   const [review, setReview] = useState<{ title: string; rows: ReviewRow[]; raw: string; confirmLabel: string; run: () => Promise<void> } | null>(null);
   const [outcome, setOutcome] = useState<BroadcastOutcome | null>(null);
+  // Which action produced the outcome, so the result renders next to the
+  // button that started it: the register button lives in the key panel,
+  // every other action in the mandate section.
+  const [outcomeWhere, setOutcomeWhere] = useState<'key' | 'mandate'>('mandate');
+  // Elapsed seconds while a signing run is in flight, shown on the review
+  // sheet's confirm button so a slow run reads as progress.
+  const [busySecs, setBusySecs] = useState(0);
   const [busy, setBusy] = useState(false);
   // Which key operation is running, if any — the SDK chunk load and the
   // 600k-iteration PBKDF2 both take seconds with no feedback otherwise.
@@ -285,6 +292,15 @@ export function Owner() {
     setNotice('Locked. The key is wiped from memory.');
   };
 
+  useEffect(() => {
+    if (!busy) {
+      setBusySecs(0);
+      return;
+    }
+    const id = setInterval(() => setBusySecs((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [busy]);
+
   const signAndBroadcast = useCallback(
     async (messages: EncodeObject[], memo: string, gasLimit: string, feeUqor: string): Promise<BroadcastOutcome> => {
       const mnemonic = vaultUnlockedMnemonic();
@@ -334,6 +350,7 @@ export function Owner() {
   };
 
   const registerPqKey = () => {
+    setOutcomeWhere('key');
     if (!unlocked) {
       setError('Unlock your key first — the registration is signed in this browser.');
       return;
@@ -377,6 +394,7 @@ export function Owner() {
   };
 
   const openGrantReview = async () => {
+    setOutcomeWhere('mandate');
     if (!unlocked) {
       setError('Unlock your key first — the grant is signed in this browser.');
       showMandateMsg('Unlock your key first — the grant is signed in this browser. No key is unlocked, so nothing was signed or sent.');
@@ -456,6 +474,7 @@ export function Owner() {
   };
 
   const openPanicReview = () => {
+    setOutcomeWhere('mandate');
     if (!unlocked) {
       setError('Unlock your key first.');
       showMandateMsg('Unlock your key first — revoking is signed in this browser. No key is unlocked, so nothing was revoked.');
@@ -491,6 +510,7 @@ export function Owner() {
   };
 
   const approveEscalation = (entry: LogEntry) => {
+    setOutcomeWhere('mandate');
     if (!unlocked) {
       setError('Unlock your key first — the approval is signed in this browser.');
       showEscalationMsg('Unlock your key first — the approval is signed in this browser. Nothing was signed or sent.');
@@ -603,6 +623,20 @@ export function Owner() {
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
               </div>
             </div>
+          </div>
+        )}
+        {outcome && outcomeWhere === 'key' && (
+          <div className="rg-card" style={{ padding: 20, marginTop: 12 }} role="status">
+            {outcome.error ? (
+              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {/Account lookup 404/.test(outcome.error ?? '') ? 'This address has no testnet QOR yet. Send test QOR to this address first, then register.' : safeText(outcome.error)}</p>
+            ) : (
+              <>
+                <p style={{ margin: '0 0 6px' }}>
+                  Transaction <TxLink hash={outcome.hash} /> · chain code {outcome.code}
+                </p>
+                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
+              </>
+            )}
           </div>
         )}
         {showCreate && newMnemonic && (
@@ -729,12 +763,7 @@ export function Owner() {
           <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
           <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
         </div>
-        {mandateMsg && (
-          <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
-            {mandateMsg}
-          </div>
-        )}
-        {outcome && (
+        {outcome && outcomeWhere === 'mandate' && (
           <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
             {outcome.error ? (
               <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {/Account lookup 404/.test(outcome.error ?? '') ? 'This address has no testnet QOR yet. Send test QOR to this address first, then register.' : safeText(outcome.error)}</p>
@@ -746,6 +775,11 @@ export function Owner() {
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
+          </div>
+        )}
+        {mandateMsg && (
+          <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
+            {mandateMsg}
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
@@ -833,6 +867,8 @@ export function Owner() {
           rows={review.rows}
           rawPayload={review.raw}
           confirmLabel={review.confirmLabel}
+          busy={busy}
+          busyLabel={`Signing… ${busySecs}s`}
           onConfirm={() => void review.run()}
           onCancel={() => setReview(null)}
         />

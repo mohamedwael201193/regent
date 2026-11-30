@@ -13,6 +13,8 @@ export function SignReview({
   rows,
   rawPayload,
   confirmLabel,
+  busyLabel,
+  busy: busyProp,
   onConfirm,
   onCancel,
 }: {
@@ -20,11 +22,18 @@ export function SignReview({
   rows: ReviewRow[];
   rawPayload: string;
   confirmLabel: string;
+  /** Shown on the confirm button while the work runs, e.g. "Signing… 4 s". */
+  busyLabel?: string;
+  /** Parent-owned busy state. When given, the sheet shows it, so a slow
+   *  signing run reads as progress instead of looking like a dead button;
+   *  when omitted the sheet keeps its own click-guard. */
+  busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setLocalBusy] = useState(false);
+  const busy = busyProp ?? localBusy;
   useEffect(() => {
     confirmRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -80,6 +89,11 @@ export function SignReview({
             {rawPayload}
           </pre>
         </details>
+        {busy && (
+          <p role="status" style={{ margin: '14px 0 0', color: '#3d434c', fontSize: 14 }}>
+            Signing in this browser, then sending to the chain. The result appears here when the chain answers.
+          </p>
+        )}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button className="rg-btn rg-btn--ghost" style={{ flex: 1 }} onClick={onCancel} disabled={busy}>
             Cancel
@@ -91,11 +105,11 @@ export function SignReview({
             data-testid="confirm-approve"
             disabled={busy}
             onClick={() => {
-              setBusy(true);
+              setLocalBusy(true);
               onConfirm();
             }}
           >
-            {confirmLabel}
+            {busy ? (busyLabel ?? confirmLabel) : confirmLabel}
           </button>
         </div>
       </div>
