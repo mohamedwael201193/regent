@@ -142,19 +142,12 @@ test('untrusted text is rendered as text, not HTML', async ({ page }) => {
   expect(imgs).toBe(0);
 });
 
-test('lab broadcast button reports the missing drill keys honestly', async ({ page }) => {
+test('lab is a dry run and says so; it offers no broadcast', async ({ page }) => {
   await page.goto('/lab?nolenis', { waitUntil: 'domcontentloaded' });
-  const buttons = page.getByRole('button', { name: 'Broadcast for a real hash' });
-  await expect(buttons).toHaveCount(5);
-  await buttons.first().click();
-  // Scope to the broadcast result panel: the bare phrase also appears in
-  // the page intro, so an unscoped getByText resolves to 2 elements and
-  // Playwright strict mode fails the test (J2-R3-B9).
-  await expect(page.locator('#lab-broadcast-a')).toContainText('The drill keys are not published yet', { timeout: 10_000 });
-  // no invented hash: the attempt's result never claims a mined refusal.
-  // The result panel is a <div role="status"> (id lab-broadcast-a), not a
-  // <p role="status"> — the earlier locator matched nothing in the article.
-  await expect(page.locator('#lab-broadcast-a')).not.toContainText('Mined refusal');
+  await expect(page.getByRole('button', { name: 'Broadcast for a real hash' })).toHaveCount(0);
+  await page.getByTestId('lab-attempt-a').click();
+  await expect(page.locator('#lab-sim-a')).toContainText('expected verdict', { timeout: 10_000 });
+  await expect(page.locator('#lab-sim-a')).toContainText('chain call');
 });
 
 test.describe('round-2 fix-back: D1, D5, nav pill, FAQ, park-at-rest', () => {

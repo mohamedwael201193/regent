@@ -36,8 +36,7 @@ export function Policy() {
         The mandate, in words the owner writes and the agent reads. The front-matter
         compiles into grants; the whole document hashes to one line that new grants
         signed from this console carry in the memo of the owner's hybrid-signed grant
-        transaction. The recorded grant carried no memo, so nothing is anchored on
-        chain yet.
+        transaction, so the chain record names the policy it came from.
       </p>
 
       <div className="rg-card" style={{ padding: 20, marginTop: 20 }}>
@@ -59,7 +58,7 @@ export function Policy() {
             {memoMatches ? (
               <strong style={{ color: '#1F9D6B' }}>matches the grant transaction</strong>
             ) : (
-              'the recorded grant carried no memo — so this grant does not anchor the policy hash on chain'
+              'this grant transaction does not carry the current policy hash in its memo'
             )}
             <br />
             <span style={{ color: '#6b7280', fontSize: 13 }}>

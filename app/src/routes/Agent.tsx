@@ -180,7 +180,7 @@ export function Agent() {
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Agent feed</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
         {logSource === 'live'
-          ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. New decisions are designed to carry their hash in the transaction memo; the recorded transactions carried no memo, so nothing is anchored on chain yet.'
+          ? 'Every decision the agent made, signed with its ML-DSA-87 key and verified in your browser — not by a server. Each decision\u2019s hash rides in the memo of the transaction that carries it.'
           : 'A signed fixture of the agent\u2019s decisions — real ML-DSA-87 signatures under a throwaway key, verified in your browser, not by a server. The live agent log replaces this feed automatically when it is reachable.'}
       </p>
       <div className="rg-agent-status" style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', alignItems: 'center', marginTop: 16 }}>

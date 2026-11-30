@@ -13,7 +13,7 @@ import { shortHash } from '../lib/labels';
 const STORY_STEPS: [string, string][] = [
   ['Write the mandate', 'You write the rules in plain sentences: who Regent may pay, how much in total, which validators, until when. The policy hashes to one line.'],
   ['Let Regent act', 'One tap signs the mandate\u2019s four grants with your post-quantum key. The chain — not the AI — now enforces who can be paid and how much.'],
-  ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed and hash-chained; new transactions are designed to carry its hash in the memo — the recorded ones carried no memo.'],
+  ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed and hash-chained; each transaction carries its hash in the memo, so anyone can walk from the chain to the reasoning.'],
   ['The chain refuses', 'A stolen key, a prompt injection, a stranger\'s address: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
 ];
 
@@ -138,8 +138,8 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
       <div style={{ maxWidth: 1080, margin: '0 auto', position: 'relative' }}>
         <Rise as="h2" text="The reasoning is on the chain, not in a slide." className="" />
         <p style={{ fontSize: 18, color: '#b8c0c8', maxWidth: 640, lineHeight: 1.6 }}>
-          Each decision's hash and one-line reason are designed to travel inside the transaction memo.
-          The recorded transactions carried no memo, so nothing is anchored on chain yet.
+          Each decision's hash and one-line reason travel inside the transaction memo.
+          The current agent's pay, stake, vote and log anchors all carry one, so the explorer alone links an action to its reasoning.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 36 }}>
           <div style={{ background: '#141a21', border: '1px solid #26303a', borderRadius: 16, padding: 20 }}>

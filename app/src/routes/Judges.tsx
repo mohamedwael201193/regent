@@ -28,6 +28,19 @@ export function Judges() {
   // the /api/rest-proxy routing lands, and in local dev against the chain).
   const recheck = async (hash: string, expectedCode: number) => {
     setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Re-verifying the transaction against the chain…' } }));
+    // Primary path: ask the chain's REST (through the app's proxy) directly.
+    try {
+      const tx = await fetchTx(hash);
+      const memo = tx.memo ? ` · memo “${tx.memo.slice(0, 60)}${tx.memo.length > 60 ? '…' : ''}”` : '';
+      if (tx.code === expectedCode) {
+        setChecks((c) => ({ ...c, [hash]: { state: 'pass', detail: `code ${tx.code} as claimed · height ${tx.height} · read from the chain just now${memo}` } }));
+      } else {
+        setChecks((c) => ({ ...c, [hash]: { state: 'fail', detail: `chain says code ${tx.code}, claim says ${expectedCode} — mismatch` } }));
+      }
+      return;
+    } catch {
+      // fall back to the monitor feed below
+    }
     const feed = await fetchBackendFeed();
     const claim = feed?.claims.find((c) => c.hash.toUpperCase() === hash.toUpperCase());
     if (claim && claim.onChainCode !== null) {
@@ -35,7 +48,7 @@ export function Judges() {
       if (claim.onChainCode === expectedCode) {
         setChecks((c) => ({
           ...c,
-          [hash]: { state: 'pass', detail: `code ${claim.onChainCode} as claimed · height ${claim.height ?? '—'} · re-verified live by the monitor feed${memo}` },
+          [hash]: { state: 'pass', detail: `code ${claim.onChainCode} as claimed · height ${claim.height ?? '—'} · re-verified by the monitor feed (the app could not reach the chain directly)${memo}` },
         }));
       } else {
         setChecks((c) => ({
@@ -71,8 +84,8 @@ export function Judges() {
     <div>
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Proof</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
-        Everything below is checkable. Re-check any claim against the live chain with
-        one click.
+        Everything below is checkable. Each Re-check button asks the chain's REST
+        endpoint for that transaction and compares its result code with the claim.
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
@@ -181,7 +194,7 @@ export function Judges() {
         Outside payees paid: <strong>{stats?.outsidePayees ?? 0}</strong> · outside attackers
         enrolled: <strong>{stats?.outsideAttackers ?? 0}</strong> · natural votes on
         chain-team proposals: recorded in the agent feed · outside granters:{' '}
-        <strong>0</strong>. Zero is printed as zero. The lab page is how outsiders join.
+        <strong>0</strong>. Zero is printed as zero. No outside agents are enrolled.
       </p>
     </div>
   );
