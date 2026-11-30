@@ -1,7 +1,7 @@
-// authmsg.ts — authenticated owner messages (QoreSign message-signing-v1, PQ part).
-// The owner signs a short command with the ML-DSA-87 key the chain holds for the
-// owner's address. Anyone can verify it against that registered key. The agent
-// treats an owner command as authority only when this check passes.
+// authmsg.ts — verification helper for owner messages (QoreSign message-signing-v1, PQ part).
+// A message signed with the ML-DSA-87 key the chain holds for the owner's address
+// can be checked by anyone against that registered key. The agent does not yet
+// act on owner commands: nothing in Regent consumes these messages as authority.
 import { pqcSign, pqcVerify } from '@qorechain/sdk';
 import { CHAIN_ID } from './chain.js';
 

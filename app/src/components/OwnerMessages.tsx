@@ -30,10 +30,10 @@ export function OwnerMessages() {
     }
   };
   const readWindow = async () => {
-    setWin('Reading the window from the chain...');
+    setWin('Reading the window record from the chain...');
     try {
       const w = await fetchEvmWindow({ rest: `${location.origin}/api/rest`, address: OWNER });
-      setWin(`Live ${String(w.live)}. Used ${String(w.usedTxs)} of ${String(w.maxTxs)} transactions, ${String(w.usedValue)} of ${String(w.maxValue)} uqor. Open until block ${String(w.expiryHeight)}. Native transfers only.`);
+      setWin(`Record: used ${String(w.usedTxs)} of ${String(w.maxTxs)} transactions, ${String(w.usedValue)} of ${String(w.maxValue)} uqor. Opened at ${String(w.openedHeight)}, expires at ${String(w.expiryHeight)}. Native transfers only. After that block the window is expired.`);
     } catch (e) {
       setWin(`Could not read it: ${(e as Error).message}`);
     }
@@ -42,10 +42,11 @@ export function OwnerMessages() {
     <>
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Scoped EVM window and signed owner messages</h2>
       <p style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.85 }}>
-        The owner opened an EVM window with hard limits: 300 blocks, 2 EVM transactions, 1 QOR in total, native transfers to one allowed address (Rent). The owner key, run by the testnet operator, also signed two statements of those limits with its post-quantum key. They restate what is already on chain and carry no new approval. Check both yourself.
+        The owner opened an EVM window at block 10997551 that expires at block 10997851, with hard limits: 300 blocks, 2 EVM transactions, 1 QOR in total, native transfers to one allowed address (Rent). The window transaction and the in-window transfer below are the proof. The owner key, run by the testnet operator (not signed personally by the owner), also signed two statements of those limits with its post-quantum key. They restate what is already on chain and carry no new approval. Check both yourself.
       </p>
       <p style={{ fontSize: 13 }}>Window transaction: <TxLink hash={WINDOW_TX} /></p>
-      <button type="button" onClick={readWindow} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Read the window from the chain</button>
+      <p style={{ fontSize: 13, wordBreak: 'break-all' }}>In-window EVM transfer of 0.01 QOR to Rent: <code>0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d</code></p>
+      <button type="button" onClick={readWindow} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Read the window record from the chain</button>
       {win && <p role="status" style={{ fontSize: 13 }}>{win}</p>}
       {msgs.map((m, i) => {
         let text = '';

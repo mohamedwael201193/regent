@@ -18,6 +18,6 @@ export function truncate(input: string, max = 280): { text: string; truncated: b
 export function displayText(input: string): string {
   return input
     .split(/(?<=\.)\s+/)
-    .filter((s) => !/relayed by|not a specific owner approval|Main\b/i.test(s))
+    .filter((s) => !/relayed by|not a specific owner approval|\bMain\b/.test(s))
     .join(' ');
 }

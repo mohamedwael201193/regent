@@ -39,7 +39,7 @@ export function Nav() {
           (J2-R3-B3, +0.027). The pill geometry is now constant — see
           .rg-nav — and the background never changes. */}
       <header className="rg-nav">
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, textDecoration: 'none', color: 'inherit' }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, textDecoration: 'none', color: 'inherit' }}>
           <SealMark />
           <span style={{ fontWeight: 800, fontSize: 19, letterSpacing: '-0.01em' }}>Regent</span>
         </Link>

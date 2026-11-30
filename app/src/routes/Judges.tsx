@@ -132,7 +132,7 @@ export function Judges() {
                   {c.kind === 'grant' && !c.memo && c.identity !== 'current' && (
                     <p style={{ margin: '8px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
                       The recorded grant carried no memo. New grants signed from this console carry the policy hash in the
-                      memo — the hash is computed on the <Link to="/policy">Policy page</Link>.
+                      memo — the hash is computed on the <Link to="/policy" style={{ display: 'inline-block', minHeight: 44, lineHeight: '44px' }}>Policy page</Link>.
                     </p>
                   )}
                 </div>
