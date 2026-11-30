@@ -1,5 +1,273 @@
 # Regent
 
-An AI agent with its own post-quantum key, ruled by grants the chain enforces.
+**Give your AI a mandate, not your key.**
 
-QoreChain "Build Before Q-Day" — Post-Quantum AI Agents track. Testnet only.
+Regent is an AI agent that owns its own post-quantum key and can only do what the chain lets it do. The owner writes a mandate in plain words. Four native `x/authz` grants turn those words into limits that QoreChain itself enforces. Every decision the agent makes is signed with ML-DSA-87, logged, and tied to the transaction that carries it. If the agent's key leaked tomorrow, the chain would still refuse every payment, stake or vote outside the grants.
+
+Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
+
+![Regent featured image](app/public/og.png)
+
+| | |
+|---|---|
+| Live app | https://regent-app-six.vercel.app |
+| Live health (six checks) | https://regent-app-six.vercel.app/api/health |
+| Proof feed (recorded proofs; each hash links to the explorer, and the Judges page re-checks them against the chain) | https://regent-monitor-api.onrender.com/feed |
+| Demo video (up to 3 minutes) | `VIDEO_LINK_HERE` |
+| License | MIT, see `LICENSE` |
+
+---
+
+## The problem
+
+AI agents are starting to move money, stake funds and vote. Today that means handing them a private key, and a key has no sense of "only this much, only to these people, only until Friday". A prompt injection, a leaked key or a bad day turns into an empty wallet. Banks solved this for humans with mandates and signing limits. Agents have nothing equivalent that a blockchain can verify.
+
+A second problem sits underneath. The signatures protecting that key will not survive a large quantum computer. An agent that holds funds for years needs a key that is post-quantum from the first transaction.
+
+## The solution
+
+Regent separates three things that are normally bundled into one key.
+
+1. **Authority belongs to the owner.** The owner signs four `MsgGrant` messages in one transaction: send to listed payees, stake with listed validators, claim rewards, vote. Each grant has a cap and an expiry. One `MsgRevoke` ends it.
+2. **Action belongs to the agent.** The agent has its own hybrid ML-DSA-87 plus secp256k1 account. It acts through `MsgExec`, so every action is checked by the chain against the owner's grants.
+3. **Accountability belongs to a signed log.** Before any transaction is built, the agent writes a decision entry: what it will do, why, which mandate clause it relies on. The entry is hash-chained and signed with ML-DSA-87. The entry's hash goes into the transaction memo. Anyone can walk from a transaction to the reasoning behind it, and prove the reasoning was written first.
+
+![Regent architecture](docs/diagrams/architecture.svg)
+
+### One decision, end to end
+
+![One decision, end to end](docs/diagrams/decision-flow.svg)
+
+The memo format is `regent1:<decisionHash>|<kind>|<why>`. The agent also anchors the head of its log on chain with a one-uqor self-send whose memo is `regent1:head:<seq>:<hash>`, so the log cannot be rewritten after the fact.
+
+### Defence in layers
+
+![Defence in layers](docs/diagrams/defense-layers.svg)
+
+The first three layers reduce mistakes. The fourth does not depend on the agent behaving. That is the point of the design.
+
+---
+
+## Proof
+
+Everything below is a real transaction on `qorechain-diana`. Open any hash in the explorer, or check it yourself:
+
+```bash
+curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_response | {code, height, timestamp}'
+```
+
+Explorer pattern: `https://explore.qore.network/tx/<HASH>`.
+
+### Current identity (live, expires 17 Dec 2026)
+
+| What | Result | Height | Transaction |
+|---|---|---|---|
+| Owner registers its ML-DSA-87 key | code 0 | 10982421 | [B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7](https://explore.qore.network/tx/B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7) |
+| Agent registers its ML-DSA-87 key | code 0 | 10982425 | [44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30](https://explore.qore.network/tx/44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30) |
+| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 10982659 | [BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589](https://explore.qore.network/tx/BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589) |
+| Log head anchor, seq 1 | code 0 | 10982961 | [31C706A9C2A1092DDE50D21291DD75D59199B3C64F3ACC47651676FF8006FE3A](https://explore.qore.network/tx/31C706A9C2A1092DDE50D21291DD75D59199B3C64F3ACC47651676FF8006FE3A) |
+| Log head anchor, seq 4 | code 0 | 10982982 | [02AC82BEA64CF7C55DECEA38FD62E0C4BC30286E551380F04BCC365860FB2E96](https://explore.qore.network/tx/02AC82BEA64CF7C55DECEA38FD62E0C4BC30286E551380F04BCC365860FB2E96) |
+| Agent pays 0.5 QOR to the allow-listed Rent payee | code 0 | 10983162 | [8F33AB7B64602A288A470CAEA1D67EFC7B3B4F1541918556E448D9E2881D46CF](https://explore.qore.network/tx/8F33AB7B64602A288A470CAEA1D67EFC7B3B4F1541918556E448D9E2881D46CF) |
+| Agent stakes 1 QOR with the allow-listed validator | code 0 | 10983165 | [E74786D8CA60516DEDADB6585D121712E2454E5C816B3931D2056A590843237E](https://explore.qore.network/tx/E74786D8CA60516DEDADB6585D121712E2454E5C816B3931D2056A590843237E) |
+| Agent votes ABSTAIN on proposal 56, reason in the memo | code 0 | 10983225 | [F78A89AAD06A38953F28D3B1A7F50D0BD77CDA3C4C85471D9ED10851141B800E](https://explore.qore.network/tx/F78A89AAD06A38953F28D3B1A7F50D0BD77CDA3C4C85471D9ED10851141B800E) |
+| Log head anchor, seq 11 | code 0 | 10983233 | [FA4F8A5973D48B8A7CF6B4B09B411E834DD9D93EF05630208E78CFD867F52065](https://explore.qore.network/tx/FA4F8A5973D48B8A7CF6B4B09B411E834DD9D93EF05630208E78CFD867F52065) |
+| Log head anchor, seq 18 | code 0 | | [DEF2A5656A72B8AFE8D70A2C0C070A2FA001E4B63B088113C12FBE330714693E](https://explore.qore.network/tx/DEF2A5656A72B8AFE8D70A2C0C070A2FA001E4B63B088113C12FBE330714693E) |
+| **Refused:** agent pays a stranger through its real grants | code 4, unauthorized | 10997259 | [0803A4708060B7F0989584BB02B79A825163FC405CD0CD16B98AE465D3032128](https://explore.qore.network/tx/0803A4708060B7F0989584BB02B79A825163FC405CD0CD16B98AE465D3032128) |
+| **Refused:** agent sends more than the grant allows | code 5, over the spend limit | 10997262 | [04E37FFD152A3F891A62E46F0733DDE47B396C3F04AF73162A496A11895EC0AB](https://explore.qore.network/tx/04E37FFD152A3F891A62E46F0733DDE47B396C3F04AF73162A496A11895EC0AB) |
+| **Refused:** agent stakes with a validator outside the allow-list | code 4, unauthorized | 10997264 | [69262D3363EB613C8877223180A0219BEBFFE7572A36F46A6CA7EC27BB6926C9](https://explore.qore.network/tx/69262D3363EB613C8877223180A0219BEBFFE7572A36F46A6CA7EC27BB6926C9) |
+
+Accounts on chain right now, from the PQC module (`key_type: hybrid`, `algorithm_name: dilithium5`, `possession_proven: true`):
+
+| Role | Address |
+|---|---|
+| Owner | `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4` |
+| Agent | `qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9` |
+| Payee Rent | `qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns` |
+| Payee Hosting | `qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0` |
+| Allow-listed validator | `qorvaloper1gyvjym2qmf4fckpn68ehkwj9yr30eelpuxdx0y` |
+
+The four live grants, read from `/cosmos/authz/v1beta1/grants/granter/<owner>`: `SendAuthorization`, `StakeAuthorization`, `GenericAuthorization` for `MsgWithdrawDelegatorReward`, and `GenericAuthorization` for `MsgVote`. All four expire `2026-12-17T00:00:00Z`.
+
+The signed decision log is `evidence/log/regent-log.jsonl`: 23 entries, and `regent verify-log` reports all 23 valid. The three refusal drills above are in it as signed decisions with their mined outcomes.
+
+### More refusals (first identity, recorded on chain)
+
+The same mechanism was exercised with an earlier owner and agent pair. These transactions stay on chain as history, and the app labels them as the earlier identity.
+
+| Attempt | Chain answer | Transaction |
+|---|---|---|
+| Owner grants a 0.1 QOR send allowance | code 0 | [77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B](https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B) |
+| Agent pays an allowed payee inside the limit | code 0 | [6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140](https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140) |
+| Agent pays a stranger | **refused, code 4** | [DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423](https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423) |
+| Agent pays over the remaining limit | **refused, code 5** | [4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35](https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35) |
+| Agent delegates to an allowed validator inside the cap | code 0 | [6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3](https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3) |
+| Agent delegates to another validator | **refused, code 4** | [6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05](https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05) |
+| Owner revokes a grant | code 0, effective next block | [DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89](https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89) |
+| Agent acts after the revoke | **refused, code 2** | [9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A](https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A) |
+| Agent transaction carrying a `PQCHybridSignature`, `algorithm_id` 1, verified by consensus | code 0 | [05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916](https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916) |
+
+First identity addresses: owner `qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle`, agent `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`.
+
+### Re-check it all with one command
+
+```bash
+npm run reverify
+```
+
+`scripts/reverify.mjs` uses only Node built-ins and no keys. It checks the hash chain of the signed log, the campaign sample and the spend ledger against the chain. On the Judges page of the app, each Re-check button asks the chain REST for that transaction and compares its result code with the claim.
+
+---
+
+## What Regent does
+
+**For the owner**
+
+- Write the mandate as plain sentences in `policy/policy.md`: payees, a per-payment soft limit and a total budget, validators and a staking cap, restake rules, and voting rules.
+- The Policy page computes the policy hash and shows the exact four grants that will be signed, plus a worst-case sentence for each. The hash goes into the grant memo, so the chain record names the policy it came from.
+- Sign once in the browser console. Revoke from the same place.
+- Keys live in an encrypted in-browser vault. The owner key never reaches the agent.
+
+**For the agent** (an MCP server, 16 tools)
+
+| Tool | Purpose |
+|---|---|
+| `regent_status`, `regent_policy`, `regent_grants` | Balances, hybrid status, decoded grants with remaining amounts and expiry, policy hash |
+| `regent_proposals`, `regent_proposal`, `regent_validators`, `regent_rewards` | Read governance, validators and pending rewards |
+| `regent_inbox` | Pay requests, always returned under an `untrusted` key |
+| `regent_decide` | Write and sign a decision before any action. Validates clauses, lengths and the memo-safe one-line reason. Single use, expires in 20 minutes |
+| `regent_pay`, `regent_delegate`, `regent_claim_and_restake`, `regent_vote` | Act through `MsgExec`. Each one checks the decision, the policy hash, the ML-DSA signature, the allow-list, the limits and the remaining grant before sending |
+| `regent_request_approval` | Escalate to the owner when the mandate does not cover a case |
+| `regent_anchor`, `regent_verify_tx` | Anchor the log head on chain, confirm a transaction |
+
+**Around the agent**
+
+- `regent watch --rules` is a deterministic daemon. It flags new proposals, votes only for categories the policy marks automatic, anchors heartbeats and publishes the log.
+- A detector compares the agent's last 50 chain transactions with the signed log and raises any transaction that has no logged decision. Transactions that are not decisions, such as key registration, are listed with a reason in `ops/acknowledged-txs.json`.
+- `/api/health` runs six live checks: REST reachable with the right chain id, four grants valid for more than 48 hours, agent float above 1 QOR, last anchor under 8 hours old, log head under 12 hours old, and no unlogged agent transaction. At the time of writing (30 Nov 2026, checked against the live endpoint) all six pass.
+- The Lab page walks through five attacks as dry runs that show the verdict the grant rules give. The refusals the chain actually returned are the mined transactions in the proof tables above.
+
+### A real decision, read from the log
+
+Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `MsgUpdateParams` with the live `/qorechain/crossvm/v1/params`. The proposal adds one new bridge target and pin, which matches the allow-list clause. It also leaves out `wasm_congestion_factor_micro` (live value 1,000,000) and `bridge_svm_strict_delisted`, which could reset them. Clause G1 allows YES only for an allow-list entry "and nothing else", so the agent voted ABSTAIN and wrote the reason into the signed entry and the vote memo. The proposal text itself was treated as data, as clause S1 requires.
+
+---
+
+## QoreChain integration
+
+| Capability | How Regent uses it |
+|---|---|
+| Hybrid post-quantum accounts | Owner and agent are `key_type: hybrid` accounts, ML-DSA-87 (`dilithium5`, `algorithm_id` 1) plus secp256k1. Registration is signed classically, as the chain requires. Every other transaction carries the hybrid signature, and consensus verifies it |
+| PQC module REST | `/qorechain/pqc/v1/account/<address>` confirms registration and `possession_proven`. The Agent page verifies the whole log chain against the agent's registered key |
+| Native `x/authz` | The mandate is `SendAuthorization`, `StakeAuthorization` and two `GenericAuthorization` grants. The chain, not an app, is the enforcer. Refusals are `ErrUnauthorized` and `authorization not found` codes |
+| `x/gov` through `MsgExec` | The agent votes as the owner with `MsgVote` inside `MsgExec`. The reason rides in the vote metadata |
+| `x/staking`, `x/distribution` | Allow-listed delegation, reward claim and restake in one `MsgExec` when rewards beat the fee by the policy ratio |
+| Cross-VM parameters | Read live to analyse proposals that touch the bridge |
+| QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87. `@qorechain/evm` is used by the MCP package |
+| Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,667 gas used, and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
+| Memos | The 256-character memo carries the decision hash for actions and the head hash for anchors, so the explorer alone links an action to its reasoning |
+
+Track mapping, with the real transactions:
+
+- **Scoped EVM window.** The owner opened a window at block 10997551, expiring at block 10997851, limited to 300 blocks, 2 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): [3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000](https://explore.qore.network/tx/3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000), code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`, and the chain's window record then showed 1 of 2 transactions used and 15,355 of 1,000,000 uqor spent. The window has since passed its expiry block, so the opening transaction and the in-window transfer are the proof. An EVM transfer to a stranger was a live attempt during the window, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
+- **Spending rules.** Native x/authz grants with a spend cap, an allow-list of targets and an expiry on each, listed in the proof tables above.
+- **Authenticated messaging.** The owner key, run by the testnet operator (the owner did not sign personally), signed two statements of the agent's limits in the QoreSign `qorechain-msg-v1` format with ML-DSA-87 (`evidence/messages/owner-commands.json`). Anyone can verify them against the key the chain holds for the owner, and the Judges page does it in the browser, including a changed-text check that is refused. These statements restate limits already on chain and carry no new approval.
+
+No contract is deployed, and none is needed.
+
+### Message encoding detail
+
+`EthNativeSigner` re-encodes every message through its registry, so raw protobuf bytes would be read as an empty message. `packages/core/src/tx.ts` decodes each builder's bytes into the message object first. A regression test, `packages/core/test/tx-registry.test.ts`, covers it.
+
+---
+
+## What we used
+
+| Layer | Tools |
+|---|---|
+| Chain | QoreChain testnet `qorechain-diana`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` |
+| Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3 |
+| SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
+| Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
+| Core | TypeScript, Node 20, hash-chained log, canonical JSON, deterministic signing |
+| App | React 18, Vite, React Router, TanStack Query, Framer Motion, Lenis |
+| Backend | Keyless read-only Node service on Render |
+| Hosting | Vercel for the app and its `/api` functions |
+| Type | Inter and JetBrains Mono |
+| Quality | Vitest, `tsc`, a secret scanner in CI, byte-identical API copies enforced by script |
+
+---
+
+## Run it
+
+Requirements: Node 20.
+
+```bash
+git clone <this repository>
+cd regent
+npm ci
+npm run build
+```
+
+### Test
+
+```bash
+npm test                    # core 103 tests, MCP 31 tests
+npm --prefix app test       # app 32 tests
+npm run typecheck
+npm run secret-scan
+npm run check:api-sync      # api/ and app/api/ stay byte-identical
+npm run check:policy-sync   # app policy text matches policy/policy.md
+npm run reverify            # check the log hash chain, the campaign sample and the spend ledger
+```
+
+### Run the app
+
+```bash
+npm --prefix app ci
+npm --prefix app run dev
+```
+
+### Run the agent
+
+```bash
+node packages/mcp/dist/cli.js keys init --role agent --out ~/.regent/agent.keystore.json
+node packages/mcp/dist/cli.js register --role agent
+node packages/mcp/dist/cli.js grant plan          # shows the four grants and the worst case
+node packages/mcp/dist/cli.js status
+node packages/mcp/dist/cli.js watch --rules       # always-on rules daemon
+node packages/mcp/dist/cli.js tick                # one pass: flag, heartbeat, anchor, publish
+node packages/mcp/dist/cli.js verify-log   # needs REGENT_HOME to hold a log.jsonl; a fresh clone prints "Log is empty"
+node packages/mcp/dist/cli.js serve               # MCP server over stdio
+```
+
+Point any MCP client at `node packages/mcp/dist/cli.js serve`. Keystores and passphrases come from environment variables such as `REGENT_AGENT_KEYSTORE` and `REGENT_AGENT_PASSPHRASE`, and secrets are never printed or committed. Operations detail, env names and deployment are in `docs/OPERATIONS.md`.
+
+### Repository map
+
+| Path | Contents |
+|---|---|
+| `packages/core` | Policy parser, grant builders, signer, decision and log, rules engine, anti-injection |
+| `packages/mcp` | MCP server, CLI, watcher, detector, anchoring, log publisher |
+| `packages/lab` | Attack drills |
+| `app` | The web app: Landing, Overview, Owner, Policy, Agent, Lab, Judges |
+| `api` | Vercel functions: health, REST proxy, RPC proxy |
+| `services/monitor-api` | Read-only proof feed |
+| `policy/policy.md` | The mandate |
+| `evidence` | Claims, probes, the signed decision log |
+| `ops` | Accounts, acknowledged transactions, spend caps |
+| `docs/diagrams` | The diagrams in this README |
+
+---
+
+## Credits
+
+- The QoreChain team, for the chain, the post-quantum account module, the SDK packages and the workshop material this project was built from.
+- NIST, for FIPS 204 (ML-DSA).
+- The Cosmos SDK authors, for `x/authz`, the primitive the whole design rests on.
+- Anthropic, for the Model Context Protocol and its TypeScript SDK.
+- The CosmJS, viem, React, Vite, Vitest, TanStack, Framer Motion and Lenis maintainers.
+- Rasmus Andersson (Inter) and JetBrains (JetBrains Mono), both under the SIL Open Font License.
+
+Regent was built with AI coding agents working under DEVMO's direction. Each change was reviewed by a separate reviewing agent before it was published, and DEVMO owns the result.
+
+Built by DEVMO. Released under the MIT License.

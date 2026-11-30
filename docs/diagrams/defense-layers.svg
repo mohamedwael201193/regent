@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" font-family="Inter, Arial, sans-serif">
+<title>Defence in layers</title>
+<rect width="1100" height="340" fill="#F6F4EF"/>
+<g font-size="14" fill="#0B0F14">
+<rect x="30" y="30" width="1040" height="80" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="50" y="62" font-size="17" font-weight="700">Layer 1 and 2: outside text is data</text>
+<text x="50" y="90">Control, bidi and zero-width characters stripped, length capped, wrapped under an "untrusted" key, injection patterns flagged.</text>
+<rect x="30" y="125" width="1040" height="80" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="50" y="157" font-size="17" font-weight="700">Layer 3: the signed policy</text>
+<text x="50" y="185">Every action cites a clause. Payees, validators, limits and vote rules are checked in code before any transaction is built.</text>
+<rect x="30" y="220" width="1040" height="90" rx="10" fill="#0B0F14"/>
+<text x="50" y="252" font-size="17" font-weight="700" fill="#F6F4EF">Layer 4: the chain</text>
+<text x="50" y="280" fill="#F6F4EF">Even with a stolen agent key, x/authz refuses any send, stake or vote outside the owner's grants. One MsgRevoke ends them all.</text>
+</g></svg>

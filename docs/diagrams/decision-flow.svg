@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" font-family="Inter, Arial, sans-serif">
+<title>One decision, end to end</title>
+<rect width="1100" height="300" fill="#F6F4EF"/>
+<defs><marker id="a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6 z" fill="#0B0F14"/></marker></defs>
+<g font-size="14" fill="#0B0F14" text-anchor="middle">
+<rect x="20" y="90" width="150" height="110" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="95" y="125" font-weight="700">1. Input</text><text x="95" y="150">Proposal, request,</text><text x="95" y="170">rewards: all data</text>
+<rect x="210" y="90" width="150" height="110" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="285" y="125" font-weight="700">2. Decide</text><text x="285" y="150">Clauses cited,</text><text x="285" y="170">reasoning written</text>
+<rect x="400" y="90" width="150" height="110" rx="10" fill="#0B0F14"/>
+<text x="475" y="125" font-weight="700" fill="#F6F4EF">3. Sign and log</text><text x="475" y="150" fill="#F6F4EF">ML-DSA-87 over</text><text x="475" y="170" fill="#F6F4EF">the entry hash</text>
+<rect x="590" y="90" width="150" height="110" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="665" y="125" font-weight="700">4. Act</text><text x="665" y="150">MsgExec inside a</text><text x="665" y="170">grant, hash in memo</text>
+<rect x="780" y="90" width="150" height="110" rx="10" fill="#FFFFFF" stroke="#0B0F14"/>
+<text x="855" y="125" font-weight="700">5. Chain checks</text><text x="855" y="150">Hybrid signature,</text><text x="855" y="170">then the grant</text>
+<rect x="970" y="90" width="110" height="110" rx="10" fill="#1F9D6B"/>
+<text x="1025" y="125" font-weight="700" fill="#fff">6. Proof</text><text x="1025" y="150" fill="#fff">Tx hash</text><text x="1025" y="170" fill="#fff">plus outcome</text>
+<path d="M172 145 H206" stroke="#0B0F14" stroke-width="2" marker-end="url(#a)"/><path d="M362 145 H396" stroke="#0B0F14" stroke-width="2" marker-end="url(#a)"/><path d="M552 145 H586" stroke="#0B0F14" stroke-width="2" marker-end="url(#a)"/><path d="M742 145 H776" stroke="#0B0F14" stroke-width="2" marker-end="url(#a)"/><path d="M932 145 H966" stroke="#0B0F14" stroke-width="2" marker-end="url(#a)"/>
+<text x="550" y="50" font-size="16" font-weight="700">memo: regent1:&lt;decisionHash&gt;|&lt;kind&gt;|&lt;why&gt;</text>
+<text x="550" y="250" font-size="13">The entry is written and flushed before the transaction is built, so the decision provably comes first.</text>
+</g></svg>
