@@ -139,12 +139,21 @@ async function main() {
       });
       check(`${c.id}:inner`, `${c.id} inner type ${c.expect.innerType}`, inner.includes(c.expect.innerType), inner.join(','));
     }
-    // Hybrid evidence: extension option + pqc_hybrid_verify event.
-    const exts = (tx.tx?.body?.extension_options ?? []).map((e) => e['@type']);
-    const hasHybrid = exts.includes('/qorechain.pqc.v1.PQCHybridSignature');
-    check(`${c.id}:hybrid`, `${c.id} PQCHybridSignature extension`, hasHybrid, exts.join(',') || 'none');
-    const verified = (r.events ?? []).some((e) => e.type === 'pqc_hybrid_verify' && e.attributes?.some((a) => a.key === 'status' && (a.value === 'verified' || Buffer.from(a.value, 'base64').toString() === 'verified')));
-    check(`${c.id}:pqc-verify`, `${c.id} pqc_hybrid_verify=verified event`, verified, verified ? 'verified' : 'event not found');
+    if (c.expect?.hybrid === false) {
+      // A key-registration transaction carries the key being registered; there is
+      // no PQ key to sign with yet, so no hybrid signature is expected. Check that
+      // the transaction really is a registration instead.
+      const types = (tx.tx?.body?.messages ?? []).map((m) => m['@type']);
+      const isReg = types.some((t) => /MsgRegisterPQCKey/.test(t));
+      check(`${c.id}:register`, `${c.id} key registration, no hybrid signature by design`, isReg, types.join(',') || 'no messages');
+    } else {
+      // Hybrid evidence: extension option + pqc_hybrid_verify event.
+      const exts = (tx.tx?.body?.extension_options ?? []).map((e) => e['@type']);
+      const hasHybrid = exts.includes('/qorechain.pqc.v1.PQCHybridSignature');
+      check(`${c.id}:hybrid`, `${c.id} PQCHybridSignature extension`, hasHybrid, exts.join(',') || 'none');
+      const verified = (r.events ?? []).some((e) => e.type === 'pqc_hybrid_verify' && e.attributes?.some((a) => a.key === 'status' && (a.value === 'verified' || Buffer.from(a.value, 'base64').toString() === 'verified')));
+      check(`${c.id}:pqc-verify`, `${c.id} pqc_hybrid_verify=verified event`, verified, verified ? 'verified' : 'event not found');
+    }
     await sleep(1100); // shared rate limit: ~1 req/s
   }
 
