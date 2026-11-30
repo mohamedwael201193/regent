@@ -1,4 +1,4 @@
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TagKind } from '../lib/labels';
 
@@ -23,20 +23,23 @@ export function Count({
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const still = useReducedMotion();
-  // NEVER lead with zeroes (harsh review R1): the final value is painted
-  // first. The count-up used to start at 0 and read 0,0,0,0 in the DOM on
-  // first paint. Now the value starts at `to`; the animation, if any, runs
-  // from 90% of `to` after paint, never from 0.
-  const [val, setVal] = useState(to);
-  useEffect(() => {
-    if (!seen || still) return;
-    const controls = animate(to * 0.9, to, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: setVal });
-    return () => controls.stop();
-  }, [seen, still, to]);
+  // The digits are exact, always. This used to count up from 90% of `to`, so
+  // the string itself walked 4,205 → 4,625 → 4,627 on the way in; a video
+  // frame caught "4,625 bytes" beside the recorded proof that says 4,627
+  // (found 30 Nov 2026). A recorded number must never be rendered as a
+  // different number, at any frame, so only the entrance (opacity + offset)
+  // animates now and `format(to)` is what is painted.
+  const entrance = seen && !still;
   return (
-    <span ref={ref} className={className}>
-      {format(val)}
-    </span>
+    <motion.span
+      ref={ref}
+      className={className}
+      initial={false}
+      animate={entrance ? { opacity: [0.55, 1], y: [6, 0] } : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {format(to)}
+    </motion.span>
   );
 }
 
