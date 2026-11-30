@@ -28,4 +28,4 @@ Regent is both built with AI agents and an AI agent itself. This file says plain
 
 - All keys are testnet keys. No mainnet funds are used.
 - Key files are encrypted (scrypt and AES-GCM) and kept outside the repository in the operator's local Regent home directory. Passphrases are read from the environment or a file outside the repository. Nothing secret is committed, printed in logs, or sent to a model.
-- The agent key is a separate key with no money of its own beyond a small fee float. It can act only inside the owner's on-chain grants.
+- The agent key is a separate key with no money of its own beyond a testnet fee float. It can act only inside the owner's on-chain grants.
