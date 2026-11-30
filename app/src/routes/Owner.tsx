@@ -56,6 +56,9 @@ export function Owner() {
   const [unlockPass, setUnlockPass] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  // The unlock banner is its own state: a failed unlock must clear the
+  // moment the person starts retyping, without wiping an unrelated error.
+  const [unlockError, setUnlockError] = useState('');
   const [review, setReview] = useState<{ title: string; rows: ReviewRow[]; raw: string; confirmLabel: string; run: () => Promise<void> } | null>(null);
   const [outcome, setOutcome] = useState<BroadcastOutcome | null>(null);
   // Which action produced the outcome, so the result renders next to the
@@ -272,6 +275,7 @@ export function Owner() {
 
   const handleUnlock = async () => {
     setError('');
+    setUnlockError('');
     setKeyBusy('Unlocking…');
     try {
       const { address: addr } = await vaultUnlock(unlockPass);
@@ -280,7 +284,7 @@ export function Owner() {
       setUnlockPass('');
       setNotice('Unlocked for 15 minutes. The key is wiped from memory when the time runs out.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not unlock.');
+      setUnlockError(e instanceof Error ? e.message : 'Could not unlock.');
     } finally {
       setKeyBusy(null);
     }
@@ -557,9 +561,9 @@ export function Owner() {
           {notice}
         </div>
       )}
-      {error && (
+      {(error || unlockError) && (
         <div role="alert" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 16 }}>
-          {error}
+          {error || unlockError}
         </div>
       )}
 
@@ -585,7 +589,10 @@ export function Owner() {
                 type="password"
                 placeholder="Passphrase"
                 value={unlockPass}
-                onChange={(e) => setUnlockPass(e.target.value)}
+                onChange={(e) => {
+                  setUnlockPass(e.target.value);
+                  if (unlockError) setUnlockError('');
+                }}
                 onKeyDown={(e) => {
                   // IME composition (e.g. CJK input) also fires Enter — only
                   // submit on a real keypress (ui-ux-pro-max: ime-composition-enter).
