@@ -116,15 +116,21 @@ desktop + mobile — one gap, two rows). The 3 standing gate FAILs are all CLS
   the builder's.
 - `packages/core/coverage/coverage-summary.json`: lines **99.25%** (1069/1077),
   functions **100%** (104/104), branches **88.88%** (496/558).
-- `app/public/snapshot.json`: **10 claims** (grant/pay/refused×4/revoke/stake/vote/
-  proof), **4 grants**, numbers (agentFloat 3, hybridSignatureBytes 4629,
-  ownerStake 400, bonded 338,170,844, validators 4), stats (outsidePayees 0,
-  outsideAttackers 0, refusalsRecorded 4). All claim hashes are 64-hex and link
+- `app/public/snapshot.json`: **10 claims** at the tested commit (grant/pay/refused×4/
+  revoke/stake/vote/proof), **4 grants**, numbers (agentFloat 3,
+  hybridSignatureBytes 4629, ownerStake 400, bonded 338,170,844, validators 4),
+  stats (outsidePayees 0, outsideAttackers 0, refusalsRecorded 4 at that commit;
+  **7 now**, checked live on 30 November 2026 against the app's `snapshot.json`
+  and the monitor `/feed`, which both report claimsRecorded 25, refusalsRecorded
+  7, outsideAttackers 0, outsidePayees 0). The numbers in this section are the
+  state at the tested commit; the live values are the ones in bold. All claim hashes are 64-hex and link
   to `https://explore.qore.network/tx/<hash>`.
 - `evidence/`: `claims.json`, `probes.json`, `spend.json` exist.
 - `scripts/reverify.mjs` exists; **not run** in this round (it hits the live
   chain; the Judges re-check buttons are its in-browser equivalent and are ENV
   on preview — see N3).
+- Since then it has been run: `npm run reverify` on 30 November 2026, 74 checks,
+  OK, 0 failed, over the 25 recorded claims.
 - `app/tests/e2e.spec.ts` owner test asserts no request body contains key
   material; the suite passed 11/11, and this round's owner flows recorded no
   key material leaving the page.
