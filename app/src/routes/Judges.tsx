@@ -93,8 +93,8 @@ export function Judges() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
           ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about ${Math.floor((data?.numbers.agentFloatQor ?? 3) / MEASURED_FEE_QOR)} executions at the measured fee of about ${MEASURED_FEE_QOR} QOR)`, 'RECORDED'],
-          ['Grants present', 'Current owner: 4 of 4 powers, one hybrid-signed tx (29 Nov 2026 evening), expiring 17 Dec 2026', 'RECORDED'],
-          ['Last heartbeat', 'Recorded log head, 29 Nov 2026', 'RECORDED'],
+          ['Grants present', 'Identity 3 owner: 4 of 4 powers, one hybrid-signed tx (30 Nov 2026), expiring 17 Dec 2026', 'RECORDED'],
+          ['Last heartbeat', 'Identity 3 heartbeat anchors, 30 Nov 2026 (live check on /api/health)', 'RECORDED'],
           ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
         ].map(([label, value, t]) => (
           <div key={label} className="rg-card" style={{ padding: 16 }}>
@@ -107,7 +107,7 @@ export function Judges() {
         ))}
       </div>
       <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
-        <Tag kind={tag} /> These are recorded figures from the 29 Nov 2026 snapshot.
+        <Tag kind={tag} /> These are recorded figures from the 30 Nov 2026 snapshot.
         The claim proofs below come from the monitor feed, a recorded snapshot
         (the landing page shows when it was last re-checked); this page does not
         re-query the chain by itself. If the feed is unreachable the recorded
@@ -125,7 +125,7 @@ export function Judges() {
                 <div style={{ flex: '1 1 320px' }}>
                   <p style={{ margin: '0 0 4px', fontWeight: 700, lineHeight: 1.5 }}>{c.label}</p>
                   <p className="rg-mono" style={{ margin: '0 0 8px', fontSize: 12, color: '#6b7280' }}>
-                    {c.identity === 'earlier' ? 'earlier identity · ' : c.identity === 'current' ? 'current identity · ' : ''}
+                    {c.identity === 'first' ? 'identity 1 (history) · ' : c.identity === 'earlier' ? 'identity 2 (history) · ' : c.identity === 'current' ? 'identity 3 (current) · ' : ''}
                     expected code {c.code} · recorded {c.recorded}
                     {c.memo ? ` · memo “${c.memo}”` : ''}
                   </p>
@@ -172,8 +172,8 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>What it does, in five lines</h2>
       <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li>An AI agent with its own ML-DSA-87 key does the owner's on-chain chores.</li>
-        <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the current owner key, which the testnet operator ran rather than the owner signing personally (listed first below), expiring 17 Dec 2026. The earlier owner's single 0.1 QOR send-only grant expired on 29 Nov 2026 and stays below as history.</li>
-        <li>Every decision is signed and hash-chained. The current owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. The earlier identity's grant carried no memo.</li>
+        <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the identity 3 owner key, which the team created and ran on the testnet (30 Nov 2026), expiring 17 Dec 2026. Identity 2's grants and identity 1's single 0.1 QOR send-only grant stay below as history.</li>
+        <li>Every decision is signed and hash-chained. The identity 3 owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. Identity 1's grant carried no memo.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
         <li>There is no contract, no vault, no relayer in the trust path.</li>
       </ol>
@@ -181,15 +181,15 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
       <ul style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li style={{ overflowWrap: 'anywhere' }}>
-          Testnet addresses, current identity (since 29 Nov 2026): owner{' '}
+          Testnet addresses, identity 3 (current, since 30 Nov 2026): owner{' '}
           <code className="rg-mono">{ids?.current.owner ?? 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec'}</code> · agent{' '}
           <code className="rg-mono">{ids?.current.agent ?? 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2'}</code>
         </li>
         <li style={{ overflowWrap: 'anywhere' }}>
-          Earlier identity, history only (keys lost with the previous build machine): owner{' '}
-          <code className="rg-mono">{ids?.earlier.owner ?? 'qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle'}</code> · agent{' '}
-          <code className="rg-mono">{ids?.earlier.agent ?? 'qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty'}</code>. Every claim marked
-          “earlier identity” below was signed by it.
+          Identity 2, history only (29 to 30 Nov 2026; its keys were not available on any machine we had): owner{' '}
+          <code className="rg-mono">{ids?.earlier.owner ?? 'qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4'}</code> · agent{' '}
+          <code className="rg-mono">{ids?.earlier.agent ?? 'qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9'}</code>. Every claim marked
+          “identity 2” below was signed by it. Identity 1 (owner <code className="rg-mono">{ids?.first?.owner ?? 'qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle'}</code>) is older history, marked “identity 1”.
         </li>
       </ul>
 

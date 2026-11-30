@@ -89,7 +89,7 @@ export function Overview() {
           </p>
           <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
             Total payment budget to listed payees. Staking up to 20 QOR with Graviton.
-            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed with the current owner key on 29 Nov 2026, run by the testnet operator rather than signed personally by the owner.
+            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed with the identity 3 owner key on 30 Nov 2026, created and run by the team on the testnet rather than signed personally by a person.
           </p>
           <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/owner" style={{ marginTop: 14 }}>
             Open the owner console →

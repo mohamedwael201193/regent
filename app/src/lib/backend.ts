@@ -12,7 +12,7 @@ export interface VerifiedClaim {
   memo?: string;
   rawLog?: string;
   recorded: string;
-  identity?: 'current' | 'earlier' | null;
+  identity?: 'current' | 'earlier' | 'first' | null;
   /** Live on-chain verdict: true = tx exists with the recorded code,
    *  false = code mismatch / not found, null = testnet REST unreachable. */
   verified: boolean | null;

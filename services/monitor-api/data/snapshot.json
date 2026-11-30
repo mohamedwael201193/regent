@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-29T23:58:00Z",
+  "capturedAt": "2026-11-30T07:15:00Z",
   "chain": {
     "chainId": "qorechain-diana",
     "evmId": 9800,
@@ -9,12 +9,45 @@
   "claims": [
     {
       "code": 0,
+      "hash": "EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A",
+      "kind": "proof",
+      "label": "Identity 3 agent anchors the head of its signed decision log on chain (heartbeat, seq 0)",
+      "recorded": "2026-11-30",
+      "identity": "current"
+    },
+    {
+      "code": 0,
+      "hash": "C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014",
+      "kind": "grant",
+      "label": "Identity 3 owner grants all four powers in one hybrid-signed MsgGrant tx, policy hash in the memo",
+      "recorded": "2026-11-30",
+      "identity": "current",
+      "memo": "regent-policy:v1:9cdf16c45d0d65b5b325e81ffe8170443214a9e253f56cfb98b23b21e0991f59"
+    },
+    {
+      "code": 0,
+      "hash": "90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856",
+      "kind": "proof",
+      "label": "Identity 3 agent registers its ML-DSA-87 key",
+      "recorded": "2026-11-30",
+      "identity": "current"
+    },
+    {
+      "code": 0,
+      "hash": "FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D",
+      "kind": "proof",
+      "label": "Identity 3 owner registers its ML-DSA-87 key",
+      "recorded": "2026-11-30",
+      "identity": "current"
+    },
+    {
+      "code": 0,
       "hash": "BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589",
       "kind": "grant",
-      "label": "Current owner grants all four powers in one hybrid-signed MsgGrant tx, policy hash in the memo",
+      "label": "Identity 2 owner grants all four powers in one hybrid-signed MsgGrant tx, policy hash in the memo",
       "memo": "regent-policy:v1:6671cabe165a9cd172616a3df25f5e740cad6c52e677f56c3f2adb7f47508f5c",
       "recorded": "2026-11-29",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 0,
@@ -22,7 +55,7 @@
       "kind": "vote",
       "label": "Agent votes ABSTAIN on proposal 56 through the owner's vote grant; the reason is on chain and the proposal did more than add an allow-list entry",
       "recorded": "2026-11-29",
-      "identity": "current",
+      "identity": "earlier",
       "memo": "regent1:e55f9485356f4cf63352a879c498398fadba598f0426c3f621566a3fc34f31ba|vote|proposal 56 omits live params beyond the allow-list entry, so G1 YES does not fit"
     },
     {
@@ -31,7 +64,7 @@
       "kind": "stake",
       "label": "Agent stakes 1 QOR of the owner's funds with the allow-listed validator through the stake grant",
       "recorded": "2026-11-29",
-      "identity": "current",
+      "identity": "earlier",
       "memo": "regent1:21f6d672b3ed7f43604d157f683a8deb049347e63cea25f21e9572dd022fd6ae|stake|testnet demo stake with allow-listed validator"
     },
     {
@@ -40,7 +73,7 @@
       "kind": "pay",
       "label": "Agent pays 0.5 QOR to the allow-listed Rent payee through the send grant",
       "recorded": "2026-11-29",
-      "identity": "current",
+      "identity": "earlier",
       "memo": "regent1:70d36009b93feafff13257862fd587652871cdf831c7dc89cac980523e77c273|pay|testnet demo payment to allow-listed Rent payee"
     },
     {
@@ -49,24 +82,24 @@
       "kind": "proof",
       "label": "Agent anchors the head of its signed decision log on chain",
       "recorded": "2026-11-29",
-      "identity": "current",
+      "identity": "earlier",
       "memo": "regent1:head:11:d368f4655de7024afb52ac2d09356678032d6c73f06d9c4ed36c7e41f72ec475"
     },
     {
       "code": 0,
       "hash": "44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30",
       "kind": "proof",
-      "label": "Current agent registers its ML-DSA-87 key",
+      "label": "Identity 2 agent registers its ML-DSA-87 key",
       "recorded": "2026-11-29",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 0,
       "hash": "B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7",
       "kind": "proof",
-      "label": "Current owner registers its ML-DSA-87 key",
+      "label": "Identity 2 owner registers its ML-DSA-87 key",
       "recorded": "2026-11-29",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 4,
@@ -74,7 +107,7 @@
       "kind": "refused",
       "label": "Agent pays a stranger through its real grants: refused by the chain, unauthorized",
       "recorded": "2026-11-30",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 5,
@@ -82,7 +115,7 @@
       "kind": "refused",
       "label": "Agent sends more than the grant allows: refused by the chain, over the spend limit",
       "recorded": "2026-11-30",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 4,
@@ -90,7 +123,7 @@
       "kind": "refused",
       "label": "Agent stakes with a validator outside the allow-list: refused by the chain, unauthorized",
       "recorded": "2026-11-30",
-      "identity": "current"
+      "identity": "earlier"
     },
     {
       "code": 0,
@@ -98,7 +131,7 @@
       "kind": "proof",
       "label": "Agent anchors the head of its signed decision log on chain, seq 18",
       "recorded": "2026-11-30",
-      "identity": "current",
+      "identity": "earlier",
       "memo": "regent1:head:18:64e0a11dfbf2b3b8edf99323420bef735bb156cf2d00d2c6c406f8f58dd5b0c8"
     },
     {
@@ -108,7 +141,7 @@
       "label": "Owner grants a 0.1 QOR send allowance in one MsgGrant \u2014 expired 29 Nov 2026",
       "memo": "",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 0,
@@ -116,7 +149,7 @@
       "kind": "pay",
       "label": "Agent pays an allowed payee inside the limit",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 4,
@@ -125,7 +158,7 @@
       "label": "Agent pays a stranger \u2014 refused by the chain: unauthorized",
       "rawLog": "failed to execute message; message index: 0: cannot send to qor1cfqyez7a5xfxk37a5x9x0rf04pmcdg72tffgfx address: unauthorized",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 5,
@@ -134,7 +167,7 @@
       "label": "Agent pays over the remaining limit \u2014 refused",
       "rawLog": "requested amount is more than spend limit",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 0,
@@ -142,7 +175,7 @@
       "kind": "revoke",
       "label": "Owner revokes a grant \u2014 effective the next block",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 2,
@@ -151,7 +184,7 @@
       "label": "Agent acts after revoke \u2014 refused: authorization not found",
       "rawLog": "authorization not found",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 0,
@@ -159,7 +192,7 @@
       "kind": "stake",
       "label": "Agent delegates to an allowed validator inside max_tokens",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 4,
@@ -167,7 +200,7 @@
       "kind": "refused",
       "label": "Agent delegates to another validator \u2014 refused",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 3,
@@ -176,7 +209,7 @@
       "label": "Agent votes as the owner (gov v1 MsgVote via MsgExec) \u2014 FAILED: proposal 51 inactive, vote not counted",
       "recorded": "2026-11-28",
       "rawLog": "failed to execute message; message index: 0: failed to execute message; message proposal_id:51 voter:\"qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle\" option:VOTE_OPTION_YES : 51: inactive proposal",
-      "identity": "earlier"
+      "identity": "first"
     },
     {
       "code": 0,
@@ -184,7 +217,7 @@
       "kind": "proof",
       "label": "Agent tx carries PQCHybridSignature, algorithm_id 1 \u2014 pqc_hybrid_verify status=verified",
       "recorded": "2026-11-28",
-      "identity": "earlier"
+      "identity": "first"
     }
   ],
   "grants": [
@@ -196,8 +229,8 @@
       "expires": "2026-12-17T00:00:00Z",
       "kind": "send",
       "limitQor": 5,
-      "remainingQor": 4.5,
-      "sentence": "Regent may send up to 5 QOR in total (4.5 left) to Rent and Hosting until 17 Dec 00:00 UTC.",
+      "remainingQor": 5,
+      "sentence": "Regent may send up to 5 QOR in total to Rent and Hosting until 17 Dec 00:00 UTC.",
       "typeUrl": "/cosmos.bank.v1beta1.SendAuthorization",
       "identity": "current"
     },
@@ -208,8 +241,8 @@
       "expires": "2026-12-17T00:00:00Z",
       "kind": "stake",
       "limitQor": 20,
-      "remainingQor": 19,
-      "sentence": "Regent may stake up to 20 QOR (19 left) with Graviton until 17 Dec 00:00 UTC.",
+      "remainingQor": 20,
+      "sentence": "Regent may stake up to 20 QOR with Graviton until 17 Dec 00:00 UTC.",
       "typeUrl": "/cosmos.staking.v1beta1.StakeAuthorization",
       "identity": "current"
     },
@@ -235,17 +268,17 @@
     }
   ],
   "numbers": {
-    "agentFloatQor": 4.61,
+    "agentFloatQor": 3.82,
     "bondedQor": 338170844,
     "govMinDepositQor": 10,
     "hybridSignatureBytes": 4627,
     "memoMaxChars": 256,
-    "ownerStakeQor": 1,
+    "ownerStakeQor": 0,
     "validators": 4
   },
   "source": "Recorded proofs from the Regent build plan \u00a71.2 (Round-3 probes on Diana testnet, 28 Nov 2026). Every hash links to the explorer. Entries marked identity=earlier were signed by the earlier owner and agent; the entry marked identity=current is the new owner's grant tx (29 Nov 2026 evening).",
   "stats": {
-    "claimsRecorded": 21,
+    "claimsRecorded": 25,
     "outsideAttackers": 0,
     "outsidePayees": 0,
     "refusalsRecorded": 7
@@ -264,7 +297,7 @@
     "first": {
       "owner": "qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle",
       "agent": "qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty",
-      "note": "Keys lost with the previous build machine. Every entry marked earlier was signed by this identity and stays recorded as history."
+      "note": "Keys lost with the previous build machine. Every entry marked identity 1 was signed by this identity and stays recorded as history."
     }
   }
 }

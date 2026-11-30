@@ -139,7 +139,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
         <Rise as="h2" text="The reasoning is on the chain, not in a slide." className="" />
         <p style={{ fontSize: 18, color: '#b8c0c8', maxWidth: 640, lineHeight: 1.6 }}>
           Each decision's hash and one-line reason travel inside the transaction memo.
-          The current agent's pay, stake, vote and log anchors all carry one, so the explorer alone links an action to its reasoning.
+          Identity 2's pay, stake, vote and log anchors all carry one, so the explorer alone links an action to its reasoning. Identity 3 (current) has anchored heartbeats so far.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 36 }}>
           <div style={{ background: '#141a21', border: '1px solid #26303a', borderRadius: 16, padding: 20 }}>
@@ -462,7 +462,7 @@ export function Landing() {
                     The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
                     <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
                     <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
-                    Recorded on chain: all 4 powers, signed with the current owner key, run by the testnet operator, in one transaction on 29 Nov 2026.
+                    Recorded on chain: all 4 powers, signed with the identity 3 owner key (created and run by the team on the testnet), in one transaction on 30 Nov 2026.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
@@ -608,7 +608,7 @@ excerpt of ${claims.length} recorded claims`}
           </div>
           <p style={{ marginTop: 12 }}>
             <Tag kind="AS WRITTEN" /> Bounds from the mandate as written (the policy on /policy).
-            The current owner's grant tx holds all four MsgGrants and expires 17 Dec 2026.
+            The identity 3 owner's grant tx holds all four MsgGrants and expires 17 Dec 2026.
           </p>
         </div>
       </section>

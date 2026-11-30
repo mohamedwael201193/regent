@@ -658,6 +658,9 @@ export function Owner() {
         {/* D6 fix-back R2: the lone RECORDED pill that floated at the
             top-right of this section is gone — the status now rides as a
             sentence attached to the heading, not an orphaned chip. */}
+        <p data-testid="current-identity" style={{ margin: '6px 0 0', fontSize: 13, color: '#3d434c', overflowWrap: 'anywhere' }}>
+          Current identity (identity 3, since 30 Nov 2026): owner <code className="rg-mono">{data?.identity?.current.owner ?? 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec'}</code> · agent <code className="rg-mono">{data?.identity?.current.agent ?? 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2'}</code>.
+        </p>
         <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
           {showOwn ? (
             <>
@@ -669,7 +672,7 @@ export function Owner() {
               <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
               {isOtherOwner
                 ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-                : '4 of 4 powers on chain — signed with the current owner key, run by the testnet operator rather than signed personally by the owner, in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
+                : '4 of 4 powers on chain — signed with the identity 3 owner key (created and run by the team on the testnet, not by a person), in one hybrid transaction on 30 Nov 2026, expiring 17 Dec 2026.'}
             </>
           )}
         </p>
@@ -694,8 +697,8 @@ export function Owner() {
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
-            Four MsgGrants in one hybrid transaction (<TxLink hash="BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589" />), signed with the current
-            owner key (run by the testnet operator, not signed personally by the owner) on 29 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
+            Four MsgGrants in one hybrid transaction (<TxLink hash="C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014" />), signed with the identity 3
+            owner key (created and run by the team on the testnet, not signed personally by a person) on 30 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
             (“Let Regent act”) when they need renewing.
           </p>
         </div>

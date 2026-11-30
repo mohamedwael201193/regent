@@ -6,9 +6,9 @@ import bundledSnapshot from '../../public/snapshot.json';
 export interface Snapshot {
   capturedAt: string;
   chain: { chainId: string; evmId: number; explorer: string; rest: string };
-  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string; identity?: 'current' | 'earlier'; verified?: boolean | null; height?: string | null; onChainCode?: number | null }[];
-  grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string; identity?: 'current' | 'earlier' }[];
-  identity?: { current: { owner: string; agent: string; since: string }; earlier: { owner: string; agent: string; note: string } };
+  claims: { hash: string; kind: string; label: string; code: number; memo?: string; rawLog?: string; recorded: string; identity?: 'current' | 'earlier' | 'first'; verified?: boolean | null; height?: string | null; onChainCode?: number | null }[];
+  grants: { kind: string; typeUrl: string; limitQor: number | null; remainingQor: number | null; allowList: string[]; expires: string; sentence: string; identity?: 'current' | 'earlier' | 'first' }[];
+  identity?: { current: { owner: string; agent: string; since: string }; earlier: { owner: string; agent: string; note: string }; first?: { owner: string; agent: string; note: string } };
   numbers: Record<string, number>;
   stats: Record<string, number>;
   source: string;
