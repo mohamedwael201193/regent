@@ -9,6 +9,21 @@
       "hash": "90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856",
       "reason": "Registration of identity 3 agent PQC key (qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2), classical-signed as the chain requires; not an agent decision.",
       "height": "11014278"
+    },
+    {
+      "hash": "EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A",
+      "reason": "Heartbeat anchor of the temporary bootstrap watcher (identity 3 agent, run from the build sandbox before the regent-watch service existed). Its log is kept unchanged in evidence/log/identity-3-bootstrap/.",
+      "height": "11014298"
+    },
+    {
+      "hash": "E6F94DF7EBE49C29656D22BE3C3BD16462C6A4F41C7B8400442F90DF545E34DF",
+      "reason": "Heartbeat anchor of the temporary bootstrap watcher (identity 3 agent, run from the build sandbox before the regent-watch service existed). Its log is kept unchanged in evidence/log/identity-3-bootstrap/.",
+      "height": "11014482"
+    },
+    {
+      "hash": "6D6A90A23476753C2DCCA00AD0448DCF0470842AA0B425D2764D9E662FE94BBB",
+      "reason": "Heartbeat anchor of the temporary bootstrap watcher (identity 3 agent, run from the build sandbox before the regent-watch service existed). Its log is kept unchanged in evidence/log/identity-3-bootstrap/.",
+      "height": "11014501"
     }
   ],
   "note": "Tx hashes the detector is allowed to skip (registration txs, P20 drill tx), each with a reason."

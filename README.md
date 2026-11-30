@@ -64,6 +64,7 @@ On 30 Nov 2026 the keys of identity 2 (owner `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg32
 
 - Identity 3 has its own decision log. It starts at seq 0 on 30 Nov 2026. The 23 signed decisions of identity 2 are kept unchanged in `evidence/log/identity-2/regent-log.jsonl` as history.
 - Everything in the identity 2 table below, and the refusals, the scoped EVM window and the two owner statements, was done by identity 2 (and the first identity before it). It is not claimed for identity 3, and the owner statements were not re-signed.
+- Identity 3's first rows (a bootstrap watcher run from the build sandbox, 08:50 to 08:55 Cairo, three heartbeats) are kept unchanged in `evidence/log/identity-3-bootstrap/`. From 08:59 the always-on `regent-watch` service keeps the log, which starts again at seq 0. `evidence/log/regent-log.jsonl` is a snapshot of that live log.
 - Identity 3 was created by the team on the testnet and funded from the team lab account. It has made no payment, stake or vote yet.
 
 | What | Result | Height | Transaction |
