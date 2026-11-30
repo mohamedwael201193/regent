@@ -669,7 +669,7 @@ export function Owner() {
               <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
               {isOtherOwner
                 ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-                : '4 of 4 powers on chain — signed by the current owner in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
+                : '4 of 4 powers on chain — signed with the current owner key in one hybrid transaction on 29 Nov 2026 (the key was run by the testnet operator, the owner did not sign personally), expiring 17 Dec 2026.'}
             </>
           )}
         </p>

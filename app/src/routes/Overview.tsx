@@ -14,7 +14,7 @@ export function Overview() {
   // AppShell records the visit in localStorage on navigation.
   const steps = [
     { done: localStorage.getItem('rg-visited-owner') === '1', title: 'Write the mandate', text: 'Open the owner console and read what Regent may do — in sentences, not code.', cta: 'Open the owner console', to: '/owner' },
-    { done: localStorage.getItem('rg-visited-agent') === '1', title: 'See the agent work', text: 'Every decision the agent made, each signature checked in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
+    { done: localStorage.getItem('rg-visited-agent') === '1', title: 'See the agent work', text: 'The latest decisions the agent made (duplicates hidden), each signature checked in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
     { done: localStorage.getItem('rg-visited-lab') === '1', title: 'Try to steal it', text: 'Fire a forbidden transfer in the lab and watch the chain refuse it.', cta: 'Open the lab', to: '/lab' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
@@ -89,7 +89,7 @@ export function Overview() {
           </p>
           <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
             Total payment budget to listed payees. Staking up to 20 QOR with Graviton.
-            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed by the current owner on 29 Nov 2026.
+            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed with the current owner key on 29 Nov 2026 (run by the testnet operator, the owner did not sign personally).
           </p>
           <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/owner" style={{ marginTop: 14 }}>
             Open the owner console →

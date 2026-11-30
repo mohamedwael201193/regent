@@ -462,7 +462,7 @@ export function Landing() {
                     The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
                     <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
                     <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
-                    Recorded on chain: all 4 powers, signed by the current owner in one transaction on 29 Nov 2026.
+                    Recorded on chain: all 4 powers, signed with the current owner key (run by the testnet operator) in one transaction on 29 Nov 2026.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
@@ -536,7 +536,7 @@ export function Landing() {
           <div>
             <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Check it yourself</h2>
             {[
-              { to: '/agent', label: 'the Agent feed', text: 'every decision carries a browser-verified ML-DSA signature.' },
+              { to: '/agent', label: 'the Agent feed', text: 'each listed decision carries a browser-verified ML-DSA signature.' },
               { to: '/judges', label: 'the Proof page', text: 're-check any claim against the live chain.' },
               { to: '/lab', label: 'the Lab', text: 'fire a forbidden transfer and watch the chain refuse it.' },
             ].map(({ to, label, text }) => (
@@ -711,7 +711,7 @@ excerpt of ${claims.length} recorded claims`}
             <div>
               <strong style={{ color: '#0B0F14' }}>Regent</strong>
               <p style={{ lineHeight: 1.6 }}>An AI agent with its own post-quantum key, ruled by grants the chain enforces.</p>
-              <p style={{ lineHeight: 1.6 }}>© 2026 DEVMO · MIT licence</p>
+              <p style={{ lineHeight: 1.6 }}>© 2026 DEVMO · MIT licence · <a href="https://github.com/mohamedwael201193/regent" target="_blank" rel="noreferrer">Source</a></p>
             </div>
             <div>
               <strong style={{ color: '#0B0F14' }}>App</strong>
