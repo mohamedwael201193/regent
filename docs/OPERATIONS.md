@@ -151,9 +151,15 @@ redeploy accounts and re-grant (document it).
 
 ## Render service (live)
 
-The plan has no Render **signer** backend (the agent key never leaves the
-owner's machine), and that still holds: nothing on Render signs, holds a
-key, or writes to the chain. What shipped 2026-11-29 is the fallback
+The monitor-api stays keyless: it signs nothing, holds no key and writes
+nothing to the chain. Since 2026-11-30 (identity 3) a SEPARATE Render
+service, `regent-watch` (`ops/render/watch-host.mjs`), runs
+`regent watch --rules` for the agent. It holds the agent's encrypted keystore
+and passphrase as service secrets, nothing else: the owner key is never on
+Render, never in the repo, never in Vercel, never in GitHub. The agent key is
+disposable and bounded by the four on-chain grants, so the worst case is the
+one the Policy page states. `regent-watch` also serves the signed log, so
+`/api/health` reads the live log head from it. What shipped 2026-11-29 is the fallback
 design this section used to name — a keyless read-only Render service —
 because the gap became real: the frontend's claims feed was a static
 `snapshot.json` (captured 29 Nov 01:30), the decision log had no live
@@ -186,8 +192,8 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
   is still unset — end-to-end alerting still needs the coordinator's
   prod deploy + variable. The Render monitor-api is now the independent
   second liveness path alongside this workflow (see "Render service
-  (live)" below); there is still no Render signer backend — the agent
-  key never leaves the owner's machine.
+  (live)" below); the monitor-api is still keyless; the agent key lives only on
+  the separate regent-watch service (identity 3, see "Render service (live)").
 - **Vercel**: app live at https://regent-app-six.vercel.app (200 READY,
   coordinator's deploy). `/api/health` serves 503 truthfully
   (owner/agent not configured); `/api/rest/...` 404s in production

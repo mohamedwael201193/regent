@@ -15,9 +15,9 @@ truthfully failing: owner/agent not configured).
   (each claim re-verified live against Diana testnet), the decision-log
   mirror, and an independent health endpoint.
 - **Is not:** a signer. No private key, no keystore, no signing, no
-  secrets anywhere on Render or in this repo. The agent key never leaves
-  the owner's machine (see `docs/OPERATIONS.md` §5.2). It never writes
-  to the chain.
+  secrets anywhere on Render or in this repo. The agent daemon runs on a
+  separate service (`regent-watch`, see `docs/OPERATIONS.md`); this
+  service never writes to the chain.
 
 ## Endpoints (all GET, JSON, CORS `*`)
 

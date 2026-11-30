@@ -208,6 +208,7 @@ No contract is deployed, and none is needed.
 | Core | TypeScript, Node 20, hash-chained log, canonical JSON, deterministic signing |
 | App | React 18, Vite, React Router, TanStack Query, Framer Motion, Lenis |
 | Backend | Keyless read-only Node service on Render |
+| Agent daemon (identity 3) | `regent watch --rules` on a separate Render service with one disk. It holds only the agent keystore and passphrase, never the owner key. It serves the signed log read-only |
 | Hosting | Vercel for the app and its `/api` functions |
 | Type | Inter and JetBrains Mono |
 | Quality | Vitest, `tsc`, a secret scanner in CI, byte-identical API copies enforced by script |
