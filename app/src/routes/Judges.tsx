@@ -116,6 +116,10 @@ export function Judges() {
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+        Each transaction link opens the explorer on Mainnet by default; click Testnet once in the explorer header and it
+        stays for that browser.
+      </p>
       <div style={{ display: 'grid', gap: 12 }}>
         {claims.map((c) => {
           const check = checks[c.hash];

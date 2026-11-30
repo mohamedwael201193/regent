@@ -56,7 +56,9 @@ Everything below is a real transaction on `qorechain-diana`. Open any hash in th
 curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_response | {code, height, timestamp}'
 ```
 
-Explorer pattern: `https://explore.qore.network/tx/<HASH>`.
+Explorer pattern: `https://explore.qore.network/tx/<HASH>`. The explorer opens on its **Mainnet** tab and has no
+testnet deep link (verified 30 Nov 2026: no `?network=`/`?net=`/`?chain=` form, `/testnet/tx/<hash>` is a 404, and the
+choice lives in its own `qore-network` cookie). Click **Testnet** once in the explorer header and it stays for that browser.
 
 ### Identity 3 (current, started 30 Nov 2026 08:49 Cairo)
 

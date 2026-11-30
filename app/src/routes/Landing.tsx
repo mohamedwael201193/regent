@@ -700,6 +700,9 @@ excerpt of ${claims.length} recorded claims`}
               Earlier identity's grant (history): one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
               <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
             </p>
+            <p style={{ color: '#7d8894', fontSize: 12, margin: '-18px 0 28px' }}>
+              Mainnet by default; click Testnet once in the explorer header.
+            </p>
             <Link className="rg-btn rg-btn--light" to="/owner">
               <span>Open the owner console</span>
               <span className="rg-btn__arrow" aria-hidden>→</span>

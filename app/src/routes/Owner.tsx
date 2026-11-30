@@ -59,6 +59,10 @@ export function Owner() {
   // The unlock banner is its own state: a failed unlock must clear the
   // moment the person starts retyping, without wiping an unrelated error.
   const [unlockError, setUnlockError] = useState('');
+  // What is in the field right now. An unlock attempt runs PBKDF2 for about a
+  // second; if the person keeps typing while it runs, its failure is stale and
+  // must not flash a banner over the passphrase they are still entering.
+  const unlockPassRef = useRef('');
   const [review, setReview] = useState<{ title: string; rows: ReviewRow[]; raw: string; confirmLabel: string; run: () => Promise<void> } | null>(null);
   const [outcome, setOutcome] = useState<BroadcastOutcome | null>(null);
   // Which action produced the outcome, so the result renders next to the
@@ -274,17 +278,24 @@ export function Owner() {
   };
 
   const handleUnlock = async () => {
+    const attempted = unlockPass;
+    if (!attempted) return; // an empty field is not a wrong passphrase
     setError('');
     setUnlockError('');
     setKeyBusy('Unlocking…');
     try {
-      const { address: addr } = await vaultUnlock(unlockPass);
+      const { address: addr } = await vaultUnlock(attempted);
       setAddress(addr);
       setUnlocked(true);
       setUnlockPass('');
+      unlockPassRef.current = '';
       setNotice('Unlocked for 15 minutes. The key is wiped from memory when the time runs out.');
     } catch (e) {
-      setUnlockError(e instanceof Error ? e.message : 'Could not unlock.');
+      // Only the value still in the field can be reported as wrong. If the
+      // person typed on while PBKDF2 ran, this attempt is already superseded.
+      if (unlockPassRef.current === attempted) {
+        setUnlockError(e instanceof Error ? e.message : 'Could not unlock.');
+      }
     } finally {
       setKeyBusy(null);
     }
@@ -590,6 +601,7 @@ export function Owner() {
                 placeholder="Passphrase"
                 value={unlockPass}
                 onChange={(e) => {
+                  unlockPassRef.current = e.target.value;
                   setUnlockPass(e.target.value);
                   if (unlockError) setUnlockError('');
                 }}
@@ -600,7 +612,7 @@ export function Owner() {
                 }}
                 aria-label="Passphrase to unlock the key"
               />
-              <button className="rg-btn rg-btn--primary" onClick={handleUnlock} disabled={keyBusy !== null}>{keyBusy === 'Unlocking…' ? keyBusy : 'Unlock the key'}</button>
+              <button className="rg-btn rg-btn--primary" onClick={handleUnlock} disabled={keyBusy !== null || !unlockPass}>{keyBusy === 'Unlocking…' ? keyBusy : 'Unlock the key'}</button>
               <button
                 className="rg-btn rg-btn--ghost"
                 onClick={async () => {
@@ -639,7 +651,7 @@ export function Owner() {
             ) : (
               <>
                 <p style={{ margin: '0 0 6px' }}>
-                  Transaction <TxLink hash={outcome.hash} /> · chain code {outcome.code}
+                  Transaction <TxLink hash={outcome.hash} hint /> · chain code {outcome.code}
                 </p>
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
@@ -777,7 +789,7 @@ export function Owner() {
             ) : (
               <>
                 <p style={{ margin: '0 0 6px' }}>
-                  Transaction <TxLink hash={outcome.hash} /> · chain code {outcome.code}
+                  Transaction <TxLink hash={outcome.hash} hint /> · chain code {outcome.code}
                 </p>
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
