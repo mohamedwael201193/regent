@@ -32,7 +32,16 @@ export function Agent() {
   // Display only: the log is append-only, so a repeated decision (same kind, subject and action) shows once, the first.
   const entries = useMemo<LogEntry[]>(() => {
     const seen = new Set<string>();
-    return rows.filter(isDecision).filter((e) => {
+    // Outcome rows hold the chain result of each decision (code and hash); attach it for the filters and the cards.
+    const outcome = new Map<string, { code?: number; txHash?: string }>();
+    for (const r of rows) {
+      const o = r as { decisionHash?: string; code?: number; txHash?: string };
+      if (typeof o.decisionHash === 'string') outcome.set(o.decisionHash, { code: o.code, txHash: o.txHash });
+    }
+    return rows.filter(isDecision).map((e) => {
+      const o = outcome.get(e.hash);
+      return o ? { ...e, txCode: e.txCode ?? o.code, txHash: e.txHash ?? o.txHash } : e;
+    }).filter((e) => {
       const k = `${e.kind}|${String((e.subject as { ref?: string } | undefined)?.ref ?? '')}|${e.what}`;
       if (seen.has(k)) return false;
       seen.add(k);
@@ -169,7 +178,7 @@ export function Agent() {
       case 'vote':
         return list.filter((e) => e.kind === 'vote');
       case 'refused':
-        return list.filter((e) => e.txCode === 4 || e.kind === 'flag' || e.kind === 'lab');
+        return list.filter((e) => (e.txCode !== undefined && e.txCode !== 0) || e.kind === 'lab');
       case 'flagged':
         return list.filter((e) => e.injectionDetected || e.riskFlags.length > 0);
       default:
@@ -251,7 +260,7 @@ export function Agent() {
             entry={e}
             status={tampered && vi === 3 ? (tamperStatus?.status ?? null) : (statuses[e.id]?.status ?? null)}
             detail={tampered && vi === 3 ? tamperStatus?.detail : statuses[e.id]?.detail}
-            refused={e.txCode === 4}
+            refused={e.txCode !== undefined && e.txCode !== 0}
             memoText={e.txHash ? (memos[e.id]?.memo ?? null) : undefined}
             memoMatches={memos[e.id]?.matches ?? null}
           />

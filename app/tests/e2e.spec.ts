@@ -92,11 +92,8 @@ test('owner buttons answer visibly with no key unlocked, and Rent is pre-filled'
   // "Panic: revoke all" with no key answers the same way.
   await page.getByRole('button', { name: 'Panic: revoke all' }).click();
   await expect(page.locator('[role="status"]', { hasText: 'nothing was revoked' }).first()).toBeVisible();
-  // Escalation buttons with no key: Approve answers, Deny confirms.
-  await page.getByRole('button', { name: 'Approve — sign the payment' }).first().click();
-  await expect(page.locator('[role="status"]', { hasText: 'Unlock your key first' }).last()).toBeVisible();
-  await page.getByRole('button', { name: 'Deny — record a local note' }).first().click();
-  await expect(page.locator('[role="status"]', { hasText: 'recorded as a local note only' }).first()).toBeVisible();
+  // No escalation is faked: with none waiting, the page says so instead of offering Approve or Deny.
+  await expect(page.getByText('No escalations waiting for this key')).toBeVisible();
 });
 
 test('owner console reaches the signing screen with a throwaway key', async ({ page }) => {
@@ -378,5 +375,19 @@ test.describe('round-3 fix-back: J2-R5-D1 sticky pin', () => {
       console.log(`sticky tops ${name}:`, JSON.stringify(readings));
       expectNoAppErrors(errors);
     });
+  }
+});
+
+test('/agent filter chips narrow the feed', async ({ page }) => {
+  await page.goto('/agent?nolenis', { waitUntil: 'domcontentloaded' });
+  const cards = page.locator('[data-testid="decision-card"]');
+  await expect(cards.first()).toBeVisible();
+  const all = await cards.count();
+  const group = page.getByRole('group', { name: 'Filter decisions' });
+  for (const name of ['Pay', 'Stake', 'Vote', 'Refused', 'Flagged']) {
+    await group.getByRole('button', { name, exact: true }).click();
+    const n = await cards.count();
+    expect(n, `${name} chip`).toBeGreaterThan(0);
+    expect(n, `${name} chip`).toBeLessThan(all);
   }
 });
