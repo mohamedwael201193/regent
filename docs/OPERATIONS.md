@@ -17,7 +17,7 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
   (Vercel platform NOT_FOUND — coordinator / Builder 3's area).
 - Repo: https://github.com/mohamedwael201193/regent
 - Chain: REST https://api-testnet.qore.host, RPC https://rpc-testnet.qore.host
-- Explorer: https://explore.qore.network — no testnet deep link; click Testnet once in the header, then paste the hash (a /tx/<hash> path lands on Mainnet and answers "Transaction not found")
+- Explorer: https://explore.qore.network — click Testnet once in the header, then paste the hash (a /tx/<hash> path lands on Mainnet and answers "Transaction Not Found", because the network is a cookie and not a link parameter). The same hash opens at https://dashboard.qorechain.io/explorer/tx/<hash> after one Testnet click there.
 
 ## Deploy the app (5.1)
 

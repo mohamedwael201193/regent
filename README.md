@@ -56,10 +56,13 @@ Everything below is a real transaction on `qorechain-diana`. Open any hash in th
 curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_response | {code, height, timestamp}'
 ```
 
-How to check a hash: the explorer opens on its **Mainnet** tab and has no testnet deep link (verified 30 Nov 2026: no
-`?network=`/`?net=`/`?chain=` form, `/testnet/tx/<hash>` is a 404, and the choice lives in its own `qore-network` cookie),
-so every hash below is printed as text, not as a link that would land on "Transaction not found". To check one: open
-https://explore.qore.network, click **Testnet** once in the header (it stays for that browser), and paste the hash in.
+How to check a hash: neither QoreChain explorer carries the network in the URL, so a /tx/<hash> link opens on **Mainnet**
+and answers "Transaction Not Found" until the header is switched (verified 30 Nov 2026: no `?network=`/`?net=`/`?chain=`
+form, `/testnet/tx/<hash>` is a 404, no testnet explorer subdomain resolves, and the choice lives in the `qore-network`
+cookie). Every hash below is printed as text, not as a link that would land on "Transaction Not Found". To check one:
+open https://explore.qore.network, click **Testnet** once in the header (it stays for that browser), and paste the hash in.
+The same hash also opens on QoreChain's Dashboard explorer at https://dashboard.qorechain.io/explorer/tx/<hash> after one
+click on Testnet there.
 
 ### Identity 3 (current, started 30 Nov 2026 08:49 Cairo)
 

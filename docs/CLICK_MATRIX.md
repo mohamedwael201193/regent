@@ -124,7 +124,7 @@ desktop + mobile — one gap, two rows). The 3 standing gate FAILs are all CLS
   and the monitor `/feed`, which both report claimsRecorded 25, refusalsRecorded
   7, outsideAttackers 0, outsidePayees 0). The numbers in this section are the
   state at the tested commit; the live values are the ones in bold. All claim hashes are 64-hex and link
-  to `https://explore.qore.network/tx/<hash>` (which lands on Mainnet: there is no testnet deep link, so the docs print hashes as text and they are read after clicking Testnet once).
+  to `https://explore.qore.network/tx/<hash>` (which lands on Mainnet, because the network is a cookie and not a link parameter, so the docs print hashes as text and they are read after clicking Testnet once; the Dashboard explorer's `/explorer/tx/<hash>` behaves the same way).
 - `evidence/`: `claims.json`, `probes.json`, `spend.json` exist.
 - `scripts/reverify.mjs` exists; **not run** in this round (it hits the live
   chain; the Judges re-check buttons are its in-browser equivalent and are ENV
