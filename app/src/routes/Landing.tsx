@@ -320,7 +320,7 @@ export function Landing() {
               compounds your staking and votes in governance for you — and cannot do
               anything your chain-enforced grants do not allow, even if its key is stolen.
               The seal is built from the real grant and refusal transactions: every cell,
-              one byte. Hover a cell to inspect it.
+              one byte. Hover or tap a cell to inspect it.
             </p>
             <div className="rg-hero-cta-row" style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
               <Magnetic>

@@ -213,7 +213,7 @@ body {
   background: #a92e26;
 }
 .rg-btn--sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 9px 16px;
   font-size: 14px;
 }
@@ -724,7 +724,7 @@ summary::-webkit-details-marker {
   .rg-brand {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 

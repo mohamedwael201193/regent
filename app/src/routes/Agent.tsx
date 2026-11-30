@@ -29,7 +29,16 @@ export function Agent() {
     }
   });
   // The feed shows decision rows; anchors and outcomes stay in `rows` because the hash chain links all of them.
-  const entries = useMemo<LogEntry[]>(() => rows.filter(isDecision), [rows]);
+  // Display only: the log is append-only, so a repeated decision (same kind, subject and action) shows once, the first.
+  const entries = useMemo<LogEntry[]>(() => {
+    const seen = new Set<string>();
+    return rows.filter(isDecision).filter((e) => {
+      const k = `${e.kind}|${String((e.subject as { ref?: string } | undefined)?.ref ?? '')}|${e.what}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [rows]);
   const [liveKey, setLiveKey] = useState<string | null>(null);
   const [liveKeyFailed, setLiveKeyFailed] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, { status: VerifyStatus; detail: string }>>({});

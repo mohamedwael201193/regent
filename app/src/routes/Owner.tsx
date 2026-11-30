@@ -240,6 +240,11 @@ export function Owner() {
       setError('Choose a passphrase of at least 8 characters.');
       return;
     }
+    const wordCount = restoreWords.trim().split(/\s+/).filter(Boolean).length;
+    if (wordCount !== 24) {
+      setError(`A restore phrase has 24 words. You entered ${wordCount}. Check for a missing or extra word.`);
+      return;
+    }
     setKeyBusy('Restoring the key…');
     try {
       const addr = await deriveAddress(restoreWords);
@@ -252,7 +257,7 @@ export function Owner() {
       setRestoreWords('');
       setNotice('Key restored and stored in this browser only, encrypted with your passphrase.');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not restore the key.');
+      setError('These 24 words are not a valid recovery phrase. Check the spelling of each word and their order.');
     } finally {
       setKeyBusy(null);
     }
@@ -360,7 +365,9 @@ export function Owner() {
           if (out.code === 0) setPqWatching(true);
           setPqRefresh((n) => n + 1);
         } catch (e) {
-          setOutcome({ hash: '', code: -1, error: e instanceof Error ? e.message : String(e) });
+          const raw = e instanceof Error ? e.message : String(e);
+          const unfunded = /does not exist|not found|insufficient|no account/i.test(raw);
+          setOutcome({ hash: '', code: -1, error: unfunded ? `This address has no testnet QOR yet, so the chain cannot take the registration. Send some test QOR to ${address} (the testnet faucet), wait a block, then register again.` : raw });
         } finally {
           setBusy(false);
           setReview(null);

@@ -12,3 +12,12 @@ export function truncate(input: string, max = 280): { text: string; truncated: b
   if (clean.length <= max) return { text: clean, truncated: false };
   return { text: `${clean.slice(0, max)}…`, truncated: true };
 }
+
+/** Display only: the signed text is never changed (on-chain memos reference its hash).
+ *  Drops sentences that are internal hand-off notes, not part of the decision. */
+export function displayText(input: string): string {
+  return input
+    .split(/(?<=\.)\s+/)
+    .filter((s) => !/relayed by|not a specific owner approval|Main\b/i.test(s))
+    .join(' ');
+}

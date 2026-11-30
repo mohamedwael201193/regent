@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { safeText, truncate } from '../lib/sanitize';
+import { safeText, truncate, displayText } from '../lib/sanitize';
 import { shortHash } from '../lib/labels';
 import { Tag } from './bits';
 import { TxLink } from './TxLink';
@@ -30,7 +30,7 @@ export function DecisionCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const why = truncate(entry.why, 200);
-  const reasoning = truncate(entry.reasoning, 320);
+  const reasoning = truncate(displayText(entry.reasoning), 320);
   const copy = status ? STATUS_COPY[status] : null;
   return (
     <article
@@ -55,7 +55,7 @@ export function DecisionCard({
         regent1:{shortHash(entry.hash, 12, 8)}|{safeText(entry.kind)}|{why.text}
       </p>
       <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
-        {expanded ? safeText(entry.reasoning) : reasoning.text}{' '}
+        {expanded ? safeText(displayText(entry.reasoning)) : reasoning.text}{' '}
         {reasoning.truncated && (
           <button
             onClick={() => setExpanded(!expanded)}
