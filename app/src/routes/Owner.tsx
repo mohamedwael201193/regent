@@ -651,8 +651,9 @@ export function Owner() {
             ) : (
               <>
                 <p style={{ margin: '0 0 6px' }}>
-                  Transaction <TxLink hash={outcome.hash} hint /> · chain code {outcome.code}
+                  Transaction <TxLink hash={outcome.hash} hint />
                 </p>
+                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>chain code {outcome.code}</p>
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
@@ -789,8 +790,9 @@ export function Owner() {
             ) : (
               <>
                 <p style={{ margin: '0 0 6px' }}>
-                  Transaction <TxLink hash={outcome.hash} hint /> · chain code {outcome.code}
+                  Transaction <TxLink hash={outcome.hash} hint />
                 </p>
+                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>chain code {outcome.code}</p>
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
