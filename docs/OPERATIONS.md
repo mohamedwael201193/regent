@@ -5,30 +5,7 @@ touches money is DEVMO's own action. Testnet only, chain `qorechain-diana`.
 
 ## Production URLs
 
-- App: **https://regent-app-five.vercel.app** (live, 200 READY —
-  coordinator's deploy; `regent-app.vercel.app` is squatted by a
-  wrong-account project, ignore it). The paragraph below predates that
-  deploy (wrong-account token history); Vercel deploys remain the
-  coordinator's area — do NOT re-run `vercel deploy`/`vercel link`.
-  The Vercel token in the
-  env file belongs to a DIFFERENT account (wrong account): all Vercel
-  deploys are STOPPED and the coordinator owns re-linking the project
-  under the user's own account. One prod deploy was attempted under the
-  wrong token before the correction arrived and FAILED at build
-  (`tsc -b`: TS2307 `Cannot find module 'node:fs'` in
-  `app/src/lib/lib.test.ts` and `'node:crypto'` in
-  `packages/core/src/policy.ts` — the app build needs node types;
-  Builder 3's area to fix before any prod deploy succeeds). A live
-  deployment now exists (see App line above); the rest of this paragraph
-  is the pre-deploy history. The six
-  public env vars below were set on the wrong-account project
-  (`regent-app`, `prj_HNEFkiZsgUbYU2vERUCKvpglM3CD`, which already
-  existed before this session) — public values only, no secrets — and
-  the local `.vercel`/`.env.local` linkage to it has been deleted.
-  Do NOT re-run `vercel deploy`/`vercel link` until the coordinator
-  says the project is re-linked under the user's own account.
-  After the first good deploy, set the `REGENT_APP_URL` repo variable
-  so the liveness workflow has a target.
+- App: **https://regent-app-six.vercel.app** (Vercel, project root = repo root, auto-deploys from main).
 - API: `<app>/api/health`, `<app>/api/rest/...`, `<app>/api/rpc`
 - Backend (Render, live): **https://regent-monitor-api.onrender.com** —
   keyless read-only monitor-api (Starter $7/mo, Frankfurt, deploy live
@@ -211,7 +188,7 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
   second liveness path alongside this workflow (see "Render service
   (live)" below); there is still no Render signer backend — the agent
   key never leaves the owner's machine.
-- **Vercel**: app live at https://regent-app-five.vercel.app (200 READY,
+- **Vercel**: app live at https://regent-app-six.vercel.app (200 READY,
   coordinator's deploy). `/api/health` serves 503 truthfully
   (owner/agent not configured); `/api/rest/...` 404s in production
   (Vercel platform NOT_FOUND) — the frontend's live poll via that proxy

@@ -25,7 +25,7 @@ write product code.
   ENV, not app failure — `vite preview` does not run serverless functions, so
   `/api/rest/*` and `/api/rpc` return 404 there.
   [Update 2026-11-29: the canonical live URL is now
-  `https://regent-app-five.vercel.app` (200, auto-deploy on push to main).
+  `https://regent-app-six.vercel.app` (200, auto-deploy on push to main).
   The "pending" line above is the historical record of the state at
   capture time and is left as written.
   CORRECTION 2026-11-29 ~09:00 EET (link-agent verification): the

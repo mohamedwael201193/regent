@@ -29,7 +29,7 @@
 //                  No fixture rows are mixed in here.
 // Env (public values only, no secrets):
 //   PORT, UPSTREAM_REST_URL (default https://api-testnet.qore.host),
-//   VERCEL_APP_URL (default https://regent-app-five.vercel.app)
+//   VERCEL_APP_URL (default https://regent-app-six.vercel.app)
 // Node built-ins only — no dependencies.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT ?? 10000);
 const REST = (process.env.UPSTREAM_REST_URL ?? 'https://api-testnet.qore.host').replace(/\/$/, '');
-const VERCEL_APP = (process.env.VERCEL_APP_URL ?? 'https://regent-app-five.vercel.app').replace(/\/$/, '');
+const VERCEL_APP = (process.env.VERCEL_APP_URL ?? 'https://regent-app-six.vercel.app').replace(/\/$/, '');
 const FETCH_TIMEOUT_MS = 10_000;
 const FEED_CACHE_MS = 120_000;
 const HEALTH_CACHE_MS = 30_000;

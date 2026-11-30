@@ -61,7 +61,7 @@ Basic 256 MB then); do not provision it before then.
   health check path `/health`, auto-deploy on push to main.
 - Env vars (public values only, no secrets):
   `UPSTREAM_REST_URL=https://api-testnet.qore.host`,
-  `VERCEL_APP_URL=https://regent-app-five.vercel.app`.
+  `VERCEL_APP_URL=https://regent-app-six.vercel.app`.
 - Public URL: `https://regent-monitor-api.onrender.com` — the frontend
   reads it via `app/src/lib/backend.ts` (`REGENT_BACKEND_URL`).
 
