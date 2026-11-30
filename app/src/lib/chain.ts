@@ -68,3 +68,10 @@ export async function fetchAgentPublicKey(address: string): Promise<string> {
   if (!data.found || !key) throw new Error('no registered PQC key for the agent');
   return key;
 }
+
+/** The ML-DSA-87 public key (base64) the chain holds for an address. */
+export async function fetchRegisteredKey(address: string): Promise<string> {
+  const j = (await restJson(`/qorechain/pqc/v1/account/${address}`)) as { found?: boolean; account?: { public_key?: string } };
+  if (!j.found || !j.account?.public_key) throw new Error('no ML-DSA key registered for this address');
+  return j.account.public_key;
+}

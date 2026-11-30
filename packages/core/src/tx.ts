@@ -93,6 +93,17 @@ export async function sendTx(
           const fresh = await chain.account(acc.cosmos);
           return attempt(fresh.sequence);
         }
+        // A broadcast the node refused after hashing can still carry the tx hash
+        // ("... (tx <hash>)"). If that tx was mined, report it as mined, with its code.
+        const m = /\b([0-9A-Fa-f]{64})\b/.exec(msg);
+        if (m) {
+          const hash = (m[1] ?? "").toUpperCase();
+          for (let i = 0; i < (o.maxPolls ?? 45); i++) {
+            const tx = await chain.tx(hash).catch(() => null);
+            if (tx) return { admitted: true, hash, code: tx.code, rawLog: tx.rawLog, height: tx.height };
+            await new Promise((r) => setTimeout(r, o.pollMs ?? 1000));
+          }
+        }
         return { admitted: false, error: msg };
       }
     };

@@ -13,3 +13,4 @@ export * from './proposals.js';
 export * from './rewards.js';
 export * from './rules.js';
 export * from './antiinjection.js';
+export * from './authmsg.js';

@@ -5,6 +5,7 @@ import { TxLink } from '../components/TxLink';
 import { fetchBackendFeed } from '../lib/backend';
 import { fetchTx } from '../lib/chain';
 import { useSnapshot } from '../lib/useSnapshot';
+import { OwnerMessages } from '../components/OwnerMessages';
 
 interface Recheck {
   state: 'idle' | 'checking' | 'pass' | 'fail';
@@ -164,6 +165,8 @@ export function Judges() {
           );
         })}
       </div>
+
+      <OwnerMessages />
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>What it does, in five lines</h2>
       <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
