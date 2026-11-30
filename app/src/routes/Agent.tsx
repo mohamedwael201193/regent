@@ -234,7 +234,7 @@ export function Agent() {
               border: '1px solid rgba(11,15,20,.25)',
             }}
           >
-            {f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)}
+            {f === 'all' ? 'All' : f === 'refused' ? 'Refused or failed' : f[0].toUpperCase() + f.slice(1)}
           </button>
         ))}
         <button

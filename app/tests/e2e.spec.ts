@@ -384,7 +384,7 @@ test('/agent filter chips narrow the feed', async ({ page }) => {
   await expect(cards.first()).toBeVisible();
   const all = await cards.count();
   const group = page.getByRole('group', { name: 'Filter decisions' });
-  for (const name of ['Pay', 'Stake', 'Vote', 'Refused', 'Flagged']) {
+  for (const name of ['Pay', 'Stake', 'Vote', 'Refused or failed', 'Flagged']) {
     await group.getByRole('button', { name, exact: true }).click();
     const n = await cards.count();
     expect(n, `${name} chip`).toBeGreaterThan(0);
