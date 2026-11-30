@@ -557,7 +557,7 @@ export function Owner() {
             <p style={{ margin: '0 0 6px' }}>
               Key stored in this browser{meta ? ` for ${meta.address.slice(0, 12)}…${meta.address.slice(-6)}` : ''}.
             </p>
-            <p style={{ margin: '0 0 14px', color: '#6b7280', fontSize: 14 }}>Unlocked for 15 minutes, then wiped from memory.</p>
+            <p style={{ margin: '0 0 14px', color: '#4b5563', fontSize: 14 }}>Unlocked for 15 minutes, then wiped from memory.</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <input
                 className="rg-input"
@@ -611,7 +611,7 @@ export function Owner() {
             <ol className="rg-mono" data-testid="mnemonic-words" style={{ listStyle: 'none', margin: '0 0 14px', padding: 14, background: '#F6F4EF', borderRadius: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '8px 14px', fontSize: 15 }}>
               {newMnemonic.split(' ').map((w, i) => (
                 <li key={i} style={{ display: 'flex', gap: 8 }}>
-                  <span style={{ color: '#6b7280', minWidth: 22, textAlign: 'right' }}>{i + 1}</span>
+                  <span style={{ color: '#4b5563', minWidth: 22, textAlign: 'right' }}>{i + 1}</span>
                   <span>{w}</span>
                 </li>
               ))}
@@ -734,7 +734,7 @@ export function Owner() {
         {outcome && (
           <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
             {outcome.error ? (
-              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {safeText(outcome.error)}</p>
+              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {/Account lookup 404/.test(outcome.error ?? '') ? 'This address has no testnet QOR yet. Send test QOR to this address first, then register.' : safeText(outcome.error)}</p>
             ) : (
               <>
                 <p style={{ margin: '0 0 6px' }}>
@@ -755,7 +755,7 @@ export function Owner() {
             <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" ref={validatorsRef} />
           </div>
         </div>
-        <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
+        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
           Editing a list replaces that grant on chain with the whole new list and the
           remaining limit. The payee above is Rent, pre-filled from the recorded
           grant — the address the chain already paid (tx 6B261D…8140). The validator
@@ -767,7 +767,7 @@ export function Owner() {
       {/* 5 · Needs you */}
       <section style={{ marginTop: 36 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Needs you</h2>
-        {escalations.length === 0 && <p style={{ color: '#6b7280' }}>No escalations waiting for this key. The agent asks here when a request is above the soft limit or outside the written rules.</p>}
+        {escalations.length === 0 && <p style={{ color: '#4b5563' }}>No escalations waiting for this key. The agent asks here when a request is above the soft limit or outside the written rules.</p>}
         {escalations.filter((e) => !denied.includes(e.id)).map((e) => (
           <div key={e.id} className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
             <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{safeText(e.what)}</p>
@@ -791,7 +791,7 @@ export function Owner() {
             {escalationMsg}
           </div>
         )}
-        <p style={{ color: '#6b7280', fontSize: 13, marginTop: 10 }}>
+        <p style={{ color: '#4b5563', fontSize: 13, marginTop: 10 }}>
           Escalations appear here when the live agent asks for you. Approving signs a real owner transaction.
         </p>
       </section>
@@ -806,7 +806,7 @@ export function Owner() {
             <Tag kind={agentFloat !== null ? 'LIVE' : 'RECORDED'} title={agentFloat !== null ? 'Live balance read from the chain' : 'Recorded float from the 29 Nov 2026 snapshot; the live read upgrades it when it succeeds'} />
           </p>
           <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
-          <p style={{ color: '#6b7280', margin: '0 0 12px' }}>This is the live agent. The grants you sign name this address as the agent; the float above is its balance, not yours.</p>
+          <p style={{ color: '#4b5563', margin: '0 0 12px' }}>This is the live agent. The grants you sign name this address as the agent; the float above is its balance, not yours.</p>
           <button
             className="rg-btn rg-btn--ghost rg-btn--sm"
             onClick={() => {

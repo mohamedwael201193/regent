@@ -158,3 +158,11 @@ export async function verifyChain(
   }
   return out;
 }
+
+/** Display only. The signed kind is never changed (hashes and memos use it). A lab drill whose
+ *  reference names a stake action was recorded with kind "pay"; show it as the stake it was. */
+export function shownKind(e: LogEntry): string {
+  const subj = (e as unknown as { subject?: { type?: string; ref?: string } }).subject;
+  if (subj?.type === 'lab' && /^stake/.test(subj.ref ?? '')) return 'stake';
+  return e.kind;
+}

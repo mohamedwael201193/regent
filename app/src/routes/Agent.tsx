@@ -4,7 +4,7 @@ import { Tag } from '../components/bits';
 import { fetchAgentPublicKey, fetchTx } from '../lib/chain';
 import { LIVE_AGENT, feedAgent } from '../lib/liveAgent';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
-import { isDecision, parseLogRows, verifyChain, verifyEntry, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
+import { isDecision, parseLogRows, verifyChain, verifyEntry, shownKind, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
 // The signed fixture is bundled as text and parsed synchronously for the
 // first paint (J2-R3-B7): the feed used to mount empty, fetch the fixture
@@ -172,15 +172,15 @@ export function Agent() {
       : entries;
     switch (filter) {
       case 'pay':
-        return list.filter((e) => e.kind === 'pay');
+        return list.filter((e) => shownKind(e) === 'pay');
       case 'stake':
-        return list.filter((e) => e.kind === 'stake' || e.kind === 'restake' || e.kind === 'claim');
+        return list.filter((e) => ['stake', 'restake', 'claim'].includes(shownKind(e)));
       case 'vote':
         return list.filter((e) => e.kind === 'vote');
       case 'refused':
         return list.filter((e) => (e.txCode !== undefined && e.txCode !== 0) || e.kind === 'lab');
       case 'flagged':
-        return list.filter((e) => e.injectionDetected || e.riskFlags.length > 0);
+        return list.filter((e) => e.kind === 'flag' || e.injectionDetected || e.riskFlags.length > 0);
       default:
         return list;
     }

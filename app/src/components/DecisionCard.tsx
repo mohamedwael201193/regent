@@ -3,7 +3,7 @@ import { safeText, truncate, displayText } from '../lib/sanitize';
 import { shortHash } from '../lib/labels';
 import { Tag } from './bits';
 import { TxLink } from './TxLink';
-import type { LogEntry, VerifyStatus } from '../lib/verifyLog';
+import { shownKind, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 
 export const STATUS_COPY: Record<VerifyStatus, { label: string; tone: string }> = {
   verified: { label: 'ML-DSA signature verified in this browser', tone: '#1F9D6B' },
@@ -42,7 +42,7 @@ export function DecisionCard({
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <span className="rg-chip rg-mono" style={{ textTransform: 'capitalize' }}>
-            {safeText(entry.kind)}
+            {safeText(shownKind(entry))}
           </span>{' '}
           {entry.decider && <span className="rg-chip">{safeText(entry.decider.mode)} · {safeText(entry.decider.run)}</span>}
         </div>
@@ -54,6 +54,11 @@ export function DecisionCard({
       <p className="rg-mono" style={{ fontSize: 13, color: '#3d434c', margin: '0 0 10px', overflowWrap: 'anywhere' }}>
         regent1:{shortHash(entry.hash, 12, 8)}|{safeText(entry.kind)}|{why.text}
       </p>
+      {shownKind(entry) !== entry.kind && (
+        <p style={{ fontSize: 12, color: '#4b5563', margin: '0 0 10px' }}>
+          This drill was a stake attempt. The signed entry and its memo were recorded with kind "{safeText(entry.kind)}", and the log is never rewritten.
+        </p>
+      )}
       <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
         {expanded ? safeText(displayText(entry.reasoning)) : reasoning.text}{' '}
         {reasoning.truncated && (
