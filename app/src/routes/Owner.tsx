@@ -669,7 +669,7 @@ export function Owner() {
               <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
               {isOtherOwner
                 ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-                : '4 of 4 powers on chain — signed with the current owner key in one hybrid transaction on 29 Nov 2026 (the key was run by the testnet operator, the owner did not sign personally), expiring 17 Dec 2026.'}
+                : '4 of 4 powers on chain — signed with the current owner key, run by the testnet operator rather than signed personally by the owner, in one hybrid transaction on 29 Nov 2026, expiring 17 Dec 2026.'}
             </>
           )}
         </p>
@@ -694,8 +694,8 @@ export function Owner() {
         <div className="rg-card" style={{ padding: 20, marginTop: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
-            Four MsgGrants in one hybrid transaction (<TxLink hash="BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589" />), signed by the current
-            owner on 29 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
+            Four MsgGrants in one hybrid transaction (<TxLink hash="BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589" />), signed with the current
+            owner key (run by the testnet operator, not signed personally by the owner) on 29 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
             (“Let Regent act”) when they need renewing.
           </p>
         </div>

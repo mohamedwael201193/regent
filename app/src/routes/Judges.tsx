@@ -172,7 +172,7 @@ export function Judges() {
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>What it does, in five lines</h2>
       <ol style={{ lineHeight: 1.9, paddingLeft: 22 }}>
         <li>An AI agent with its own ML-DSA-87 key does the owner's on-chain chores.</li>
-        <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the current owner key (that key was run by the testnet operator, the owner did not sign personally) (listed first below), expiring 17 Dec 2026. The earlier owner's single 0.1 QOR send-only grant expired on 29 Nov 2026 and stays below as history.</li>
+        <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the current owner key, which the testnet operator ran rather than the owner signing personally (listed first below), expiring 17 Dec 2026. The earlier owner's single 0.1 QOR send-only grant expired on 29 Nov 2026 and stays below as history.</li>
         <li>Every decision is signed and hash-chained. The current owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. The earlier identity's grant carried no memo.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
         <li>There is no contract, no vault, no relayer in the trust path.</li>
