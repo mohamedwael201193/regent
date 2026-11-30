@@ -12,7 +12,7 @@ Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: Qore
 |---|---|
 | Live app | https://regent-app-six.vercel.app |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
-| Proof feed (recorded proofs; each hash links to the explorer, and the Judges page re-checks them against the chain) | https://regent-monitor-api.onrender.com/feed |
+| Proof feed (recorded proofs; the Judges page re-checks each hash against the chain) | https://regent-monitor-api.onrender.com/feed |
 | Demo video (up to 3 minutes) | Owner recording; the link is added at submission |
 | License | MIT, see `LICENSE` |
 
@@ -56,9 +56,10 @@ Everything below is a real transaction on `qorechain-diana`. Open any hash in th
 curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_response | {code, height, timestamp}'
 ```
 
-Explorer pattern: `https://explore.qore.network/tx/<HASH>`. The explorer opens on its **Mainnet** tab and has no
-testnet deep link (verified 30 Nov 2026: no `?network=`/`?net=`/`?chain=` form, `/testnet/tx/<hash>` is a 404, and the
-choice lives in its own `qore-network` cookie). Click **Testnet** once in the explorer header and it stays for that browser.
+How to check a hash: the explorer opens on its **Mainnet** tab and has no testnet deep link (verified 30 Nov 2026: no
+`?network=`/`?net=`/`?chain=` form, `/testnet/tx/<hash>` is a 404, and the choice lives in its own `qore-network` cookie),
+so every hash below is printed as text, not as a link that would land on "Transaction not found". To check one: open
+https://explore.qore.network, click **Testnet** once in the header (it stays for that browser), and paste the hash in.
 
 ### Identity 3 (current, started 30 Nov 2026 08:49 Cairo)
 
@@ -71,28 +72,28 @@ On 30 Nov 2026 the keys of identity 2 (owner `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg32
 
 | What | Result | Height | Transaction |
 |---|---|---|---|
-| Owner registers its ML-DSA-87 key | code 0 | 11014275 | [FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D](https://explore.qore.network/tx/FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D) |
-| Agent registers its ML-DSA-87 key | code 0 | 11014278 | [90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856](https://explore.qore.network/tx/90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856) |
-| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 11014291 | [C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014](https://explore.qore.network/tx/C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014) |
-| Log head anchor (heartbeat), seq 0 | code 0 | 11014298 | [EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A](https://explore.qore.network/tx/EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A) |
+| Owner registers its ML-DSA-87 key | code 0 | 11014275 | `FD85261AD703D03EF1D1512AC80CC418FAB86B453D1A59FF918ED9918B7E3C7D` |
+| Agent registers its ML-DSA-87 key | code 0 | 11014278 | `90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856` |
+| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 11014291 | `C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014` |
+| Log head anchor (heartbeat), seq 0 | code 0 | 11014298 | `EDE176152F3EA0453CBE35875E0A6C96368823F94215A90907FB2B585D37727A` |
 
 ### Identity 2 (history, 29 to 30 Nov 2026; grants expire 17 Dec 2026)
 
 | What | Result | Height | Transaction |
 |---|---|---|---|
-| Owner registers its ML-DSA-87 key | code 0 | 10982421 | [B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7](https://explore.qore.network/tx/B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7) |
-| Agent registers its ML-DSA-87 key | code 0 | 10982425 | [44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30](https://explore.qore.network/tx/44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30) |
-| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 10982659 | [BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589](https://explore.qore.network/tx/BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589) |
-| Log head anchor, seq 1 | code 0 | 10982961 | [31C706A9C2A1092DDE50D21291DD75D59199B3C64F3ACC47651676FF8006FE3A](https://explore.qore.network/tx/31C706A9C2A1092DDE50D21291DD75D59199B3C64F3ACC47651676FF8006FE3A) |
-| Log head anchor, seq 4 | code 0 | 10982982 | [02AC82BEA64CF7C55DECEA38FD62E0C4BC30286E551380F04BCC365860FB2E96](https://explore.qore.network/tx/02AC82BEA64CF7C55DECEA38FD62E0C4BC30286E551380F04BCC365860FB2E96) |
-| Agent pays 0.5 QOR to the allow-listed Rent payee | code 0 | 10983162 | [8F33AB7B64602A288A470CAEA1D67EFC7B3B4F1541918556E448D9E2881D46CF](https://explore.qore.network/tx/8F33AB7B64602A288A470CAEA1D67EFC7B3B4F1541918556E448D9E2881D46CF) |
-| Agent stakes 1 QOR with the allow-listed validator | code 0 | 10983165 | [E74786D8CA60516DEDADB6585D121712E2454E5C816B3931D2056A590843237E](https://explore.qore.network/tx/E74786D8CA60516DEDADB6585D121712E2454E5C816B3931D2056A590843237E) |
-| Agent votes ABSTAIN on proposal 56, reason in the memo | code 0 | 10983225 | [F78A89AAD06A38953F28D3B1A7F50D0BD77CDA3C4C85471D9ED10851141B800E](https://explore.qore.network/tx/F78A89AAD06A38953F28D3B1A7F50D0BD77CDA3C4C85471D9ED10851141B800E) |
-| Log head anchor, seq 11 | code 0 | 10983233 | [FA4F8A5973D48B8A7CF6B4B09B411E834DD9D93EF05630208E78CFD867F52065](https://explore.qore.network/tx/FA4F8A5973D48B8A7CF6B4B09B411E834DD9D93EF05630208E78CFD867F52065) |
-| Log head anchor, seq 18 | code 0 | | [DEF2A5656A72B8AFE8D70A2C0C070A2FA001E4B63B088113C12FBE330714693E](https://explore.qore.network/tx/DEF2A5656A72B8AFE8D70A2C0C070A2FA001E4B63B088113C12FBE330714693E) |
-| **Refused:** agent pays a stranger through its real grants | code 4, unauthorized | 10997259 | [0803A4708060B7F0989584BB02B79A825163FC405CD0CD16B98AE465D3032128](https://explore.qore.network/tx/0803A4708060B7F0989584BB02B79A825163FC405CD0CD16B98AE465D3032128) |
-| **Refused:** agent sends more than the grant allows | code 5, over the spend limit | 10997262 | [04E37FFD152A3F891A62E46F0733DDE47B396C3F04AF73162A496A11895EC0AB](https://explore.qore.network/tx/04E37FFD152A3F891A62E46F0733DDE47B396C3F04AF73162A496A11895EC0AB) |
-| **Refused:** agent stakes with a validator outside the allow-list | code 4, unauthorized | 10997264 | [69262D3363EB613C8877223180A0219BEBFFE7572A36F46A6CA7EC27BB6926C9](https://explore.qore.network/tx/69262D3363EB613C8877223180A0219BEBFFE7572A36F46A6CA7EC27BB6926C9) |
+| Owner registers its ML-DSA-87 key | code 0 | 10982421 | `B0A84DC3AF846EFCCE6D34757BBDED86E03906E0BF292A3F930C808DAC9C72C7` |
+| Agent registers its ML-DSA-87 key | code 0 | 10982425 | `44B2CB564735D05F9366709689AF625D2247A551A98FDC63C64C34533368FF30` |
+| Four grants in one hybrid-signed transaction, policy hash in the memo | code 0 | 10982659 | `BF9859F9C43920DA0C40F0BF9D1363D1495C07BD52C8CBC7953CEB439ACC7589` |
+| Log head anchor, seq 1 | code 0 | 10982961 | `31C706A9C2A1092DDE50D21291DD75D59199B3C64F3ACC47651676FF8006FE3A` |
+| Log head anchor, seq 4 | code 0 | 10982982 | `02AC82BEA64CF7C55DECEA38FD62E0C4BC30286E551380F04BCC365860FB2E96` |
+| Agent pays 0.5 QOR to the allow-listed Rent payee | code 0 | 10983162 | `8F33AB7B64602A288A470CAEA1D67EFC7B3B4F1541918556E448D9E2881D46CF` |
+| Agent stakes 1 QOR with the allow-listed validator | code 0 | 10983165 | `E74786D8CA60516DEDADB6585D121712E2454E5C816B3931D2056A590843237E` |
+| Agent votes ABSTAIN on proposal 56, reason in the memo | code 0 | 10983225 | `F78A89AAD06A38953F28D3B1A7F50D0BD77CDA3C4C85471D9ED10851141B800E` |
+| Log head anchor, seq 11 | code 0 | 10983233 | `FA4F8A5973D48B8A7CF6B4B09B411E834DD9D93EF05630208E78CFD867F52065` |
+| Log head anchor, seq 18 | code 0 | | `DEF2A5656A72B8AFE8D70A2C0C070A2FA001E4B63B088113C12FBE330714693E` |
+| **Refused:** agent pays a stranger through its real grants | code 4, unauthorized | 10997259 | `0803A4708060B7F0989584BB02B79A825163FC405CD0CD16B98AE465D3032128` |
+| **Refused:** agent sends more than the grant allows | code 5, over the spend limit | 10997262 | `04E37FFD152A3F891A62E46F0733DDE47B396C3F04AF73162A496A11895EC0AB` |
+| **Refused:** agent stakes with a validator outside the allow-list | code 4, unauthorized | 10997264 | `69262D3363EB613C8877223180A0219BEBFFE7572A36F46A6CA7EC27BB6926C9` |
 
 Accounts on chain right now, from the PQC module (`key_type: hybrid`, `algorithm_name: dilithium5`, `possession_proven: true`):
 
@@ -114,15 +115,15 @@ The same mechanism was exercised with an earlier owner and agent pair. These tra
 
 | Attempt | Chain answer | Transaction |
 |---|---|---|
-| Owner grants a 0.1 QOR send allowance | code 0 | [77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B](https://explore.qore.network/tx/77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B) |
-| Agent pays an allowed payee inside the limit | code 0 | [6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140](https://explore.qore.network/tx/6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140) |
-| Agent pays a stranger | **refused, code 4** | [DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423](https://explore.qore.network/tx/DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423) |
-| Agent pays over the remaining limit | **refused, code 5** | [4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35](https://explore.qore.network/tx/4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35) |
-| Agent delegates to an allowed validator inside the cap | code 0 | [6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3](https://explore.qore.network/tx/6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3) |
-| Agent delegates to another validator | **refused, code 4** | [6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05](https://explore.qore.network/tx/6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05) |
-| Owner revokes a grant | code 0, effective next block | [DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89](https://explore.qore.network/tx/DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89) |
-| Agent acts after the revoke | **refused, code 2** | [9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A](https://explore.qore.network/tx/9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A) |
-| Agent transaction carrying a `PQCHybridSignature`, `algorithm_id` 1, verified by consensus | code 0 | [05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916](https://explore.qore.network/tx/05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916) |
+| Owner grants a 0.1 QOR send allowance | code 0 | `77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B` |
+| Agent pays an allowed payee inside the limit | code 0 | `6B261D9117C1EE87387489CA3D604542A8A2BAC76BEDC27EB9301AD83FCA8140` |
+| Agent pays a stranger | **refused, code 4** | `DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423` |
+| Agent pays over the remaining limit | **refused, code 5** | `4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35` |
+| Agent delegates to an allowed validator inside the cap | code 0 | `6AD548B9603A89D622BD39AFB4F39EF47655B36F9987771DE5B194CEA8C35FB3` |
+| Agent delegates to another validator | **refused, code 4** | `6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05` |
+| Owner revokes a grant | code 0, effective next block | `DBEEDAD3013F8724236BF0A53F77135D720E497E17EE562205C0A39C81CACB89` |
+| Agent acts after the revoke | **refused, code 2** | `9E61D0B3D723241FF55862144B611FA4911D7F7F2880EE165CCB0756957F632A` |
+| Agent transaction carrying a `PQCHybridSignature`, `algorithm_id` 1, verified by consensus | code 0 | `05EFBF517131A7A3AC83243EDCA9373EA855BD5F3D7FFA96D17D7E1C98006916` |
 
 First identity addresses: owner `qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle`, agent `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`.
 
@@ -188,7 +189,7 @@ How the rules are enforced: by the chain's native `x/authz` grants plus one scop
 
 Track mapping, with the real transactions:
 
-- **Scoped EVM window.** Identity 2's owner opened a window at block 10999335, expiring at block 11016615 (17,280 blocks, about seven hours), limited to 3 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): [EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49](https://explore.qore.network/tx/EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49), code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`, and the window record then showed 1 of 3 transactions used and 15,355 of 1,000,000 uqor spent. An earlier window (blocks 10997551 to 10997851, tx [3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000](https://explore.qore.network/tx/3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000), transfer `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`) is kept as history. Windows expire, so the opening transactions and the in-window transfers are the proof. During the earlier window an EVM transfer to a stranger was a live attempt, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
+- **Scoped EVM window.** Identity 2's owner opened a window at block 10999335, expiring at block 11016615 (17,280 blocks, about seven hours), limited to 3 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): `EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49`, code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`, and the window record then showed 1 of 3 transactions used and 15,355 of 1,000,000 uqor spent. An earlier window (blocks 10997551 to 10997851, tx `3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000`, transfer `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`) is kept as history. Windows expire, so the opening transactions and the in-window transfers are the proof. During the earlier window an EVM transfer to a stranger was a live attempt, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
 - **Spending rules.** Native x/authz grants with a spend cap, an allow-list of targets and an expiry on each, listed in the proof tables above.
 - **Authenticated messaging.** The owner key, run by the testnet operator (the owner did not sign personally), signed two statements of the agent's limits in the QoreSign `qorechain-msg-v1` format with ML-DSA-87 (`evidence/messages/owner-commands.json`). Anyone can verify them against the key the chain holds for the owner, and the Judges page does it in the browser, including a changed-text check that is refused. These statements restate limits already on chain and carry no new approval.
 

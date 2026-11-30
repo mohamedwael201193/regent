@@ -124,7 +124,7 @@ desktop + mobile — one gap, two rows). The 3 standing gate FAILs are all CLS
   and the monitor `/feed`, which both report claimsRecorded 25, refusalsRecorded
   7, outsideAttackers 0, outsidePayees 0). The numbers in this section are the
   state at the tested commit; the live values are the ones in bold. All claim hashes are 64-hex and link
-  to `https://explore.qore.network/tx/<hash>`.
+  to `https://explore.qore.network/tx/<hash>` (which lands on Mainnet: there is no testnet deep link, so the docs print hashes as text and they are read after clicking Testnet once).
 - `evidence/`: `claims.json`, `probes.json`, `spend.json` exist.
 - `scripts/reverify.mjs` exists; **not run** in this round (it hits the live
   chain; the Judges re-check buttons are its in-browser equivalent and are ENV
@@ -152,7 +152,7 @@ Screenshots are under `design/captures/round2/`.
 | Nav "Proof" | click | PASS | — | hash `#proof` |
 | Hero "Try to steal it" | click | PASS | — | lands `/lab` |
 | Hero "Open the owner console" | click | PASS | — | lands `/owner` |
-| Marquee tx link | inspect | PASS | — | `explore.qore.network/tx/77652E…B8B` |
+| Marquee tx link | inspect | PASS | — | `explore.qore.network/tx/77652E…B8B` (explorer opens on Mainnet; click Testnet once) |
 | Seal caption | inspect | PASS | — | "Each cell is one byte…" present |
 | Footer links (5) | count | PASS | — | Owner/Agent/Policy/Judges/Lab |
 | Mobile menu button | click | — | PASS | overlay opened; `landing-menu-open-mobile.png` |
