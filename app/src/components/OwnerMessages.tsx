@@ -25,7 +25,7 @@ export function OwnerMessages() {
       const key = await fetchRegisteredKey(m.signer);
       const data = tamper ? m.data.replace('"v":1', '"v":2') : m.data;
       const ok = pqcVerify(unb64(key), bytes(data), unb64(m.signature));
-      setRes((r) => ({ ...r, [i]: ok ? 'Valid: signed by the ML-DSA-87 key registered for the owner.' : 'Refused: the signature does not match this text.' }));
+      setRes((r) => ({ ...r, [i]: ok ? 'Valid: signed by the ML-DSA-87 key registered for identity 2\'s owner.' : 'Refused: the signature does not match this text.' }));
     } catch (e) {
       setRes((r) => ({ ...r, [i]: `Could not check: ${(e as Error).message}` }));
     }
@@ -43,8 +43,9 @@ export function OwnerMessages() {
     <>
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Scoped EVM window and signed owner messages</h2>
       <p style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.85 }}>
-        The owner opened a scoped EVM window at block 10999335 that expires at block 11016615 (17,280 blocks, about seven hours): 3 EVM transactions, 1 QOR in total, native transfers to one allowed address (Rent). The window transaction and the in-window transfer below are the proof. An earlier window (blocks 10997551 to 10997851) is kept as history. The owner key, run by the testnet operator (not signed personally by the owner), also signed two statements of those limits with its post-quantum key. They restate what is already on chain and carry no new approval. Check both yourself.
+        Identity 2&apos;s owner (qor1wfn3...vyqnj4) opened a scoped EVM window at block 10999335 that expires at block 11016615 (17,280 blocks, about seven hours): 3 EVM transactions, 1 QOR in total, native transfers to one allowed address (Rent). The window transaction and the in-window transfer below are the proof. An earlier window (blocks 10997551 to 10997851) is kept as history. The owner key, run by the testnet operator (not signed personally by the owner), also signed two statements of those limits with its post-quantum key. They restate what is already on chain and carry no new approval. Check both yourself.
       </p>
+      <p style={{ fontSize: 13 }}>Identity 3 (current, since 30 Nov 2026) has no EVM window and no signed owner statements yet. Everything on this page belongs to identity 2.</p>
       <p style={{ fontSize: 13 }}>Window transaction: <TxLink hash={WINDOW_TX} /> · earlier window: <TxLink hash={OLD_WINDOW_TX} /></p>
       <p style={{ fontSize: 13, wordBreak: 'break-all' }}>In-window EVM transfers of 0.01 QOR to Rent: <code>0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda</code> (current window), <code>0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d</code> (earlier window)</p>
       <button type="button" onClick={readWindow} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Read the window record from the chain</button>

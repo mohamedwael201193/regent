@@ -159,7 +159,7 @@ and passphrase as service secrets, nothing else: the owner key is never on
 Render, never in the repo, never in Vercel, never in GitHub. The agent key is
 disposable and bounded by the four on-chain grants, so the worst case is the
 one the Policy page states. `regent-watch` also serves the signed log, so
-`/api/health` reads the live log head from it. What shipped 2026-11-29 is the fallback
+`/api/health` reads the live log head from it once `REGENT_LOG_URL` points at it. What shipped 2026-11-29 is the fallback
 design this section used to name — a keyless read-only Render service —
 because the gap became real: the frontend's claims feed was a static
 `snapshot.json` (captured 29 Nov 01:30), the decision log had no live

@@ -4,7 +4,7 @@
 //   The owner key is never on this host.
 // - Runs the rules daemon as a child and restarts it on exit.
 // - Serves read-only public files over HTTP so /api/health can read the live signed log:
-//     GET /health                          { ok, daemon_started_at, restarts }
+//     GET /health                          { ok, running, daemon_started_at, restarts, exits_last_10_min, last_exit_code }; 503 when the daemon is down or crash-looping
 //     GET /evidence/log/regent-log.jsonl   the signed decision log (public by design, signed entries only)
 //     GET /ops/acknowledged-txs.json       the acknowledged tx list from this checkout
 import { createServer } from 'node:http';
@@ -25,13 +25,22 @@ chmodSync(ks, 0o600);
 
 let restarts = 0;
 let startedAt = null;
+let startedMs = 0;
+let running = false;
+let lastExitCode = null;
+const exits = []; // timestamps (ms) of daemon exits
 function start() {
   startedAt = new Date().toISOString();
+  startedMs = Date.now();
+  running = true;
   const child = spawn(process.execPath, ['packages/mcp/dist/cli.js', 'watch', '--rules'], {
     stdio: 'inherit',
     env: { ...process.env, REGENT_HOME: home, REGENT_RUN_MODE: 'daemon' },
   });
   child.on('exit', (code) => {
+    running = false;
+    lastExitCode = code;
+    exits.push(Date.now());
     console.error(`watch-host: daemon exited (${code}); restarting in 15 s`);
     restarts += 1;
     setTimeout(start, 15_000);
@@ -48,7 +57,11 @@ createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   if (path === '/health') {
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ ok: true, daemon_started_at: startedAt, restarts }));
+    // ok = the daemon child is running now and has not crashed 3 or more times in the last 10 minutes.
+    const recent = exits.filter((x) => Date.now() - x < 600_000).length;
+    const ok = running && recent < 3;
+    res.statusCode = ok ? 200 : 503;
+    res.end(JSON.stringify({ ok, running, daemon_started_at: startedAt, restarts, exits_last_10_min: recent, last_exit_code: lastExitCode }));
     return;
   }
   const f = files[path];
