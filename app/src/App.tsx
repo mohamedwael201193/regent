@@ -95,7 +95,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <a href="#main" className="rg-skip-link">
             Skip to content
           </a>

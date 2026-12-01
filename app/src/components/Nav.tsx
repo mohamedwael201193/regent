@@ -10,7 +10,7 @@ const LINKS: [string, string][] = [
 ];
 
 // Internal routes navigate client-side (no full reload); anchors stay plain <a>.
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 export function SealMark({ size = 28 }: { size?: number }) {
   return (
