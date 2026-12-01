@@ -112,7 +112,7 @@ describe('checkRow', () => {
 
   it('refuses a message older than a year and one dated in the future', () => {
     const old = '2020-01-01T00:00:00.000Z';
-    const future = '2026-12-01T19:00:00.000Z';
+    const future = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     expect(checkRow(row({ issuedAt: old, text: text({ issuedAt: old }) }), 1)).toBe('MessageStale');
     expect(checkRow(row({ issuedAt: future, text: text({ issuedAt: future }) }), 1)).toBe('MessageFromFuture');
   });
