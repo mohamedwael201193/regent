@@ -148,7 +148,8 @@ export function Agent() {
   // The agent's own transactions, read from the chain on this visit. Kept
   // separate from the signed decision log: this is what the chain recorded,
   // not a signed claim, and it is labelled that way.
-  const [chainTxs, setChainTxs] = useState<{ hash: string; code: number; height: string; memo: string }[] | null>(null);
+  // undefined = still reading, null = the read failed twice, [] = no transactions.
+  const [chainTxs, setChainTxs] = useState<{ hash: string; code: number; height: string; memo: string }[] | null | undefined>(undefined);
   const [rules, setRules] = useState<SpendingRule[] | null>(null);
   const [keys, setKeys] = useState<LinkedKey[] | null>(null);
   const [authorityFailed, setAuthorityFailed] = useState(false);
@@ -213,7 +214,10 @@ export function Agent() {
 
   useEffect(() => {
     let alive = true;
-    fetchAgentTxs(LIVE_AGENT, 12).then((r) => alive && setChainTxs(r)).catch(() => alive && setChainTxs(null));
+    fetchAgentTxs(LIVE_AGENT, 12)
+      .catch(() => new Promise<Awaited<ReturnType<typeof fetchAgentTxs>>>((res, rej) => setTimeout(() => fetchAgentTxs(LIVE_AGENT, 12).then(res, rej), 1500)))
+      .then((r) => alive && setChainTxs(r))
+      .catch(() => alive && setChainTxs(null));
     return () => { alive = false; };
   }, []);
 
@@ -366,8 +370,10 @@ export function Agent() {
         <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 8 }}>
           Read for agent <code className="rg-mono">qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2</code> — identity 3's testnet agent (the grantee of the identity 3 owner grants above), a team-run testnet key, not the owner address.
         </div>
-        {chainTxs === null
-          ? <div style={{ fontSize: 14, color: '#4b5563' }}>Chain read unavailable right now.</div>
+        {chainTxs === undefined
+          ? <div style={{ fontSize: 14, color: '#4b5563' }}>Reading the agent's transactions from Diana…</div>
+          : chainTxs === null
+          ? <div style={{ fontSize: 14, color: '#4b5563' }}>Chain read unavailable right now (tried twice). Reload to try again.</div>
           : chainTxs.length === 0
             ? <div style={{ fontSize: 14, color: '#4b5563' }}>No transactions from this agent on chain yet.</div>
             : <ul style={{ listStyle: 'none', fontSize: 15, margin: 0, padding: 0, display: 'grid', gap: 6 }}>
