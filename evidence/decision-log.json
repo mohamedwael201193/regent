@@ -1,76 +1,509 @@
 {
-  "contract": "0x6348b13398d5825acb76753a8a9571a52461666d",
-  "deployer_owner": "qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec",
-  "deployTx": "0x432ec8b39ff84a2993923bb47b637f3a7e7fe306f6177f67b2a4368e35f197ad",
-  "deployBlock": 11106843,
-  "ownerWindowOpenTx": "A9591E18490BDBC2CDE1E23678FCDB52836AB291A958A1D8D036C4B370E9BA80",
+  "contract": "0x05b978b827050c1127ecb04e49f95b7bd364aa40",
+  "deployTx": "0x2232b0c9cdf3862838218afc1a6fdfddd0f9569d7e1fbe2c083dc9d713a7ded0",
+  "deployBlock": 11107122,
+  "ownerWindowOpenTx": "3EF9BCA609743BB6F458A24D15B9B388AE4252C4126FF64F946D36967E3A44D0",
   "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
-  "agentScopedWindowOpenTx": "AD997975A31DCE4C29F3DF137A790246139589A28F169A2BEE851A5D1D4D518A",
+  "agentScopedWindowOpenTx": "E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0",
   "windowAllowedTargets": [
-    "0x6348b13398d5825acb76753a8a9571a52461666d"
+    "0x05b978b827050c1127ecb04e49f95b7bd364aa40"
   ],
+  "scopedWindow": {
+    "maxTxs": 110,
+    "usedTxs": 77,
+    "note": "The scoped window allows 110 txs at most; 77 are used by the anchors listed. New anchors need either the 33 remaining txs or a fresh window."
+  },
+  "source": "The 77 entries of the public agent log (regent-watch /evidence/log/regent-log.jsonl, seq 0 to 76, taken 1 Dec 2026 about 22:30 Cairo). Every hash was read from that file; the chain links (prev) were checked first.",
+  "onChainCheck": {
+    "count": 77,
+    "matchingPublicHashes": 77
+  },
   "anchors": [
     {
       "seq": 0,
-      "tx": "0x549f0d6668d0b103c7b8b9a149a7493ad2bbdd21b66f54c48a1ced62333eab8c",
+      "tx": "0x3060f17f98773a04b790f32f4b4f62d040d7a71e326d8995ab0627a5e699d245",
       "status": "success",
-      "block": "11106872"
+      "block": "11107135"
     },
     {
       "seq": 1,
-      "tx": "0xb54b69e9aa8de75cee60e1b2cdbcc3ea369363fd7574fd7cb13af4f8aa346818",
+      "tx": "0xcf76a28993fa0d0bca9d869148fdc028e7854336500f1a0c50ec7c56f338c0c8",
       "status": "success",
-      "block": "11106875"
+      "block": "11107136"
     },
     {
       "seq": 2,
-      "tx": "0xbcfe4ad4004cfaf7d0ad1ec3c484f740538c25e2647a4985e64e59d678e1513d",
+      "tx": "0xbf775095fd9dece14b134d292c9d5225e74b6aa79b0f75ade9ea60694684254f",
       "status": "success",
-      "block": "11106876"
+      "block": "11107137"
     },
     {
       "seq": 3,
-      "tx": "0x96da6b4d36c7d606c99f9f7fc331a556edd125f3985f6a961f622bee50a2a8bf",
+      "tx": "0xf38a0bc890f64e36fd854b160524dbfe5af0fb1567219df1ef3663da69d35b20",
       "status": "success",
-      "block": "11106877"
+      "block": "11107138"
     },
     {
       "seq": 4,
-      "tx": "0x7f635e42e369c34f215c5f694e4ce5591e3470c550a398522f705eddb46e4081",
+      "tx": "0x8a107916d77df696a30f93f32a0656789a4c1c2a95b923627ae35271977fdad5",
       "status": "success",
-      "block": "11106878"
+      "block": "11107139"
     },
     {
       "seq": 5,
-      "tx": "0x5bef3302ddf568fa98e6729df13c7dff7eae67cea8d75158663aab83ff62db7a",
+      "tx": "0xcec420461f39108903c354dc3e49495198127217dcf2bf59a6203972bfdad62e",
       "status": "success",
-      "block": "11106879"
+      "block": "11107140"
     },
     {
       "seq": 6,
-      "tx": "0xfa120539f8acf3eab5f2835aa8de760f923bf2c6595f4bba389b9f3fee11d738",
+      "tx": "0x5ce576e1b56e267cf7e0b22ef09f8b6fbca6502efbc84f1666e34efca41c9ef6",
       "status": "success",
-      "block": "11106880"
+      "block": "11107141"
     },
     {
       "seq": 7,
-      "tx": "0x54f6dfee969e091cbc51d11e18ece08c46c1c52add0f426797affad84052900c",
+      "tx": "0xd3c4ce8092a9bf55ae9c4f932eed6dc9f2e12e289baa47afedbe51b27f1d0a19",
       "status": "success",
-      "block": "11106881"
+      "block": "11107142"
+    },
+    {
+      "seq": 8,
+      "tx": "0xd7e86c825b8237c8a95d1ebfb3203301d87b787c30fb3306fa5306af9201b597",
+      "status": "success",
+      "block": "11107143"
+    },
+    {
+      "seq": 9,
+      "tx": "0x2e4144be6033be9a25952cc915ce68112590040e4352f88c10a8dd3e44802dfb",
+      "status": "success",
+      "block": "11107144"
+    },
+    {
+      "seq": 10,
+      "tx": "0x8274053d01a55e07e0d23e63376d9c8d0b9ef53d065014500a6654fdc2fc5621",
+      "status": "success",
+      "block": "11107145"
+    },
+    {
+      "seq": 11,
+      "tx": "0xeeb64c6ef87b4325a28b9cbb40dfd485598952224f27e505222c3602b35b2321",
+      "status": "success",
+      "block": "11107146"
+    },
+    {
+      "seq": 12,
+      "tx": "0xe121ba4fb166e92639792f76151b3b0819d8a20b0a921923f0b78d5a9a3f0878",
+      "status": "success",
+      "block": "11107147"
+    },
+    {
+      "seq": 13,
+      "tx": "0x809958860eb91acdcd0db293483be3cb401975e4489773600020a895ecdfa502",
+      "status": "success",
+      "block": "11107148"
+    },
+    {
+      "seq": 14,
+      "tx": "0x3e966aeec446594a0440b9e6c987ee949e53edfdab4b75d19c325dab9414a638",
+      "status": "success",
+      "block": "11107149"
+    },
+    {
+      "seq": 15,
+      "tx": "0x3d7366e779757864c063b326a7b64f1bf86e2d4ba294d7b614b81f32abbe909e",
+      "status": "success",
+      "block": "11107150"
+    },
+    {
+      "seq": 16,
+      "tx": "0x749a5df551e6dc649d6893cab65448541df703865a4668f7562af87ebd2c5e7e",
+      "status": "success",
+      "block": "11107151"
+    },
+    {
+      "seq": 17,
+      "tx": "0x6c8bbeb2cc54ad694b969e3a47dd42119b717e02954caa67d5df3fa886873e48",
+      "status": "success",
+      "block": "11107152"
+    },
+    {
+      "seq": 18,
+      "tx": "0x22193bf54f252149e4aaceee98b32ea6fe79d4d67fb90810067979eb83f5594b",
+      "status": "success",
+      "block": "11107153"
+    },
+    {
+      "seq": 19,
+      "tx": "0xf7291e0033152c97d02d54f19a9dd5891c332bd257fe141fd45c506dc1fcc746",
+      "status": "success",
+      "block": "11107154"
+    },
+    {
+      "seq": 20,
+      "tx": "0xb7482fc069117fb4295c3e212e73e4a53489115e2558a46e12b706d4a7443bdc",
+      "status": "success",
+      "block": "11107155"
+    },
+    {
+      "seq": 21,
+      "tx": "0x812d2961c47ccc5d978403d058b7aa88ff65ffd5b1c17a4958580fb853db89fe",
+      "status": "success",
+      "block": "11107156"
+    },
+    {
+      "seq": 22,
+      "tx": "0x9bc5218835383000072973a7bf4f04fded72aacdc09745fdddcaec3cf2895494",
+      "status": "success",
+      "block": "11107157"
+    },
+    {
+      "seq": 23,
+      "tx": "0x9652c27bcda2f03934ed2bbbf2a9f37bb83a2a755f4ac449ef70852b39bf0785",
+      "status": "success",
+      "block": "11107158"
+    },
+    {
+      "seq": 24,
+      "tx": "0x303d6d914d9addce224f31ecdc897f0c8ffc6c27aa116bfdb6c88acf4e12e556",
+      "status": "success",
+      "block": "11107164"
+    },
+    {
+      "seq": 25,
+      "tx": "0x0e2c9bf1154b556722c0615f09d716a56e0a9d2cebcaa25471b50598d421932b",
+      "status": "success",
+      "block": "11107165"
+    },
+    {
+      "seq": 26,
+      "tx": "0x8b7eab0316d18b7df197edb0faaa091ab5cbc64d5caba26b337f7092fa9246c7",
+      "status": "success",
+      "block": "11107166"
+    },
+    {
+      "seq": 27,
+      "tx": "0x06bb9d514a997081f8a28423f18e2504a1950b7c5bdc2f448c20fc5726060f34",
+      "status": "success",
+      "block": "11107167"
+    },
+    {
+      "seq": 28,
+      "tx": "0xe1530b6d90dc46e82dd3ac8ea3767dbaa41643b25b915a44c5006d58de2ab178",
+      "status": "success",
+      "block": "11107168"
+    },
+    {
+      "seq": 29,
+      "tx": "0xe9019942b5547a1a7568394d4ccb6d1b2fc3350710c83c3a4db1d6e246f88d32",
+      "status": "success",
+      "block": "11107169"
+    },
+    {
+      "seq": 30,
+      "tx": "0xf1b6c7a89389d4cb0a5f33633da924ac5f829b6b5fdb994f3a73ade1f3f07a50",
+      "status": "success",
+      "block": "11107170"
+    },
+    {
+      "seq": 31,
+      "tx": "0xc51d86e295c1e92f17d4968022c60e1fa71b3c0667d5b815db2ab724b7a32653",
+      "status": "success",
+      "block": "11107171"
+    },
+    {
+      "seq": 32,
+      "tx": "0x14b1dae4d56a24b791e91edda6bb6c6744e460e95eb62994e5ecd6155afbe7ab",
+      "status": "success",
+      "block": "11107172"
+    },
+    {
+      "seq": 33,
+      "tx": "0x97b771326d228f21b7a4d827e1d108b426786071688fdb5c95b1d4c94208c9fd",
+      "status": "success",
+      "block": "11107173"
+    },
+    {
+      "seq": 34,
+      "tx": "0xd9fca68327abd3c70fc826261141d261750cfeb6348d949cd960847872751329",
+      "status": "success",
+      "block": "11107174"
+    },
+    {
+      "seq": 35,
+      "tx": "0x36e9568bd7f556e75f01e820ae091999076e00370ecabe9424ed6aa1cb9e2d1c",
+      "status": "success",
+      "block": "11107175"
+    },
+    {
+      "seq": 36,
+      "tx": "0x8e0a1b2bdd74da7b43ac646f9164f25e5aa4e24215b81cc55b8fd14ba98699a4",
+      "status": "success",
+      "block": "11107176"
+    },
+    {
+      "seq": 37,
+      "tx": "0xee8d99151b36e159ac3b2d9aaab1341908b7130610b75b4ae7d6a938c8efe5c7",
+      "status": "success",
+      "block": "11107177"
+    },
+    {
+      "seq": 38,
+      "tx": "0xa08d3674db2e28dca1590847c6ac4a783bd7fd5ac83b507fdab4021d1aab6bca",
+      "status": "success",
+      "block": "11107178"
+    },
+    {
+      "seq": 39,
+      "tx": "0x35caca83af366ab116fe6c200789cb4a074c563f58eb0b0679330c407fd6de8f",
+      "status": "success",
+      "block": "11107179"
+    },
+    {
+      "seq": 40,
+      "tx": "0x98826ad5f541b617ad6c94243dc71a7d8e91a3ce2af482eb573b6a6ddfdea8b1",
+      "status": "success",
+      "block": "11107180"
+    },
+    {
+      "seq": 41,
+      "tx": "0x3fc4ab3dae18c5c9d2bf66ae95a54e66d29a3b4e1d6a9a60894dd7deb66e6b80",
+      "status": "success",
+      "block": "11107181"
+    },
+    {
+      "seq": 42,
+      "tx": "0xc175a95300ed9b5340b1f434e2309b158f5b6642b1bcfad977f854d38fddae7a",
+      "status": "success",
+      "block": "11107182"
+    },
+    {
+      "seq": 43,
+      "tx": "0xc7393c830db4c82a6751cec99b0309a3824165947c2308af01d1ca48748ff4eb",
+      "status": "success",
+      "block": "11107183"
+    },
+    {
+      "seq": 44,
+      "tx": "0xb0c178fcd9307418eac47f176da72244a1d5ea45c022a592b2ebca1a042e9176",
+      "status": "success",
+      "block": "11107184"
+    },
+    {
+      "seq": 45,
+      "tx": "0x74a894744faa51addf48945acbb0dfe6befeab0ab45fbfd69469e34ee2c22777",
+      "status": "success",
+      "block": "11107185"
+    },
+    {
+      "seq": 46,
+      "tx": "0x06d2f794372be8df562088faf3d665d59718868c55dc4784ad9b631396e6bfb2",
+      "status": "success",
+      "block": "11107186"
+    },
+    {
+      "seq": 47,
+      "tx": "0x6886e04e610b9efe4b7b419c939c84e91ac30ee28be5da3fe0f3e20e0e24b0d6",
+      "status": "success",
+      "block": "11107187"
+    },
+    {
+      "seq": 48,
+      "tx": "0x940fb17e6633b11e07b79107a64dde6afe2ec5da7aa880756bb4e25cee9a8528",
+      "status": "success",
+      "block": "11107188"
+    },
+    {
+      "seq": 49,
+      "tx": "0xab7e10e814ba9b291c2c2586a4984a0c24a6557ae32bcc754e1e7cfc8efd1c15",
+      "status": "success",
+      "block": "11107189"
+    },
+    {
+      "seq": 50,
+      "tx": "0xcbd17239aea779c43f74aeeb9b4b1aa1b3e7b2b9953c846f331d836906f2e1be",
+      "status": "success",
+      "block": "11107190"
+    },
+    {
+      "seq": 51,
+      "tx": "0x201d5bc558267168723cb77444c49f9cfe08c6a1abda6598c4f41a0542d7a8f2",
+      "status": "success",
+      "block": "11107191"
+    },
+    {
+      "seq": 52,
+      "tx": "0xe2f01f001b26fb7f82ed50bec117ed2d9b47555f8056cc0387a0842a71fffb53",
+      "status": "success",
+      "block": "11107192"
+    },
+    {
+      "seq": 53,
+      "tx": "0x78df2bc6e2c5afbc12fecb091c2508a31d7add8e4e58fdd7928574f8dae2191f",
+      "status": "success",
+      "block": "11107193"
+    },
+    {
+      "seq": 54,
+      "tx": "0xf4278e341fc053258d7f4f4228e5d2916e3a369184675bdbe29779bc18cd6e91",
+      "status": "success",
+      "block": "11107194"
+    },
+    {
+      "seq": 55,
+      "tx": "0xf3d5e916a87146fa687099c103195979450c024f5e8716a5731f00f64cbd24f2",
+      "status": "success",
+      "block": "11107195"
+    },
+    {
+      "seq": 56,
+      "tx": "0xac6d9c97d972e26850939eb00508e115c2132102d84dea4b4cecd6f366c1bcff",
+      "status": "success",
+      "block": "11107196"
+    },
+    {
+      "seq": 57,
+      "tx": "0x697c5f49b2d19679433016eec583850f63c6ec24426c05f30156bda29b7a5492",
+      "status": "success",
+      "block": "11107197"
+    },
+    {
+      "seq": 58,
+      "tx": "0x172491f974372a011b0cab32a0d84ae1ce31312bd358ae6e4627fcffc9aebc35",
+      "status": "success",
+      "block": "11107198"
+    },
+    {
+      "seq": 59,
+      "tx": "0x3a7b09a418cbe12c17ee3fc97535e6bebd04e73161e1b48c1b3056471e3069b3",
+      "status": "success",
+      "block": "11107199"
+    },
+    {
+      "seq": 60,
+      "tx": "0x22dad8b856850b93a658a8e1d35e1f46002d8fcc543a266f80a86208c39bdc4b",
+      "status": "success",
+      "block": "11107200"
+    },
+    {
+      "seq": 61,
+      "tx": "0x48008dc0a485e1eea4b430ea04665978ed93930627208b87ccf1d9d3514c283d",
+      "status": "success",
+      "block": "11107201"
+    },
+    {
+      "seq": 62,
+      "tx": "0x094f9977aa774474071cdf586d6ad98b06551f8a97e95b7e0115ae6eae1f5ae2",
+      "status": "success",
+      "block": "11107202"
+    },
+    {
+      "seq": 63,
+      "tx": "0x56e91d15178b005cbff0e53a788a65e24591828490bffac14bfa67ae6b24606e",
+      "status": "success",
+      "block": "11107203"
+    },
+    {
+      "seq": 64,
+      "tx": "0xd9e9951dc0cfa340083fc97f7dd51e955f9f56ab5b4411a802756eaf419de97d",
+      "status": "success",
+      "block": "11107204"
+    },
+    {
+      "seq": 65,
+      "tx": "0xf8558746dd75d61657b93f4ac6948360ec8ff431732082e9b5d0aa376f8808c9",
+      "status": "success",
+      "block": "11107205"
+    },
+    {
+      "seq": 66,
+      "tx": "0x78f00d6859a0ab84fb56463916002410deed34ce4d0bffb9b368b5badfc531d6",
+      "status": "success",
+      "block": "11107206"
+    },
+    {
+      "seq": 67,
+      "tx": "0xd8cb5c0e4cd7d9a25d48c4529f7ea3358e32a31512b6d33e1a560f459554cf58",
+      "status": "success",
+      "block": "11107207"
+    },
+    {
+      "seq": 68,
+      "tx": "0x5b2b4cef8ac7d12359a5178f85d8086dc93bf53d3d473f55491389f42cad0760",
+      "status": "success",
+      "block": "11107208"
+    },
+    {
+      "seq": 69,
+      "tx": "0x4aefd7cc783b436bcdaf43a2029da12c8ad0f8e05cf01064528207261b7b39c6",
+      "status": "success",
+      "block": "11107209"
+    },
+    {
+      "seq": 70,
+      "tx": "0xbb0b549aef17acc864799bb6f3ca2b45e1568af6fd6b16340d127829268260f8",
+      "status": "success",
+      "block": "11107210"
+    },
+    {
+      "seq": 71,
+      "tx": "0x00ecc7687cd964bc7a7dcc71cdc91402ab75c362d6caa65cf6f99c71f202b9f5",
+      "status": "success",
+      "block": "11107211"
+    },
+    {
+      "seq": 72,
+      "tx": "0x585f568d2e0d377721b1f2cd406dfcec338e72b53b8df554e8adab8bd4939351",
+      "status": "success",
+      "block": "11107212"
+    },
+    {
+      "seq": 73,
+      "tx": "0xc64fc289224e5d628ae19d3fd7117cb2b3bf85527e65131708eb18714c532156",
+      "status": "success",
+      "block": "11107213"
+    },
+    {
+      "seq": 74,
+      "tx": "0x95abf82e0085202227d44cfefeda944f74fcbea759f14d6b3041c17f3c469086",
+      "status": "success",
+      "block": "11107214"
+    },
+    {
+      "seq": 75,
+      "tx": "0x3dd9da4bb9f7bf29e269d9f66be905cb7557fcbad463ece25447e832ed24013e",
+      "status": "success",
+      "block": "11107215"
+    },
+    {
+      "seq": 76,
+      "tx": "0x52741a42914b777a95b2e620cba409acce970e8adbd73694d6de71c859899910",
+      "status": "success",
+      "block": "11107216"
     }
   ],
   "refusalOutsideScope": {
     "target": "0xf418e00dC1ae16e5363bfB379Cb9Cc4133E0d039",
     "refused": true,
-    "chainMessage": "the window does not list 0xf418e00dC1ae16e5363bfB379Cb9Cc4133E0d039 as an allowed recipient",
     "refusedAt": "broadcast",
     "minTx": null,
-    "note": "Refused by the node at broadcast. No transaction was mined and no revert exists, so there is no tx hash for it."
+    "note": "Refused by the node at broadcast. No transaction was mined and no revert exists, so there is no tx hash for it. The node error text also ends with the word exhausted although the window had txs left, so only the sentence that the window does not list the target is relied on.",
+    "chainMessage": "the window does not list 0xf418e00dC1ae16e5363bfB379Cb9Cc4133E0d039 as an allowed recipient"
   },
-  "note": "Anchored live agent log entries seq 0-7 (1 Dec 2026). The refusal message names the target rule ('does not list ... as an allowed recipient'); the node's error text also ends with the word 'exhausted' although the window still had 2 of 10 txs left (read back after), so only the first clause is relied on.",
-  "scopedWindow": {
-    "maxTxs": 10,
-    "usedTxs": 8,
-    "note": "The scoped window allows 10 txs at most and 8 are used. New anchors need a fresh window."
+  "firstAttemptMisAnchored": {
+    "contract": "0x6348b13398d5825acb76753a8a9571a52461666d",
+    "deployTx": "0x432ec8b39ff84a2993923bb47b637f3a7e7fe306f6177f67b2a4368e35f197ad",
+    "windowOpenTx": "AD997975A31DCE4C29F3DF137A790246139589A28F169A2BEE851A5D1D4D518A",
+    "anchorTxs": [
+      "0x549f0d6668d0b103c7b8b9a149a7493ad2bbdd21b66f54c48a1ced62333eab8c",
+      "0xb54b69e9aa8de75cee60e1b2cdbcc3ea369363fd7574fd7cb13af4f8aa346818",
+      "0xbcfe4ad4004cfaf7d0ad1ec3c484f740538c25e2647a4985e64e59d678e1513d",
+      "0x96da6b4d36c7d606c99f9f7fc331a556edd125f3985f6a961f622bee50a2a8bf",
+      "0x7f635e42e369c34f215c5f694e4ce5591e3470c550a398522f705eddb46e4081",
+      "0x5bef3302ddf568fa98e6729df13c7dff7eae67cea8d75158663aab83ff62db7a",
+      "0xfa120539f8acf3eab5f2835aa8de760f923bf2c6595f4bba389b9f3fee11d738",
+      "0x54f6dfee969e091cbc51d11e18ece08c46c1c52add0f426797affad84052900c"
+    ],
+    "note": "First attempt, kept for the record and not used by the app. It anchored an older local copy of the log (8 entries, a different chain from seq 0), not the public agent log. Its hashes match no public entry. It was superseded by the contract above."
   }
 }

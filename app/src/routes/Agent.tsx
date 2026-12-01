@@ -347,7 +347,7 @@ export function Agent() {
           {anchorError
             ? 'Could not read the on-chain anchors just now (EVM endpoint unreachable). Nothing is claimed about them.'
             : anchors
-              ? `${Object.values(anchors.states).filter((x) => x === 'anchored').length} of ${entries.length} entries anchored on chain in DecisionLog ${DECISION_LOG_ADDRESS.slice(0, 10)}… · written through an EVM window scoped to that one contract (10 txs max, 8 used; new anchors need a fresh window)`
+              ? `${Object.values(anchors.states).filter((x) => x === 'anchored').length} of ${entries.length} entries anchored on chain in DecisionLog ${DECISION_LOG_ADDRESS.slice(0, 10)}… · written through an EVM window scoped to that one contract (the window has a fixed tx budget; entries newer than the last anchor show as not anchored yet)`
               : 'Reading on-chain anchors…'}
         </div>
       )}

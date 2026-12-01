@@ -1,7 +1,7 @@
 /** On-chain anchors of the agent's decision log (DecisionLog contract, QoreChain testnet, chain id 9800).
  *  Read-only eth_call from the browser. The agent wrote each hash through an EVM window whose only
  *  allowed target is this contract. A card is "anchored" only when the on-chain hash for its seq equals its own hash. */
-export const DECISION_LOG_ADDRESS = '0x6348b13398d5825acb76753a8a9571a52461666d';
+export const DECISION_LOG_ADDRESS = '0x05b978b827050c1127ecb04e49f95b7bd364aa40';
 /** EVM form of the live agent account (qor1tgrjess...). */
 export const LIVE_AGENT_EVM = '0x5a072cC216CB53719BE4C6CFb775d09B884b691B';
 const EVM_URL = 'https://evm-testnet.qore.host';
