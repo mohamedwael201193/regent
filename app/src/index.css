@@ -804,3 +804,52 @@ summary::-webkit-details-marker {
   .rg-msg, .rg-stepper__step--active .rg-stepper__dot { animation: none; }
   .rg-chip { transition: none; }
 }
+
+/* Sealed commands (ML-KEM-1024) */
+.rg-seal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 14px 0 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(91, 61, 245, 0.25);
+  border-radius: 10px;
+  background: rgba(91, 61, 245, 0.05);
+  transition: background-color 0.35s var(--rg-ease), border-color 0.35s var(--rg-ease);
+}
+.rg-seal[data-on='true'] {
+  background: rgba(91, 61, 245, 0.1);
+  border-color: rgba(91, 61, 245, 0.5);
+}
+.rg-seal__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.rg-seal__toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rg-regent);
+}
+.rg-seal__why {
+  flex: 1 1 240px;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+.rg-msg__seal {
+  display: inline-block;
+  margin: 4px 0 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--rg-regent);
+}
