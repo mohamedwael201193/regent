@@ -25,6 +25,10 @@
   "outputDirectory": "app/dist",
   "rewrites": [
     {
+      "source": "/api/mcp/:path*",
+      "destination": "/api/mcp"
+    },
+    {
       "destination": "/api/rest-proxy?path=/$1",
       "source": "/api/rest/(.*)"
     },

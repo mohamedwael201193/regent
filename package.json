@@ -24,5 +24,8 @@
   "version": "0.1.0",
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "@qorechain/mcp": "0.1.1"
+  }
 }

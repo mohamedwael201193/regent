@@ -184,7 +184,8 @@ Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `
 | `x/gov` through `MsgExec` | The agent votes as the owner with `MsgVote` inside `MsgExec`. The reason rides in the vote metadata |
 | `x/staking`, `x/distribution` | Allow-listed delegation, reward claim and restake in one `MsgExec` when rewards beat the fee by the policy ratio |
 | Cross-VM parameters | Read live to analyse proposals that touch the bridge |
-| QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87. `@qorechain/evm` is used by the MCP package |
+| QoreChain kit credit | The agent tool endpoint is the official QoreChain MCP server, [`@qorechain/mcp`](https://www.npmjs.com/package/@qorechain/mcp) 0.1.1 (Apache-2.0), used unmodified and served read-only at `/api/mcp`. |
+| QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87. `@qorechain/evm` is used by the MCP package. The chain's read tools are also served read-only by the official `@qorechain/mcp` 0.1.1 server at `/api/mcp` (it never signs, holds a key or broadcasts) |
 | Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,667 gas used, and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
 | Memos | The 256-character memo carries the decision hash for actions and the head hash for anchors, so the explorer alone links an action to its reasoning |
 
@@ -210,7 +211,7 @@ No contract is deployed, and none is needed.
 |---|---|
 | Chain | QoreChain testnet `qorechain-diana`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` |
 | Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3 |
-| SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
+| SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/mcp` 0.1.1, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
 | Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
 | Core | TypeScript, Node 20, hash-chained log, canonical JSON, deterministic signing |
 | App | React 18, Vite, React Router, TanStack Query, Framer Motion, Lenis |

@@ -18,6 +18,7 @@ const MEASURED_FEE_QOR = 0.034;
 export function Judges() {
   const { data, tag } = useSnapshot();
   const [checks, setChecks] = useState<Record<string, Recheck>>({});
+  const [mcp, setMcp] = useState<Recheck>({ state: 'idle', detail: '' });
 
   // Re-check a claim against the chain. Primary path: the Render monitor
   // feed (https://regent-monitor-api.onrender.com/feed), which re-verifies
@@ -196,6 +197,48 @@ export function Judges() {
           “identity 2” below was signed by it. Identity 1 (owner <code className="rg-mono">{ids?.first?.owner ?? 'qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle'}</code>) is older history, marked “identity 1”.
         </li>
       </ul>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Agent tools (MCP), the official QoreChain kit</h2>
+      <p style={{ lineHeight: 1.7, color: '#3d434c', marginTop: 0 }}>
+        The chain&rsquo;s read tools are also served, read-only, by the official{' '}
+        <code className="rg-mono">@qorechain/mcp</code> 0.1.1 server at <code className="rg-mono">/api/mcp</code>: twelve
+        working tools — blocks, transactions, accounts, validators, staking tiers, hybrid-signature status, contract reads,
+        fee estimates, simulation, search, prepare_transfer — plus two honest not-available stubs, and transfers come back
+        unsigned. It cannot sign, hold a key or broadcast. Every write goes through Regent&rsquo;s own grants, so the chain,
+        not the model, decides what is allowed.
+      </p>
+      <div className="rg-card" style={{ padding: 16 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            className="rg-btn"
+            onClick={async () => {
+              setMcp({ state: 'checking', detail: '' });
+              try {
+                const res = await fetch('/api/mcp/healthz', { headers: { accept: 'application/json' } });
+                const body = (await res.json()) as { status?: string };
+                setMcp({ state: res.ok ? 'pass' : 'fail', detail: `${res.status} ${body.status ?? ''}`.trim() });
+              } catch (err) {
+                setMcp({ state: 'fail', detail: err instanceof Error ? err.message : String(err) });
+              }
+            }}
+            disabled={mcp.state === 'checking'}
+          >
+            {mcp.state === 'checking' ? 'Checking…' : 'Check the endpoint'}
+          </button>
+          <code className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere' }}>
+            curl -s https://regent-app-six.vercel.app/api/mcp/healthz
+          </code>
+          {mcp.state === 'pass' && <span style={{ color: '#15803d', fontSize: 13 }}>live: {mcp.detail}</span>}
+          {mcp.state === 'fail' && <span style={{ color: '#b91c1c', fontSize: 13 }}>not answering: {mcp.detail}</span>}
+        </div>
+        <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+          Tools: get_chain_info, get_block, get_transaction, get_address_info, get_pq_status, get_validators,
+          get_staking_tiers, search, read_contract, estimate_fee, simulate_tx, prepare_transfer (returns an unsigned
+          transfer), plus get_token_holders and request_faucet, which answer &ldquo;not available&rdquo; honestly rather
+          than guessing. Connect a client with{' '}
+          <code className="rg-mono">{'{"mcpServers":{"qorechain":{"url":"https://regent-app-six.vercel.app/api/mcp"}}}'}</code>.
+        </p>
+      </div>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Outside activity</h2>
       <p style={{ lineHeight: 1.7, color: '#3d434c' }}>
