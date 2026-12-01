@@ -8,6 +8,7 @@ import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { isDecision, parseLogRows, verifyChain, verifyEntry, shownKind, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { readAnchors, DECISION_LOG_ADDRESS, type AnchorState } from '../lib/decisionLog';
 import { useSnapshot } from '../lib/useSnapshot';
+import { TxLink } from '../components/TxLink';
 // The signed fixture is bundled as text and parsed synchronously for the
 // first paint (J2-R3-B7): the feed used to mount empty, fetch the fixture
 // over the network, and flash "These 0 decisions" + "Loading the signed
@@ -212,7 +213,7 @@ export function Agent() {
 
   useEffect(() => {
     let alive = true;
-    fetchAgentTxs(LIVE_AGENT, 8).then((r) => alive && setChainTxs(r)).catch(() => alive && setChainTxs(null));
+    fetchAgentTxs(LIVE_AGENT, 12).then((r) => alive && setChainTxs(r)).catch(() => alive && setChainTxs(null));
     return () => { alive = false; };
   }, []);
 
@@ -369,10 +370,18 @@ export function Agent() {
           ? <div style={{ fontSize: 14, color: '#4b5563' }}>Chain read unavailable right now.</div>
           : chainTxs.length === 0
             ? <div style={{ fontSize: 14, color: '#4b5563' }}>No transactions from this agent on chain yet.</div>
-            : <ul className="rg-mono" style={{ fontSize: 14, margin: 0, paddingLeft: 16 }}>
-                {chainTxs.map((t) => (
-                  <li key={t.hash}>{t.height} · {t.hash.slice(0, 16)}… · code {t.code}{t.memo ? ` · memo ${t.memo.slice(0, 48)}` : ' · no memo'}</li>
-                ))}
+            : <ul style={{ listStyle: 'none', fontSize: 15, margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+                {chainTxs.map((t) => {
+                  const m = describeMemo(t.memo);
+                  return (
+                    <li key={t.hash} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'baseline', padding: '6px 0', borderTop: '1px solid rgba(11,15,20,.08)' }}>
+                      <span style={{ fontWeight: 700, color: t.code === 0 ? '#11643f' : '#a12620', minWidth: 88 }}>{t.code === 0 ? m.kind : 'Refused'}</span>
+                      <span style={{ flex: '1 1 220px', minWidth: 0, color: '#3d434c' }}>{m.why}</span>
+                      <span className="rg-mono" style={{ fontSize: 14, color: '#4b5563' }}>block {t.height}</span>
+                      <TxLink hash={t.hash} />
+                    </li>
+                  );
+                })}
               </ul>}
       </div>
       <div data-testid="agent-authority" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
@@ -467,4 +476,17 @@ export function Agent() {
       )}
     </div>
   );
+}
+
+/** Plain words for an agent memo: `regent1:<decision>|<kind>|<why>` or a log-head anchor. */
+function describeMemo(memo: string): { kind: string; why: string } {
+  if (!memo) return { kind: 'Tx', why: 'no memo' };
+  const head = /^regent1:head:(\d+):/.exec(memo);
+  if (head) return { kind: 'Anchor', why: `signed log head #${head[1]} written on chain` };
+  const m = /^regent1:([0-9a-f]{64})\|([a-z]+)\|(.*)$/.exec(memo);
+  if (m) {
+    const kinds: Record<string, string> = { pay: 'Pay', lab: 'Test', vote: 'Vote', stake: 'Stake', claim: 'Claim', restake: 'Restake', approve: 'Approve' };
+    return { kind: kinds[m[2]!] ?? m[2]!, why: `${m[3]} · decision ${m[1]!.slice(0, 10)}…` };
+  }
+  return { kind: 'Tx', why: memo.slice(0, 80) };
 }
