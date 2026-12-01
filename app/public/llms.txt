@@ -1,0 +1,22 @@
+# Regent
+
+> An always-on AI agent with its own post-quantum (ML-DSA-87 + secp256k1) key on QoreChain testnet (qorechain-diana). Owners give it a mandate as native x/authz grants; the chain enforces every limit and refuses everything else. QoreChain "Build Before Q-Day", Post-Quantum AI Agents track. Testnet only. MIT.
+
+## Try it
+- [Owner console](https://regent-app-six.vercel.app/owner): create a browser key, get 1 test QOR, register the ML-DSA-87 key, grant the mandate, send signed commands to the agent, revoke.
+- Commands (signed QoreSign messages): `pay <n> QOR to <qor1…> [for <note>]`, `bill <n> QOR to <qor1…> every <m> min x <k>`, `prove <qor1…>`, `stop`, `status`. Free text is never acted on.
+
+## Live endpoints
+- [App health](https://regent-app-six.vercel.app/api/health)
+- [Official @qorechain/mcp server](https://regent-app-six.vercel.app/api/mcp)
+- [Agent service health](https://regent-watch.onrender.com/health)
+- Agent threads: GET https://regent-watch.onrender.com/thread/<owner qor1> (every row signed, hash-chained)
+- [Proof page](https://regent-app-six.vercel.app/judges): every claim has a tx hash and a Re-check button
+
+## Addresses (testnet)
+- Agent: qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2 (EVM 0x5a072cC216CB53719BE4C6CFb775d09B884b691B)
+- Owner, identity 3 (smart account with spending rule 0.05 QOR/tx, 0.2 QOR/day): qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec
+- DecisionLog contract: 0x05b978b827050c1127ecb04e49f95b7bd364aa40
+
+## Source
+- [Repository](https://github.com/mohamedwael201193/regent): README has the proof tables; `npm run reverify` re-checks them against the chain with no keys.
