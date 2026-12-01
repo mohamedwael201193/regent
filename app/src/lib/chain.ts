@@ -90,8 +90,8 @@ export async function fetchAgentTxs(address: string, limit = 8): Promise<{ hash:
 }
 
 export interface SpendingRule {
-  dailyLimit: string;
-  perTxLimit: string;
+  dailyLimit: string | null;
+  perTxLimit: string | null;
   allowedDenoms: string[];
   enabled: boolean;
   allowedEvmCalls: string[];
@@ -101,7 +101,7 @@ export interface LinkedKey {
   scheme: string;
   pubkeyHex: string;
   permissions: string[];
-  expiryUnix: string;
+  expiryUnix: string | null;
   label: string;
   revoked: boolean;
 }
@@ -113,8 +113,9 @@ export async function fetchSpendingRules(address: string): Promise<SpendingRule[
   };
   if (!Array.isArray(data.rules)) throw new Error('spending rules unreadable');
   return data.rules.map((r) => ({
-    dailyLimit: String(r.daily_limit ?? '0'),
-    perTxLimit: String(r.per_tx_limit ?? '0'),
+    // A field the chain did not return is unknown, never zero.
+    dailyLimit: r.daily_limit === undefined ? null : String(r.daily_limit),
+    perTxLimit: r.per_tx_limit === undefined ? null : String(r.per_tx_limit),
     allowedDenoms: r.allowed_denoms ?? [],
     enabled: Boolean(r.enabled),
     allowedEvmCalls: r.allowed_evm_calls ?? [],
@@ -131,7 +132,7 @@ export async function fetchLinkedKeys(address: string): Promise<LinkedKey[]> {
     scheme: String(a.scheme ?? ''),
     pubkeyHex: String(a.pubkey_hex ?? ''),
     permissions: a.permissions ?? [],
-    expiryUnix: String(a.expiry_unix ?? '0'),
+    expiryUnix: a.expiry_unix === undefined ? null : String(a.expiry_unix),
     label: String(a.label ?? ''),
     revoked: Boolean(a.revoked),
   }));

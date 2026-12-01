@@ -64,6 +64,7 @@ export function Agent() {
   const [chainTxs, setChainTxs] = useState<{ hash: string; code: number; height: string; memo: string }[] | null>(null);
   const [rules, setRules] = useState<SpendingRule[] | null>(null);
   const [keys, setKeys] = useState<LinkedKey[] | null>(null);
+  const [authorityFailed, setAuthorityFailed] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [verifiedSoFar, setVerifiedSoFar] = useState(0);
 
@@ -134,12 +135,12 @@ export function Agent() {
   useEffect(() => {
     let live = true;
     void (async () => {
-      try {
-        const [r, k] = await Promise.all([fetchSpendingRules(OWNER), fetchLinkedKeys(OWNER)]);
-        if (live) { setRules(r); setKeys(k); }
-      } catch {
-        if (live) { setRules([]); setKeys([]); }
-      }
+      const [r, k] = await Promise.allSettled([fetchSpendingRules(OWNER), fetchLinkedKeys(OWNER)]);
+      if (!live) return;
+      const failed = r.status === 'rejected' || k.status === 'rejected';
+      setAuthorityFailed(failed);
+      setRules(r.status === 'fulfilled' ? r.value : null);
+      setKeys(k.status === 'fulfilled' ? k.value : null);
     })();
     return () => { live = false; };
   }, []);
@@ -271,19 +272,21 @@ export function Agent() {
         <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
           The authority the chain enforces — the owner&rsquo;s spending rule and the keys linked to it, read from the abstract-account module on this visit.
         </div>
-        {rules === null || keys === null
-          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Chain read unavailable right now.</div>
+        {authorityFailed
+          ? <div style={{ fontSize: 13, color: '#b91c1c' }}>Chain read failed, not zero: this block could not read the abstract-account module, so nothing here is a reading of the account.</div>
+          : rules === null || keys === null
+          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Reading the chain…</div>
           : rules.length === 0 && keys.length === 0
-            ? <div style={{ fontSize: 13, color: '#6b7280' }}>Nothing readable for this account right now.</div>
+            ? <div style={{ fontSize: 13, color: '#6b7280' }}>The chain answered with no rule and no linked key for this account.</div>
             : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
                 {rules.map((r, i) => (
                   <li key={`r${i}`}>
-                    spending rule {r.enabled ? 'enabled' : 'disabled'}: {Number(r.perTxLimit) / 1e6} QOR per transaction, {Number(r.dailyLimit) / 1e6} QOR per day, denoms {r.allowedDenoms.join(', ') || 'none'}
+                    spending rule {r.enabled ? 'enabled' : 'disabled'}: {r.perTxLimit === null ? 'per-transaction limit unknown' : `${Number(r.perTxLimit) / 1e6} QOR per transaction`}, {r.dailyLimit === null ? 'daily limit unknown' : `${Number(r.dailyLimit) / 1e6} QOR per day`}, denoms {r.allowedDenoms.join(', ') || 'none'}
                   </li>
                 ))}
                 {keys.map((k, i) => (
                   <li key={`k${i}`}>
-                    linked key {k.scheme} {k.pubkeyHex.slice(0, 12)}… permissions {k.permissions.join(', ') || 'none'} · {k.revoked ? 'revoked' : `expires ${new Date(Number(k.expiryUnix) * 1000).toISOString().slice(0, 10)}`}{k.label ? ` · ${k.label}` : ''}
+                    linked key {k.scheme} {k.pubkeyHex.slice(0, 12)}… permissions {k.permissions.join(', ') || 'none'} · {k.revoked ? 'revoked' : k.expiryUnix === null ? 'expiry unknown' : `expires ${new Date(Number(k.expiryUnix) * 1000).toISOString().slice(0, 10)}`}{k.label ? ` · ${k.label}` : ''}
                   </li>
                 ))}
               </ul>}
