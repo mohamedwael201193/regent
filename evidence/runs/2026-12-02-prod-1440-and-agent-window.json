@@ -1,0 +1,13 @@
+{
+  "what": "Second public-flow run on production (1440 px browser, 2 Dec 2026 00:28-00:32 Cairo), plus the agent's own scoped EVM window. Hashes are taken from the agent's signed replies in the thread (evidence/tests/2026-12-02-owner-flow-1440-prod.txt).",
+  "recorded": "2026-12-02",
+  "owner": "qor1klprfsczmvcly44cyu0y0plfwnynhg8yew3tsx",
+  "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "steps": [
+    { "step": "signed command pay 0.05 QOR for rent: paid through MsgExec", "hash": "33EE7B6D59B578C2A8EF1256898FAD5B5C125476A1550A9226C17DC90F8091D1", "code": 0 },
+    { "step": "signed command prove <stranger>: refused by the chain (allow-list)", "hash": "81B50E3FB5EED3F408CBBC43AA6477F2C468123C00ED64771261409FDE8A3F2D", "code": 4 },
+    { "step": "scheduled bill payment 1 of 3, no one in the loop", "hash": "AA1BBD43C6C37CCE018DA5BC6EA3C7B165AA3D48D80B4CE84006265B81B4F9DB", "code": 0 },
+    { "step": "after Panic revoke, bill payment 2 refused by the chain (no grant)", "hash": "3CF6CF994C91CF7D7DE3812A7D162CFC5F9BD5A27348C1CF69CF84C0C9FAE12F", "code": 2 },
+    { "step": "agent opens its own scoped EVM window: 110 txs, 1.85625 QOR, 3000 blocks, target DecisionLog only", "hash": "E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0", "code": 0 }
+  ]
+}
