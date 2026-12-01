@@ -38,6 +38,11 @@ export default defineConfig({
     // Vite forwards /api/rest to the testnet REST endpoint so the app can
     // be exercised before the serverless functions land.
     proxy: {
+      '/api/rpc': {
+        target: 'https://rpc-testnet.qore.host',
+        changeOrigin: true,
+        rewrite: () => '/',
+      },
       '/api/rest': {
         target: 'https://api-testnet.qore.host',
         changeOrigin: true,
