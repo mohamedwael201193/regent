@@ -346,6 +346,14 @@ export function createFakeContext(overrides: Partial<FakeState> = {}): {
     async getTx(hash: string) {
       return state.txs.find((t) => t.hash === hash.toUpperCase()) ?? null;
     },
+    signAgentMessage(text: string) {
+      return { signatureType: 'fake', text };
+    },
+    async sendLinkedKeySpend(_account: string, _to: string, amountUqor: bigint, memo: string) {
+      state.execCalls.push({ inner: [] as InnerMsg[], memo, gas: 400_000n });
+      const tx = fakeTx();
+      return { ...tx, executed: amountUqor <= 50_000n, ...(amountUqor > 50_000n ? { executionError: 'spending limit exceeded' } : {}) };
+    },
     async listAgentTxs(limit: number) {
       return state.txs.slice(-limit);
     },
