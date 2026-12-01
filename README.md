@@ -64,9 +64,22 @@ The identity 3 owner account is an abstract account with a spending rule (0.05 Q
 | Linked key pays 0.02 QOR from the owner account, inside the rule | code 0, executed | `63253F0364AF255DBB07640847046CEFB6E346FE97BDCFFDE9C16DA6E1EE1FA7` |
 | Linked key tries 0.06 QOR | code 0, **execution refused**: `per-tx limit 50000uqor exceeded (attempted 60000)` | `53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7` |
 
-`qore pq status` (official `@qorechain/qore-cli`) on the agent's payment and on the browser owner's grant reports `tier: pqc`, one ML-DSA-87 layer, `verified: true`: see `evidence/pq-status/2026-12-01.txt`. `npm run reverify` re-checks all ten transactions above, including the execution verdict.
+`qore pq status` (official `@qorechain/qore-cli`) on the agent's payment and on the browser owner's grant reports `tier: pqc`, one ML-DSA-87 layer, `verified: true`: see `evidence/pq-status/2026-12-01.txt`. `npm run reverify` re-checks all ten transactions above, including the execution verdict, plus a second production run and the agent's scoped window (`evidence/runs/`).
 
 ---
+
+## Track requirements, one by one
+
+Post-Quantum AI Agents asks for "an autonomous agent with spending and access limits enforced on chain", with four main requirements. Each row is the current agent (identity 3, `qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2`) on `qorechain-diana`.
+
+| Requirement | How Regent meets it | Proof on chain |
+|---|---|---|
+| Autonomous agent | `regent-watch` runs every 15 s with no human in the loop: it executes owner-signed commands, pays scheduled bills and the daily smart-account allowance, and stops a bill when the chain refuses it | bill 1 paid `4DE31D08…E1B5E5`; after revoke, bill 2 refused (code 2) `9519A3C6…CEFB9E00` |
+| Scoped EVM window, with transaction, value, duration and target limits | The agent's own window (`MsgOpenEVMWindow`): 110 transactions at most, 1.856 QOR value cap, 3,000 blocks, one allowed target, the DecisionLog contract. 87 log anchors ran inside it; a transfer to another address was refused by the node at broadcast (`the window does not list 0xf418…d039 as an allowed recipient`) | open `E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0` (block 11107132); anchors in `evidence/decision-log.json` |
+| Transaction, value, duration and target limits on spending | Native `x/authz` grants from each owner: `SendAuthorization` with a spend cap and an allow-list of payees, an expiry on every grant | grant `60389A42…`; payment to a stranger refused (code 4) `D5207CCC…` |
+| Smart-account spending rules | The owner is an abstract account with a rule of 0.05 QOR per transaction and 0.2 QOR per day; the agent's linked key pays through `MsgExecuteCosmos` | inside the rule `63253F03…EE1FA7`; 0.06 QOR refused, `per-tx limit 50000uqor exceeded` `53B728F1…C358F7` |
+| Authenticated messaging | Owners sign commands in the browser with QoreSign (secp256k1 + ML-DSA-87). The agent checks each one against the owner's key on chain before acting and signs every reply with its own ML-DSA-87 key; anyone can press Verify | live threads at https://regent-watch.onrender.com/clients; the owner's key registration `D08F7DB1…` |
+| Post-quantum transactions | Grants, payments, revokes and refusals are hybrid secp256k1 + ML-DSA-87 transactions | `qore pq status` reports `tier: pqc`, `verified: true` (`evidence/pq-status/2026-12-01.txt`) |
 
 ## The problem
 
@@ -246,15 +259,12 @@ Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `
 | Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,667 gas used, and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
 | Memos | The 256-character memo carries the decision hash for actions and the head hash for anchors, so the explorer alone links an action to its reasoning |
 
-How the rules are enforced: by the chain's native `x/authz` grants plus one scoped EVM window. Regent deploys no smart-account contract on the testnet, so the enforcement lives in the chain modules, not in code we wrote and deployed.
+How the rules are enforced: by chain modules, not by Regent's code. Spending runs through native `x/authz` grants and the abstract-account spending rule; the agent's EVM activity runs through its own scoped EVM window. The only contract Regent deployed is DecisionLog (`0x05b978b827050c1127ecb04e49f95b7bd364aa40`), a write-only record of decision hashes that holds no funds and grants no permissions.
 
-Track mapping, with the real transactions:
+The current mapping, with transactions, is the table "Track requirements, one by one" near the top. Earlier evidence, kept as history:
 
-- **Scoped EVM window.** Identity 2's owner opened a window at block 10999335, expiring at block 11016615 (17,280 blocks, about seven hours), limited to 3 EVM transactions and 1 QOR in total, native transfers only, one allowed recipient (Rent): `EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49`, code 0. An EVM transfer of 0.01 QOR to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`, and the window record then showed 1 of 3 transactions used and 15,355 of 1,000,000 uqor spent. An earlier window (blocks 10997551 to 10997851, tx `3844339BE0F9F7DD49B97BAA11533C066A26E6DB435020CC41FC940D2EE19000`, transfer `0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d`) is kept as history. Windows expire, so the opening transactions and the in-window transfers are the proof. During the earlier window an EVM transfer to a stranger was a live attempt, and the node refused it at admission (a refused EVM broadcast has no transaction hash). The node's reply, saved as received: `failed to broadcast transaction: the EVM authorisation window for qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4 does not admit this transaction: the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient: EVM authorisation window exhausted`. The Judges page reads the window record from the chain.
-- **Spending rules.** Native x/authz grants with a spend cap, an allow-list of targets and an expiry on each, listed in the proof tables above.
-- **Authenticated messaging.** The owner key, run by the testnet operator (the owner did not sign personally), signed two statements of the agent's limits in the QoreSign `qorechain-msg-v1` format with ML-DSA-87 (`evidence/messages/owner-commands.json`). Anyone can verify them against the key the chain holds for the owner, and the Judges page does it in the browser, including a changed-text check that is refused. These statements restate limits already on chain and carry no new approval. A second thread (`evidence/messages/thread.jsonl`) carries the owner-to-agent and agent-to-owner exchange: nine signed lines (thread, from, to, seq, prev, issuedAt, body), each message carrying the hash of the one before it so an edited or removed message breaks the chain at the next one. Both sides are signed by team accounts on chain — the owner account and the agent identity account — through the team CLI; they are account signatures, not an autonomous agent reply. `/api/messages` verifies every message against the signer's registered ML-DSA-87 key, and `/agent` shows the verdicts.
-
-No contract is deployed, and none is needed.
+- **Identity 2's owner window.** Opened at block 10999335 with 3 EVM transactions, 1 QOR in total, native transfers only and one allowed recipient (Rent): `EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49`. An EVM transfer to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`. A transfer to a stranger was refused at admission: `the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient`.
+- **Team-signed message thread.** Before browser signing existed, the owner and agent accounts signed a nine-line thread through the team CLI (`evidence/messages/thread.jsonl`) and two owner statements (`evidence/messages/owner-commands.json`). `/api/messages` still verifies them against the registered ML-DSA-87 keys. The live, autonomous thread is the one in "Try it in three minutes".
 
 ### Message encoding detail
 
@@ -309,7 +319,7 @@ npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs and spend ledger (75 checks)
+npm run reverify            # log hash chain, claims, public-flow runs and spend ledger (76 checks)
 ```
 
 ### Run the app
