@@ -1,0 +1,69 @@
+$ npx @qorechain/qore-cli pq status EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4
+network: testnet
+kind: transaction
+address_status: -
+transaction_status:
+  hash: EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4
+  height: 11111317
+  tier: pqc
+  tier_description: Hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature.
+  pqc_layer_count: 1
+  has_exactly_one_pqc_layer: true
+  signer: qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2
+  signer_source: public_key
+  verification:
+    checked: true
+    verified: true
+    sign_bytes_version: v2
+    reason: -
+notes: (none)
+
+$ npx @qorechain/qore-cli pq status 60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C841CE43
+network: testnet
+kind: transaction
+address_status: -
+transaction_status:
+  hash: 60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C841CE43
+  height: 11111301
+  tier: pqc
+  tier_description: Hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature.
+  pqc_layer_count: 1
+  has_exactly_one_pqc_layer: true
+  signer: qor1m6dlrjm3mhfxchdeuwzjmernj20u0k49pz2u2h
+  signer_source: public_key
+  verification:
+    checked: true
+    verified: true
+    sign_bytes_version: v2
+    reason: -
+notes: (none)
+
+$ npx @qorechain/qore-cli pq status qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2
+network: testnet
+kind: address
+address_status:
+  address:
+    bech32: qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2
+    hex: 0x5a072cC216CB53719BE4C6CFb775d09B884b691B
+  registered: true
+  algorithm: ML-DSA-87
+  algorithm_id: 1
+  key_type: hybrid
+  possession_proven: true
+  evm_window:
+    found: true
+    live: false
+    opened_height: 11107132
+    expiry_height: 11110132
+    max_txs: 110
+    used_txs: 87
+    remaining_txs: 23
+    remaining_blocks: 0
+    max_value_uqor: 1856250000000000000
+    used_value_uqor: 1468125
+    remaining_value_uqor: 1856249999998531875
+    native_only: false
+    allowed_targets: 0x05b978b827050c1127ecb04e49f95b7bd364aa40
+transaction_status: -
+notes:
+  - On testnet the EVM precompile 0x...0A02 also returns the key status to contracts.
