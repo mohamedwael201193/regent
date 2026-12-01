@@ -52,7 +52,7 @@ import { buildMetaMaskExecuteCosmos, fetchAuthNonce } from '@qorechain/sdk';
 import { signMessage as qoresignMessage } from '@qorechain/qoresign';
 import { privateKeyToAccount } from 'viem/accounts';
 import { createPublicClient, createWalletClient, defineChain, encodeFunctionData, http, parseAbi } from 'viem';
-import { fetchEvmWindow, openEvmWindowMsg } from '@qorechain/sdk';
+import { fetchEvmWindow, fetchKemKey, msg as sdkMsg, openEvmWindowMsg } from '@qorechain/sdk';
 import { formatQor, minFee, parseQor } from './amounts.js';
 import type {
   DecisionEntry,
@@ -256,6 +256,15 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
     process.env.REGENT_AGENT_KEYSTORE ?? join(homeDir, 'agent.keystore.json'),
     agentPassphrase,
   );
+  // Sealed commands: an ML-KEM-1024 key derived from the agent's own wallet key.
+  let kemPair: Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }> | null = null;
+  const getKem = (): Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }> =>
+    (kemPair ??= (async () => {
+      const S = (await import(new URL('../../lab/sealed.mjs', import.meta.url).href)) as {
+        deriveKemKeypair: (secret: Uint8Array, label: string) => Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }>;
+      };
+      return S.deriveKemKeypair(Uint8Array.from(Buffer.from(agentAccount.privateKey.replace(/^0x/, ''), 'hex')), 'regent-agent-kem-v1');
+    })());
   const policy = await loadPolicy();
   if (policy.agent && policy.agent !== agentAccount.cosmos) {
     throw new Error(
@@ -809,6 +818,20 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
         classicalKey: { type: 'eth_secp256k1', privateKey: hex(agentAccount.privateKey), publicKey: hex(agentAccount.publicKey) },
         pqKey: { secretKey: agentAccount.pqc.secretKey },
       });
+    },
+
+    agentKem: getKem,
+
+    async ensureKemKey() {
+      const kp = await getKem();
+      const cur = await fetchKemKey({ rest: env.restUrl, address: agentAccount.cosmos });
+      if (cur.found && cur.key && Buffer.from(cur.key.publicKey).equals(Buffer.from(kp.publicKey))) {
+        return { status: 'present' as const, height: cur.key.registeredHeight.toString() };
+      }
+      const m = sdkMsg.pqc.registerKemKey({ sender: agentAccount.cosmos, algorithmId: 2, publicKey: kp.publicKey });
+      const r = await sendTx(chain, agentAccount, [m as never], { gas: 600_000n, memo: 'regent: publish the agent ML-KEM-1024 key for sealed owner commands' });
+      if (!r.hash || r.code !== 0) return { status: 'failed' as const, hash: r.hash, code: r.code, error: String(r.error ?? r.rawLog ?? '').slice(0, 200) };
+      return { status: 'registered' as const, hash: r.hash, code: r.code, height: r.height ? String(r.height) : null };
     },
 
     async keepAnchorWindow({ decisionLog, maxPerTick }) {

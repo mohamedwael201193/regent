@@ -18,6 +18,14 @@ export const EVM_URL = 'https://evm-testnet.qore.host';
 
 export type VoteOption = 'yes' | 'no' | 'abstain' | 'no_with_veto';
 export type RunMode = 'interactive' | 'scheduled' | 'daemon';
+export interface KemKeyStatus {
+  status: 'present' | 'registered' | 'failed';
+  height?: string | null;
+  hash?: string;
+  code?: number;
+  error?: string;
+}
+
 export interface WindowKeeperResult {
   pending: number;
   anchored: Array<{ seq: number; tx: string; ok: boolean }>;
@@ -302,6 +310,16 @@ export interface RegentContext {
    * is live or it has too few txs left. Optional: test contexts omit it.
    */
   keepAnchorWindow?(opts: { decisionLog: string; maxPerTick: number }): Promise<WindowKeeperResult>;
+  /**
+   * Sealed commands: the agent's ML-KEM-1024 key pair, derived from its own
+   * wallet key (deterministic, nothing extra stored). Optional.
+   */
+  agentKem?(): Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }>;
+  /**
+   * Publish the agent's ML-KEM-1024 key on chain (x/pqc MsgRegisterKEMKey,
+   * hybrid-signed) when the chain does not already hold exactly this key.
+   */
+  ensureKemKey?(): Promise<KemKeyStatus>;
   getTx(hash: string): Promise<TxData | null>;
   listAgentTxs(limit: number): Promise<TxData[]>;
   classifyProposal(p: ProposalDetail): Promise<{ category: string; auto: boolean }>;

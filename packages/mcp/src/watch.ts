@@ -232,6 +232,7 @@ export async function runWatch(ctx: RegentContext): Promise<never> {
   stderr.write('[regent watch] rules daemon started (chain qorechain-diana)\n');
   let nextRules = 0;
   let nextWindow = Date.now() + 60_000;
+  let nextKem = Date.now() + 20_000;
   for (;;) {
     try {
       await clientTick(ctx);
@@ -255,6 +256,18 @@ export async function runWatch(ctx: RegentContext): Promise<never> {
         } catch (err) {
           stderr.write(`[regent watch] linked-key lane failed: ${err instanceof Error ? err.message : String(err)}\n`);
         }
+      }
+    }
+    // Sealed commands: keep the agent's ML-KEM-1024 key published on chain.
+    if (Date.now() >= nextKem && ctx.ensureKemKey) {
+      nextKem = Date.now() + 6 * 3600_000;
+      try {
+        const k = await ctx.ensureKemKey();
+        stderr.write(`[regent watch] ML-KEM-1024 key: ${k.status}${k.hash ? ` tx ${k.hash} code ${k.code}` : ''}${k.height ? ` height ${k.height}` : ''}${k.error ? ` (${k.error})` : ''}\n`);
+        if (k.status === 'failed') nextKem = Date.now() + 10 * 60_000;
+      } catch (err) {
+        nextKem = Date.now() + 10 * 60_000;
+        stderr.write(`[regent watch] ML-KEM-1024 key check failed: ${err instanceof Error ? err.message : String(err)}\n`);
       }
     }
     if (Date.now() >= nextWindow && process.env.REGENT_WINDOW_KEEPER !== 'off' && ctx.keepAnchorWindow) {
