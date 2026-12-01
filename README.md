@@ -8,6 +8,10 @@ Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: Qore
 
 ![Regent](app/public/cover.png)
 
+[![Demo film: one real run on QoreChain testnet, 2:17](media/regent-demo-poster.jpg)](media/regent-demo.mp4)
+
+The film is one continuous run on production: a fresh browser makes a key, takes 1 test QOR, registers an ML-DSA-87 key, grants the mandate, then talks to Regent. It pays rent, the chain refuses a payment to a stranger (code 4), Regent ignores a prompt injection, a bill starts, the owner revokes everything, and the next bill is refused by the chain (code 2). Waits are sped up and captioned; every hash on screen is on chain.
+
 | | |
 |---|---|
 | Live app | https://regent-app-six.vercel.app |
@@ -15,7 +19,7 @@ Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: Qore
 | Always-on agent (health, public threads) | https://regent-watch.onrender.com/health · https://regent-watch.onrender.com/clients |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
 | Proof feed (recorded proofs; the Judges page re-checks each hash against the chain) | https://regent-monitor-api.onrender.com/feed |
-| Demo video (up to 3 minutes) | Owner recording; the link is added at submission |
+| Demo film (2:17, one real run on testnet, narrated) | [media/regent-demo.mp4](media/regent-demo.mp4) |
 | License | MIT, see `LICENSE` |
 
 ---
