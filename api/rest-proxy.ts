@@ -62,6 +62,10 @@ function json(res: any, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+/** Per-account state that changes with the owner's own transactions. */
+const ACCOUNT_STATE =
+  /^\/(cosmos\/(auth\/v1beta1\/accounts|bank\/v1beta1\/(balances|spendable_balances)|authz\/v1beta1\/grants)|qorechain\/(pqc\/v1\/account|abstractaccount\/v1))(\/|\?|$)/;
+
 export default async function handler(req: any, res: any): Promise<void> {
   const method = String(req.method ?? 'GET').toUpperCase();
   if (method === 'OPTIONS') {
@@ -145,9 +149,14 @@ export default async function handler(req: any, res: any): Promise<void> {
     return;
   }
   // Cache: lists are fresh for 5 s; a finalized /txs/{hash} (tx_response.code
-  // present) is immutable for an hour.
+  // present) is immutable for an hour. Account state an owner just changed
+  // (sequence, balance, PQ key, grants, linked keys) and any error answer
+  // (e.g. a tx not indexed yet) are never cached: a stale sequence makes the
+  // next signature fail, a stale 404 hides a tx that just landed.
   let cache = 's-maxage=5, stale-while-revalidate=30';
-  if (/^\/cosmos\/tx\/v1beta1\/txs\/[0-9a-fA-F]{64}$/.test(path)) {
+  if (upstreamRes.status !== 200 || ACCOUNT_STATE.test(path)) {
+    cache = 'no-store';
+  } else if (/^\/cosmos\/tx\/v1beta1\/txs\/[0-9a-fA-F]{64}$/.test(path)) {
     try {
       const parsed = JSON.parse(text) as { tx_response?: { code?: unknown } };
       if (parsed.tx_response && typeof parsed.tx_response.code === 'number') {

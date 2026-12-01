@@ -117,6 +117,17 @@ describe('rest handler guards (no network)', () => {
     expect(s.headers['access-control-allow-origin']).toBe('*');
     expect(s.headers['cache-control']).toContain('s-maxage=5');
   }, 30_000);
+
+  it('never caches account state an owner just changed', async () => {
+    const s = stubRes();
+    const addr = 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec';
+    await restHandler(
+      { method: 'GET', url: `/api/rest/cosmos/auth/v1beta1/accounts/${addr}`, query: { path: ['cosmos', 'auth', 'v1beta1', 'accounts', addr] } },
+      s.res,
+    );
+    expect(s.statusCode).toBe(200);
+    expect(s.headers['cache-control']).toBe('no-store');
+  }, 30_000);
 });
 
 describe('rpc allow-list', () => {
