@@ -223,10 +223,15 @@ export async function grantHealth(ctx: RegentContext): Promise<string[]> {
 /** The always-on loop. Runs until the process is stopped.
  *  Every 15 s: client threads (signed owner commands) and due bills.
  *  Every ~2 min: the rules pass above, plus the daily linked-key lane. */
+/** The DecisionLog contract the agent anchors its log hashes in (testnet). */
+export const DECISION_LOG = '0x05b978b827050c1127ecb04e49f95b7bd364aa40';
+const TEN_MIN_KEEPER = 10 * 60_000;
+
 export async function runWatch(ctx: RegentContext): Promise<never> {
   const state = newWatchState();
   stderr.write('[regent watch] rules daemon started (chain qorechain-diana)\n');
   let nextRules = 0;
+  let nextWindow = Date.now() + 60_000;
   for (;;) {
     try {
       await clientTick(ctx);
@@ -250,6 +255,19 @@ export async function runWatch(ctx: RegentContext): Promise<never> {
         } catch (err) {
           stderr.write(`[regent watch] linked-key lane failed: ${err instanceof Error ? err.message : String(err)}\n`);
         }
+      }
+    }
+    if (Date.now() >= nextWindow && process.env.REGENT_WINDOW_KEEPER !== 'off' && ctx.keepAnchorWindow) {
+      nextWindow = Date.now() + jitter(TEN_MIN_KEEPER);
+      try {
+        // Never spend the float the agent needs for owners' payments and bills.
+        if ((await ctx.agentFloat()) < parseQor('2')) throw new Error('agent float under 2 QOR, anchoring skipped');
+        const res = await ctx.keepAnchorWindow({ decisionLog: process.env.REGENT_DECISION_LOG ?? DECISION_LOG, maxPerTick: 20 });
+        if (res.opened || res.anchored.length > 0 || res.note) {
+          stderr.write(`[regent watch] window keeper: opened ${res.opened ? `${res.opened.hash} code ${res.opened.code}` : 'no'}, anchored ${res.anchored.length} of ${res.pending}${res.note ? `, ${res.note}` : ''}\n`);
+        }
+      } catch (err) {
+        stderr.write(`[regent watch] window keeper failed: ${err instanceof Error ? err.message : String(err)}\n`);
       }
     }
     await new Promise((r) => setTimeout(r, 15_000));
