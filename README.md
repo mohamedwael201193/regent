@@ -20,6 +20,7 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
 | Proof feed (recorded proofs; the Judges page re-checks each hash against the chain) | https://regent-monitor-api.onrender.com/feed |
 | Demo film (2:17, one real run on testnet, narrated) | [media/regent-demo.mp4](media/regent-demo.mp4) |
+| Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
 
 ---
@@ -279,6 +280,15 @@ No contract is deployed, and none is needed.
 
 ---
 
+## Honest limits
+
+- **One always-on host.** The agent runs as one Render service with one persistent disk. If it is down, bills wait and nothing is paid. Nothing unsafe can happen either, because every limit lives in the grants, not in the host.
+- **The hard limits are the chain's; two soft ones are Regent's.** The allow-list, the spend cap, the expiry and the linked key's spending rule are enforced by QoreChain. The 1 QOR per-command soft limit and the prompt-injection check are Regent's own policy, so it asks first. If they failed, the chain limits would still hold.
+- **A fixed command grammar in the owner thread.** Owner messages are matched against five commands (pay, bill, prove, stop, status). Free text never becomes a payment. Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
+- **The browser key is an in-app testnet wallet.** QoreX refuses authz-grant, window and authenticator messages from websites, so /owner makes its own hybrid key, encrypted in the browser with your passphrase. Testnet only.
+- **Not everything is post-quantum.** EVM window calls and DecisionLog anchors are EVM transactions signed with secp256k1. The key linked to the smart account is secp256k1, because that is what the module links. Grants, payments, revokes and thread messages carry the ML-DSA-87 layer (see `qore pq status` above).
+- **The drip is bounded.** 1 test QOR once per address, at most 40 a day. If it runs dry, use the official faucet.
+
 ## Run it
 
 Requirements: Node 20.
@@ -350,6 +360,6 @@ Point any MCP client at `node packages/mcp/dist/cli.js serve`. Keystores and pas
 - The CosmJS, viem, React, Vite, Vitest, TanStack, Framer Motion and Lenis maintainers.
 - Rasmus Andersson (Inter) and JetBrains (JetBrains Mono), both under the SIL Open Font License.
 
-Regent was built with AI coding agents working under DEVMO's direction. Each change was reviewed by a separate reviewing agent before it was published, and DEVMO owns the result.
+Regent was built with AI coding agents working under DEVMO's direction (details in [AI_USAGE.md](AI_USAGE.md)). Each change was reviewed by a separate reviewing agent before it was published, and DEVMO owns the result.
 
 Built by DEVMO. Released under the MIT License.
