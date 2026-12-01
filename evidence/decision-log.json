@@ -10,13 +10,13 @@
   ],
   "scopedWindow": {
     "maxTxs": 110,
-    "usedTxs": 77,
-    "note": "The scoped window allows 110 txs at most; 77 are used by the anchors listed. New anchors need either the 33 remaining txs or a fresh window."
+    "usedTxs": 87,
+    "note": "The scoped window allows 110 txs at most; 87 are used by the anchors listed, 23 remain, and the window expires about 11110132. Entries newer than seq 86 are not anchored unless a later run adds them; the app says so."
   },
-  "source": "The 77 entries of the public agent log (regent-watch /evidence/log/regent-log.jsonl, seq 0 to 76, taken 1 Dec 2026 about 22:30 Cairo). Every hash was read from that file; the chain links (prev) were checked first.",
+  "source": "The 87 entries of the public agent log (regent-watch /evidence/log/regent-log.jsonl, seq 0 to 86). Entries 0 to 76 were taken 1 Dec 2026 about 22:30 Cairo and entries 77 to 86 at 22:59 Cairo. Every hash was read from that file; the chain links (prev) were checked first.",
   "onChainCheck": {
-    "count": 77,
-    "matchingPublicHashes": 77
+    "count": 87,
+    "matchingPublicHashes": 87
   },
   "anchors": [
     {
@@ -480,6 +480,66 @@
       "tx": "0x52741a42914b777a95b2e620cba409acce970e8adbd73694d6de71c859899910",
       "status": "success",
       "block": "11107216"
+    },
+    {
+      "seq": 77,
+      "tx": "0xa75184f4f59c132b3be41fdfbaa42c26b6f123eb8f6adbf08db4db21c8e8d24b",
+      "status": "success",
+      "block": "11108307"
+    },
+    {
+      "seq": 78,
+      "tx": "0xc20ee321955b1267869a993b3f1e37e31f5ae7358c6217860bd5803012d5c85f",
+      "status": "success",
+      "block": "11108308"
+    },
+    {
+      "seq": 79,
+      "tx": "0x197bb6c6e545e8bc5025c0b0dd4a6de694e431700e5290f02d1e72d9016d8208",
+      "status": "success",
+      "block": "11108309"
+    },
+    {
+      "seq": 80,
+      "tx": "0xd00b61b2c56c6e3edeeac0651393193754db0b01ebf8fbc786df7ce59146d730",
+      "status": "success",
+      "block": "11108311"
+    },
+    {
+      "seq": 81,
+      "tx": "0xc26a6e2be0f2a84813f4c9d69b873780797d9ca4c5e700cafd8d463b62333b0e",
+      "status": "success",
+      "block": "11108313"
+    },
+    {
+      "seq": 82,
+      "tx": "0x3767d99d646ab482cb84ddefa1e7ad7f7156544267c148e9e9b8ba97dedd1696",
+      "status": "success",
+      "block": "11108315"
+    },
+    {
+      "seq": 83,
+      "tx": "0xd8e79cba9f4d18d725a202d68cb714d2edf94867884ca46ed8ee24f9a77b144e",
+      "status": "success",
+      "block": "11108317"
+    },
+    {
+      "seq": 84,
+      "tx": "0xce6d2f55d80ca32c20008e2c2dead40fdc4e0ac038498d00837e762e13b77c9b",
+      "status": "success",
+      "block": "11108320"
+    },
+    {
+      "seq": 85,
+      "tx": "0x264a0831a71bb54ff15cfa7e95ca63de24cf60b7755734962b1f7e2b31b1b35c",
+      "status": "success",
+      "block": "11108322"
+    },
+    {
+      "seq": 86,
+      "tx": "0x3d90677c9bd315fe92f8a3e070fbe3c3846a46ef3c7ccc231889e6dcaff3d9b8",
+      "status": "success",
+      "block": "11108326"
     }
   ],
   "refusalOutsideScope": {

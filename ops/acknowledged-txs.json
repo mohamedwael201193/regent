@@ -484,6 +484,56 @@
       "hash": "AD997975A31DCE4C29F3DF137A790246139589A28F169A2BEE851A5D1D4D518A",
       "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
       "height": "11106869"
+    },
+    {
+      "hash": "6272D7D9A9B74FEF011F1B67925A631DBEC47FA65C3E6DBE038AB2609D189D9E",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108326"
+    },
+    {
+      "hash": "E6FE7132EE74AD441EC93D5065D2731AC90D83D27AEA6E976E94DF548E151FBB",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108322"
+    },
+    {
+      "hash": "0A8DD3A2438F06DA74A2543E2DEA663EBA02A3C992A112829038C75FE1D4CD6E",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108320"
+    },
+    {
+      "hash": "67E301D550037BBED8B15074D7101B7B8745417286044B51FE3301B3036B0F37",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108317"
+    },
+    {
+      "hash": "88B59356EB172F0BDF3F7B5B063AF14BE95D109856C5426EA00F952EC2326704",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108315"
+    },
+    {
+      "hash": "282C0264BBDA2CDF91586C295EFCC18F964EC51C26CC00F16F1C5919A3798C86",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108313"
+    },
+    {
+      "hash": "F1024A16BAADE193B49DE3C2136EFF97007458DB8CE6D831FC0B7D4326BEE03E",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108311"
+    },
+    {
+      "hash": "B207A9F95F04DA3510F320CAEF96050C3BE2967E2CF62C43EE7655420B996125",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108309"
+    },
+    {
+      "hash": "3926320A1E4A09A6A9AFD3C475FB667B9E8BB311E05B98535B18D8A98890D1F6",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108308"
+    },
+    {
+      "hash": "71E9CE877507FABAA92B59DC12EA953314B0CAE39E4F0214350227D7292AE5B8",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11108307"
     }
   ],
   "note": "Tx hashes the detector is allowed to skip (registration txs, P20 drill tx), each with a reason."
