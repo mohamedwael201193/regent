@@ -124,14 +124,14 @@ export async function fetchSpendingRules(address: string): Promise<SpendingRule[
 /** Keys linked to the owner account, with the permissions the chain will honour. */
 export async function fetchLinkedKeys(address: string): Promise<LinkedKey[]> {
   const data = (await restJson(`/qorechain/abstractaccount/v1/accounts/${address}/authenticators`)) as {
-    authenticators?: { scheme?: string; pubkey?: string; permissions?: string[]; expiry?: string; label?: string; revoked?: boolean }[];
+    authenticators?: { scheme?: string; pubkey_hex?: string; permissions?: string[]; expiry_unix?: string; label?: string; revoked?: boolean }[];
   };
   if (!Array.isArray(data.authenticators)) throw new Error('linked keys unreadable');
   return data.authenticators.map((a) => ({
     scheme: String(a.scheme ?? ''),
-    pubkeyHex: String(a.pubkey ?? ''),
+    pubkeyHex: String(a.pubkey_hex ?? ''),
     permissions: a.permissions ?? [],
-    expiryUnix: String(a.expiry ?? '0'),
+    expiryUnix: String(a.expiry_unix ?? '0'),
     label: String(a.label ?? ''),
     revoked: Boolean(a.revoked),
   }));

@@ -24,6 +24,8 @@ const ALLOW_PREFIXES = [
   '/cosmos/gov/v1/params/',
   '/cosmos/staking/v1beta1/validators',
   '/cosmos/staking/v1beta1/delegations/',
+  '/qorechain/abstractaccount/v1/accounts/',
+
   '/cosmos/staking/v1beta1/pool',
   '/cosmos/distribution/v1beta1/delegators/',
   '/cosmos/feegrant/v1beta1/allowances/',
