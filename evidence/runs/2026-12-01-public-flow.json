@@ -1,0 +1,18 @@
+{
+  "what": "One run of the public owner flow on https://regent-app-six.vercel.app at 390 px (fresh browser key), plus the identity 3 smart-account lane run by regent-watch.",
+  "recorded": "2026-12-01T22:12:12Z",
+  "owner": "qor1m6dlrjm3mhfxchdeuwzjmernj20u0k49pz2u2h",
+  "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "steps": [
+    { "step": "drip: 1 test QOR to the new key", "hash": "DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5", "code": 0 },
+    { "step": "owner registers ML-DSA-87 key (browser)", "hash": "D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE6956A33CE", "code": 0 },
+    { "step": "owner grants the mandate, 4 grants (browser)", "hash": "60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C841CE43", "code": 0 },
+    { "step": "signed command pay 0.05 QOR: agent MsgExec", "hash": "EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4", "code": 0 },
+    { "step": "signed command prove <stranger>: chain refuses", "hash": "D5207CCCBE2A21EC07D6146D91E2C58DD4A1FF445FA090892CEA323C35A78487", "code": 4 },
+    { "step": "scheduled bill 1 paid, no one in the loop", "hash": "4DE31D083B5DD731682D8DCABDB1A5895AD92FEF242A6B56F3421E1CE0E1B5E5", "code": 0 },
+    { "step": "owner Panic: revoke all (browser)", "hash": "A0771588D8082D7D4AAE127C7B63AB011F8F4C482A421CD2427E579BBCC34DFB", "code": 0 },
+    { "step": "scheduled bill 2 after revoke: chain refuses, agent stops the bill", "hash": "9519A3C69C978A3B0352785AB277BE51F77FDC2F5409A2EB67F8D275CEFB9E00", "code": 2 },
+    { "step": "linked key pays the daily allowance from the owner smart account under its spending rule", "hash": "63253F0364AF255DBB07640847046CEFB6E346FE97BDCFFDE9C16DA6E1EE1FA7", "code": 0, "executionFailed": false },
+    { "step": "linked key tries 0.06 QOR over the 0.05 per-tx rule: execution refused inside a code-0 tx", "hash": "53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7", "code": 0, "executionFailed": true }
+  ]
+}

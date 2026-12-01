@@ -202,6 +202,22 @@ async function main() {
   }
   check('campaign', `campaign sample (${sample.length}/${campRows.length} rows, 0 leaks)`, campOk || opt.offlineOnly, `${campRows.length} rows total`);
 
+  // --- Public-flow runs (evidence/runs/*.json): code, and the smart-account execution verdict ---
+  const runsDir = join(root, 'evidence', 'runs');
+  if (existsSync(runsDir) && !opt.offlineOnly) {
+    for (const f of readdirSync(runsDir).filter((x) => x.endsWith('.json'))) {
+      const run = JSON.parse(readFileSync(join(runsDir, f), 'utf8'));
+      let bad = [];
+      for (const st of run.steps ?? []) {
+        const r = (await get(`/cosmos/tx/v1beta1/txs/${st.hash}`))?.tx_response;
+        const failedEv = (r?.events ?? []).some((e) => e.type === 'abstractaccount_execution_failed');
+        if (!r || Number(r.code) !== st.code || (st.executionFailed !== undefined && failedEv !== st.executionFailed)) bad.push(st.hash.slice(0, 8));
+        await sleep(400);
+      }
+      check(`run:${f}`, `public run ${f} (${(run.steps ?? []).length} txs match code and execution verdict)`, bad.length === 0, bad.length ? `mismatch ${bad.join(',')}` : '');
+    }
+  }
+
   // --- Spend ledger sums ---
   const spend = JSON.parse(readFileSync(join(root, 'evidence', 'spend.json'), 'utf8'));
   const total = (spend.ledger ?? []).reduce((s, e) => s + Number(e.qor ?? 0), 0);
