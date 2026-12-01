@@ -24,6 +24,31 @@
       "hash": "6D6A90A23476753C2DCCA00AD0448DCF0470842AA0B425D2764D9E662FE94BBB",
       "reason": "Heartbeat anchor of the temporary bootstrap watcher (identity 3 agent, run from the build sandbox before the regent-watch service existed). Its log is kept unchanged in evidence/log/identity-3-bootstrap/.",
       "height": "11014501"
+    },
+    {
+      "hash": "17E6102078684E4A75AD26FB83D263805DF12625BC3E0A87D16326EA9F2ADF41",
+      "reason": "Pay Rent 0.05 QOR through the owner grant (authz MsgExec). Run by the team from the lab script (packages/lab), signed with the identity 3 agent key, not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
+      "height": "11095294"
+    },
+    {
+      "hash": "E480D2D39947ADC7C72FBB8EF29EB71FBAE2232778D1C5D1C328A5C32ED045E5",
+      "reason": "Vote YES on proposal 63 through the owner grant (authz MsgExec). Run by the team from the lab script (packages/lab), signed with the identity 3 agent key, not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
+      "height": "11095296"
+    },
+    {
+      "hash": "1A0C8CF52A5CCA763067157605764C4DCB739F6F32346E51709C25B0683B3EBA",
+      "reason": "Open of the scoped EVM window (3 txs, 400 blocks). Run by the team from the lab script (packages/lab), signed with the identity 3 agent key, not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
+      "height": "11095758"
+    },
+    {
+      "hash": "9FE035268C0022D812BC40322241A48616578412D3BEDE01B6CBA9BA3F482043",
+      "reason": "EVM transaction that ran inside the scoped window opened by the identity 3 agent account (empty memo). Sent by the team from the lab script (packages/lab), not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
+      "height": "11095761"
+    },
+    {
+      "hash": "D21E1AB4CEA58ABF2D4060B0DFF82F0640021CDD8A714D905F4CC3375CB26975",
+      "reason": "Close of that scoped window. Run by the team from the lab script (packages/lab), signed with the identity 3 agent key, not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
+      "height": "11095768"
     }
   ],
   "note": "Tx hashes the detector is allowed to skip (registration txs, P20 drill tx), each with a reason."

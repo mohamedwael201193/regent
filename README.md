@@ -165,6 +165,13 @@ npm run reverify
 
 - `regent watch --rules` is a deterministic daemon. It flags new proposals, votes only for categories the policy marks automatic, anchors heartbeats and publishes the log.
 - A detector compares the agent's last 50 chain transactions with the signed log and raises any transaction that has no logged decision. Transactions that are not decisions, such as key registration, are listed with a reason in `ops/acknowledged-txs.json`.
+
+  Team-run transactions from the lab script, on Diana, all code 0, none of them a logged agent decision:
+  - pay Rent 0.05 QOR, block 11095294: `17E6102078684E4A75AD26FB83D263805DF12625BC3E0A87D16326EA9F2ADF41`
+  - vote YES on proposal 63, block 11095296: `E480D2D39947ADC7C72FBB8EF29EB71FBAE2232778D1C5D1C328A5C32ED045E5`
+  - scoped EVM window opened (3 txs, 400 blocks), block 11095758: `1A0C8CF52A5CCA763067157605764C4DCB739F6F32346E51709C25B0683B3EBA`
+  - EVM transaction that ran inside that window, block 11095761: `9FE035268C0022D812BC40322241A48616578412D3BEDE01B6CBA9BA3F482043`
+  - window closed, block 11095768: `D21E1AB4CEA58ABF2D4060B0DFF82F0640021CDD8A714D905F4CC3375CB26975`
 - `/api/health` runs six live checks: REST reachable with the right chain id, four grants valid for more than 48 hours, agent float above 1 QOR, last anchor under 8 hours old, log head under 12 hours old, and no unlogged agent transaction. At the time of writing (30 Nov 2026, checked against the live endpoint) all six pass.
 - The Lab page walks through five attacks as dry runs that show the verdict the grant rules give. The refusals the chain actually returned are the mined transactions in the proof tables above.
 
