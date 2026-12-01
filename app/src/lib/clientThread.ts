@@ -17,6 +17,8 @@ export interface ThreadRow {
   body: string;
   text: string;
   signature: unknown;
+  /** ML-KEM-1024 envelope when the body is "sealed ml-kem-1024 <sha256>". */
+  sealed?: string;
 }
 
 export const clientThreadId = (owner: string): string => `regent/client/${owner}`;
@@ -80,7 +82,22 @@ export function looksLikeCommand(body: string): boolean {
   );
 }
 
+/** The agent's ML-KEM-1024 key, read from the chain through the same-origin proxy. */
+export async function fetchAgentKemKey(agent: string, signal?: AbortSignal): Promise<{ publicKey: Uint8Array; height: string } | null> {
+  const r = await fetch(`/api/rest/qorechain/pqc/v1/kem/${agent}`, { signal });
+  if (!r.ok) throw new Error(`kem ${r.status}`);
+  const j = (await r.json()) as { found?: boolean; key?: { algorithm_id?: number; public_key?: string; registered_height?: string } | null };
+  if (!j.found || !j.key?.public_key || j.key.algorithm_id !== 2) return null;
+  const bin = atob(j.key.public_key);
+  const pk = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  if (pk.length !== 1568) return null;
+  return { publicKey: pk, height: j.key.registered_height ?? '' };
+}
+
 const REASONS: Record<string, string> = {
+  SealedHashMismatch: 'The sealed envelope does not match the hash you signed.',
+  SealedEnvelopeMalformed: 'The sealed envelope could not be read.',
+  SealedEnvelopeMissing: 'The message says it is sealed but carries no envelope.',
   BodyNotJson: 'The request was not readable.',
   AddressMalformed: 'That is not a valid qor1 address.',
   NotAddressedToRegent: 'The message is not addressed to this agent.',
