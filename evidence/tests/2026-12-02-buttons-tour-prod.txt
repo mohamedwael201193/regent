@@ -1,0 +1,38 @@
+Production c8c8784, 2 Dec 2026 ~01:25 Cairo. buttons.mjs (every button, console errors, explorer links) + tour (overflow)
+1440 / buttons=0 clicked=0 clickFail=0 recheckFails=0 consoleErrors=0
+1440 /agent buttons=7 clicked=7 clickFail=0 recheckFails=0 consoleErrors=0
+1440 /policy buttons=0 clicked=0 clickFail=0 recheckFails=0 consoleErrors=0
+1440 /lab buttons=6 clicked=6 clickFail=0 recheckFails=0 consoleErrors=0
+1440 /judges buttons=41 clicked=39 clickFail=0 recheckFails=0 consoleErrors=0
+explorer 200 https://explore.qore.network/tx/DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCD
+explorer 200 https://explore.qore.network/tx/D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE695
+explorer 200 https://explore.qore.network/tx/60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C8
+explorer 200 https://explore.qore.network/tx/EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E2
+explorer 200 https://explore.qore.network/tx/D5207CCCBE2A21EC07D6146D91E2C58DD4A1FF445FA090892CEA323C35
+exit 0
+390 / buttons=0 clicked=0 clickFail=0 recheckFails=0 consoleErrors=0
+390 /agent buttons=7 clicked=7 clickFail=0 recheckFails=0 consoleErrors=0
+390 /policy buttons=0 clicked=0 clickFail=0 recheckFails=0 consoleErrors=0
+390 /lab buttons=6 clicked=6 clickFail=0 recheckFails=0 consoleErrors=0
+390 /judges buttons=41 clicked=39 clickFail=0 recheckFails=0 consoleErrors=0
+explorer 200 https://explore.qore.network/tx/DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCD
+explorer 200 https://explore.qore.network/tx/D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE695
+explorer 200 https://explore.qore.network/tx/60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C8
+explorer 200 https://explore.qore.network/tx/EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E2
+explorer 200 https://explore.qore.network/tx/D5207CCCBE2A21EC07D6146D91E2C58DD4A1FF445FA090892CEA323C35
+exit 0
+d / overflowX 0 textlen 8632 
+d /overview overflowX 0 textlen 8632 
+d /owner overflowX 0 textlen 3573 
+d /policy overflowX 0 textlen 3618 
+d /agent overflowX 0 textlen 31094 
+d /lab overflowX 0 textlen 2969 
+d /judges overflowX 0 textlen 12693 
+m / overflowX 0 textlen 8575 
+m /overview overflowX 0 textlen 8575 
+m /owner overflowX 0 textlen 3538 
+m /policy overflowX 0 textlen 3584 
+m /agent overflowX 0 textlen 31060 
+m /lab overflowX 0 textlen 2935 
+m /judges overflowX 0 textlen 12659 
+exit 0
