@@ -15,7 +15,7 @@ interface Recheck {
 // Measured on chain: 239,997 uqor in fees over 7 agent executions on 29 Nov 2026.
 const MEASURED_FEE_QOR = 0.034;
 
-/** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the linked-key lane. */
+/** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the agent's scoped EVM window and the linked-key lane. */
 const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string }> = [
   { step: 'A brand-new browser key gets 1 test QOR from the agent drip', hash: 'DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5', code: 0 },
   { step: 'The owner registers its ML-DSA-87 key, signed in the browser', hash: 'D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE6956A33CE', code: 0 },
@@ -26,6 +26,12 @@ const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string 
   { step: 'The owner presses Panic: all four grants revoked', hash: 'A0771588D8082D7D4AAE127C7B63AB011F8F4C482A421CD2427E579BBCC34DFB', code: 0 },
   { step: 'The next scheduled bill: refused by the chain, the agent stops it', hash: '9519A3C69C978A3B0352785AB277BE51F77FDC2F5409A2EB67F8D275CEFB9E00', code: 2 },
   { step: "The agent's linked key pays the daily allowance from the owner's smart account, under its spending rule", hash: '63253F0364AF255DBB07640847046CEFB6E346FE97BDCFFDE9C16DA6E1EE1FA7', code: 0 },
+  {
+    step: "The agent opens its own scoped EVM window: 110 txs, 1.856 QOR value cap, 3,000 blocks, one target (DecisionLog)",
+    hash: 'E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0',
+    code: 0,
+    note: '87 decision-log anchors ran inside this window. A transfer to another address was refused by the node at broadcast (“the window does not list 0xf418…d039 as an allowed recipient”), so that refusal has no tx hash.',
+  },
   {
     step: 'The linked key tries 0.06 QOR, above the 0.05 per-transaction rule',
     hash: '53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7',
