@@ -273,6 +273,21 @@ export interface RegentContext {
 
   sendAgentExec(inner: InnerMsg[], opts: { gas: bigint; memo: string }): Promise<TxResult>;
   sendAgentSelfSend(amountUqor: bigint, memo: string): Promise<TxResult>;
+  /** Sign a Regent message text with the agent's hybrid key (QoreSign message signing v1). */
+  signAgentMessage(text: string): unknown;
+  /**
+   * Spend from `account` through the agent's LINKED KEY (abstract-account
+   * authenticator, Native lane): the agent's secp256k1 key signs the chain's
+   * cosmos-auth digest (EIP-191), the agent account relays MsgExecuteCosmos and
+   * pays the fee. The chain applies the account's spending rule. A refused
+   * execution is reported with executed=false even when the tx code is 0.
+   */
+  sendLinkedKeySpend(
+    account: string,
+    to: string,
+    amountUqor: bigint,
+    memo: string,
+  ): Promise<TxResult & { executed: boolean; executionError?: string }>;
   getTx(hash: string): Promise<TxData | null>;
   listAgentTxs(limit: number): Promise<TxData[]>;
   classifyProposal(p: ProposalDetail): Promise<{ category: string; auto: boolean }>;

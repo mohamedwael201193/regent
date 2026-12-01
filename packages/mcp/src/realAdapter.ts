@@ -48,6 +48,9 @@ import {
 import { deriveUnifiedAccount } from '@qorechain/sdk';
 import type { UnifiedAccount } from '@qorechain/sdk';
 import { mldsa } from '@qorechain/pqc';
+import { buildMetaMaskExecuteCosmos, fetchAuthNonce } from '@qorechain/sdk';
+import { signMessage as qoresignMessage } from '@qorechain/qoresign';
+import { privateKeyToAccount } from 'viem/accounts';
 import { formatQor, minFee, parseQor } from './amounts.js';
 import type {
   DecisionEntry,
@@ -792,6 +795,63 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
         gasUsed: res.gasUsed,
         error: res.error,
       };
+    },
+
+    signAgentMessage(text: string): unknown {
+      const hex = (h: string) => Uint8Array.from(Buffer.from(h.replace(/^0x/, ''), 'hex'));
+      return qoresignMessage({
+        chainId: CHAIN_ID,
+        signer: agentAccount.cosmos,
+        data: text,
+        classicalKey: { type: 'eth_secp256k1', privateKey: hex(agentAccount.privateKey), publicKey: hex(agentAccount.publicKey) },
+        pqKey: { secretKey: agentAccount.pqc.secretKey },
+      });
+    },
+
+    async sendLinkedKeySpend(account, to, amountUqor, memo) {
+      const evm = privateKeyToAccount(agentAccount.privateKey as `0x${string}`);
+      const address = evm.address.toLowerCase();
+      const { nonce } = await fetchAuthNonce({ rest: env.restUrl, address: account, pubkey: address });
+      // A local EIP-1193 signer for the agent's own key: personal_sign only.
+      const provider = {
+        async request(args: { method: string; params: unknown[] }): Promise<string> {
+          if (args.method !== 'personal_sign') throw new Error(`unsupported method ${args.method}`);
+          const raw = String(args.params[0]);
+          return evm.signMessage({ message: { raw: raw as `0x${string}` } });
+        },
+      };
+      const msg = await buildMetaMaskExecuteCosmos({
+        provider,
+        address,
+        relayer: agentAccount.cosmos,
+        chainId: CHAIN_ID,
+        account,
+        to,
+        amount: `${amountUqor}uqor`,
+        nonce,
+      });
+      const res = await sendTx(chain, agentAccount, [msg as never], { gas: 400_000n, memo });
+      let executed = res.code === 0;
+      let executionError: string | undefined;
+      if (res.hash && res.code === 0) {
+        // v3.2.8+: a refused execution still lands in a code-0 tx; read the
+        // execution result from the tx events instead of trusting the code.
+        try {
+          const r = await fetch(`${env.restUrl}/cosmos/tx/v1beta1/txs/${res.hash}`);
+          const j = (await r.json()) as { tx_response?: { events?: Array<{ type: string; attributes: Array<{ key: string; value: string }> }> } };
+          // Chain v3.2.8: a refused, authorised execution emits
+          // abstractaccount_execution_failed (account, lane, nonce, reason).
+          for (const ev of j.tx_response?.events ?? []) {
+            if (ev.type !== 'abstractaccount_execution_failed') continue;
+            const kv = Object.fromEntries(ev.attributes.map((a) => [a.key, a.value]));
+            executed = false;
+            executionError = String(kv.reason ?? 'execution refused');
+          }
+        } catch {
+          /* leave executed as the tx code says */
+        }
+      }
+      return { ...res, executed, ...(executionError ? { executionError } : {}) };
     },
 
     getTx,
