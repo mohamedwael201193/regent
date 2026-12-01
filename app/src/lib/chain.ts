@@ -75,3 +75,16 @@ export async function fetchRegisteredKey(address: string): Promise<string> {
   if (!j.found || !j.account?.public_key) throw new Error('no ML-DSA key registered for this address');
   return j.account.public_key;
 }
+
+/** The agent's own transactions, newest first, straight from the chain index. */
+export async function fetchAgentTxs(address: string, limit = 8): Promise<{ hash: string; code: number; height: string; memo: string }[]> {
+  const q = encodeURIComponent(`message.sender='${address}'`);
+  const data = (await restJson(`/cosmos/tx/v1beta1/txs?query=${q}&pagination.limit=${limit}&order_by=ORDER_BY_DESC`)) as {
+    tx_responses?: { txhash: string; code?: number; height?: string; tx?: { body?: { memo?: string } } }[];
+  };
+  // A successful response without tx_responses is not "no transactions": the
+  // index answered something we cannot read. Throw so the caller says
+  // unavailable instead of claiming the agent has never transacted.
+  if (!Array.isArray(data.tx_responses)) throw new Error('tx index returned no tx_responses');
+  return data.tx_responses.map((t) => ({ hash: t.txhash, code: Number(t.code ?? 0), height: String(t.height ?? ''), memo: t.tx?.body?.memo ?? '' }));
+}

@@ -3,6 +3,7 @@ import { DecisionCard, RefusedCard } from '../components/DecisionCard';
 import { Tag } from '../components/bits';
 import { fetchAgentPublicKey, fetchTx } from '../lib/chain';
 import { LIVE_AGENT, feedAgent } from '../lib/liveAgent';
+import { fetchAgentTxs } from '../lib/chain';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { isDecision, parseLogRows, verifyChain, verifyEntry, shownKind, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
@@ -56,6 +57,10 @@ export function Agent() {
   const [tampered, setTampered] = useState(false);
   const [tamperStatus, setTamperStatus] = useState<{ status: VerifyStatus; detail: string } | null>(null);
   const [logSource, setLogSource] = useState<'live' | 'fixture'>('fixture');
+  // The agent's own transactions, read from the chain on this visit. Kept
+  // separate from the signed decision log: this is what the chain recorded,
+  // not a signed claim, and it is labelled that way.
+  const [chainTxs, setChainTxs] = useState<{ hash: string; code: number; height: string; memo: string }[] | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifiedSoFar, setVerifiedSoFar] = useState(0);
 
@@ -114,6 +119,12 @@ export function Agent() {
       alive = false;
     };
   }, [logSource]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchAgentTxs(LIVE_AGENT, 8).then((r) => alive && setChainTxs(r)).catch(() => alive && setChainTxs(null));
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     const key = logSource === 'live' ? liveKey : FIXTURE_PUBLIC_KEY_HEX;
@@ -221,6 +232,23 @@ export function Agent() {
           agent log replaces this feed automatically when it is reachable.
         </div>
       )}
+      <div data-testid="agent-chain-activity" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
+        <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+          Live chain activity — the agent's own transactions, read from Diana on this visit. This is what the chain recorded, not the signed decision log above.
+        </div>
+        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
+          Read for agent <code className="rg-mono">qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2</code> — identity 3's testnet agent (the grantee of the identity 3 owner grants above), a team-run testnet key, not the owner address.
+        </div>
+        {chainTxs === null
+          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Chain read unavailable right now.</div>
+          : chainTxs.length === 0
+            ? <div style={{ fontSize: 13, color: '#6b7280' }}>No transactions from this agent on chain yet.</div>
+            : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+                {chainTxs.map((t) => (
+                  <li key={t.hash}>{t.height} · {t.hash.slice(0, 16)}… · code {t.code}{t.memo ? ` · memo ${t.memo.slice(0, 48)}` : ' · no memo'}</li>
+                ))}
+              </ul>}
+      </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }} role="group" aria-label="Filter decisions">
         {(['all', 'pay', 'stake', 'vote', 'refused', 'flagged'] as Filter[]).map((f) => (
           <button
