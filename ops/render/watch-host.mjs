@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createClientApi } from './client-api.mjs';
 
 const home = process.env.REGENT_HOME ?? '/var/data/regent';
 mkdirSync(home, { recursive: true, mode: 0o700 });
@@ -52,9 +53,11 @@ const files = {
   '/evidence/log/regent-log.jsonl': [join(home, 'log.jsonl'), 'application/x-ndjson'],
   '/ops/acknowledged-txs.json': [join(process.cwd(), 'ops', 'acknowledged-txs.json'), 'application/json'],
 };
-createServer((req, res) => {
+const clientApi = createClientApi(home);
+createServer(async (req, res) => {
   const path = (req.url ?? '/').split('?')[0];
   res.setHeader('access-control-allow-origin', '*');
+  if (await clientApi(req, res, path)) return;
   if (path === '/health') {
     res.setHeader('content-type', 'application/json');
     // ok = the daemon child is running now and has not crashed 3 or more times in the last 10 minutes.
