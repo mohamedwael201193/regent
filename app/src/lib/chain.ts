@@ -88,3 +88,51 @@ export async function fetchAgentTxs(address: string, limit = 8): Promise<{ hash:
   if (!Array.isArray(data.tx_responses)) throw new Error('tx index returned no tx_responses');
   return data.tx_responses.map((t) => ({ hash: t.txhash, code: Number(t.code ?? 0), height: String(t.height ?? ''), memo: t.tx?.body?.memo ?? '' }));
 }
+
+export interface SpendingRule {
+  dailyLimit: string;
+  perTxLimit: string;
+  allowedDenoms: string[];
+  enabled: boolean;
+  allowedEvmCalls: string[];
+}
+
+export interface LinkedKey {
+  scheme: string;
+  pubkeyHex: string;
+  permissions: string[];
+  expiryUnix: string;
+  label: string;
+  revoked: boolean;
+}
+
+/** The owner account's spending rules, as the chain stores them (abstract-account module). */
+export async function fetchSpendingRules(address: string): Promise<SpendingRule[]> {
+  const data = (await restJson(`/qorechain/abstractaccount/v1/accounts/${address}/spending_rules`)) as {
+    rules?: { daily_limit?: string; per_tx_limit?: string; allowed_denoms?: string[]; enabled?: boolean; allowed_evm_calls?: string[] }[];
+  };
+  if (!Array.isArray(data.rules)) throw new Error('spending rules unreadable');
+  return data.rules.map((r) => ({
+    dailyLimit: String(r.daily_limit ?? '0'),
+    perTxLimit: String(r.per_tx_limit ?? '0'),
+    allowedDenoms: r.allowed_denoms ?? [],
+    enabled: Boolean(r.enabled),
+    allowedEvmCalls: r.allowed_evm_calls ?? [],
+  }));
+}
+
+/** Keys linked to the owner account, with the permissions the chain will honour. */
+export async function fetchLinkedKeys(address: string): Promise<LinkedKey[]> {
+  const data = (await restJson(`/qorechain/abstractaccount/v1/accounts/${address}/authenticators`)) as {
+    authenticators?: { scheme?: string; pubkey?: string; permissions?: string[]; expiry?: string; label?: string; revoked?: boolean }[];
+  };
+  if (!Array.isArray(data.authenticators)) throw new Error('linked keys unreadable');
+  return data.authenticators.map((a) => ({
+    scheme: String(a.scheme ?? ''),
+    pubkeyHex: String(a.pubkey ?? ''),
+    permissions: a.permissions ?? [],
+    expiryUnix: String(a.expiry ?? '0'),
+    label: String(a.label ?? ''),
+    revoked: Boolean(a.revoked),
+  }));
+}

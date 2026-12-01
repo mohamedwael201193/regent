@@ -3,7 +3,7 @@ import { DecisionCard, RefusedCard } from '../components/DecisionCard';
 import { Tag } from '../components/bits';
 import { fetchAgentPublicKey, fetchTx } from '../lib/chain';
 import { LIVE_AGENT, feedAgent } from '../lib/liveAgent';
-import { fetchAgentTxs } from '../lib/chain';
+import { fetchAgentTxs, fetchSpendingRules, fetchLinkedKeys, type SpendingRule, type LinkedKey } from '../lib/chain';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { isDecision, parseLogRows, verifyChain, verifyEntry, shownKind, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 import { useSnapshot } from '../lib/useSnapshot';
@@ -16,6 +16,7 @@ import { useSnapshot } from '../lib/useSnapshot';
 import fixtureRaw from '../../public/log-fixture.jsonl?raw';
 
 const LOG_URL = import.meta.env.VITE_REGENT_LOG_URL as string | undefined;
+const OWNER = 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec';
 
 type Filter = 'all' | 'pay' | 'stake' | 'vote' | 'refused' | 'flagged';
 
@@ -61,6 +62,8 @@ export function Agent() {
   // separate from the signed decision log: this is what the chain recorded,
   // not a signed claim, and it is labelled that way.
   const [chainTxs, setChainTxs] = useState<{ hash: string; code: number; height: string; memo: string }[] | null>(null);
+  const [rules, setRules] = useState<SpendingRule[] | null>(null);
+  const [keys, setKeys] = useState<LinkedKey[] | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifiedSoFar, setVerifiedSoFar] = useState(0);
 
@@ -124,6 +127,21 @@ export function Agent() {
     let alive = true;
     fetchAgentTxs(LIVE_AGENT, 8).then((r) => alive && setChainTxs(r)).catch(() => alive && setChainTxs(null));
     return () => { alive = false; };
+  }, []);
+
+  // The authority the chain actually enforces for this account: the spending
+  // rule and the linked keys, read from the abstract-account module on this visit.
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      try {
+        const [r, k] = await Promise.all([fetchSpendingRules(OWNER), fetchLinkedKeys(OWNER)]);
+        if (live) { setRules(r); setKeys(k); }
+      } catch {
+        if (live) { setRules([]); setKeys([]); }
+      }
+    })();
+    return () => { live = false; };
   }, []);
 
   useEffect(() => {
@@ -246,6 +264,27 @@ export function Agent() {
             : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
                 {chainTxs.map((t) => (
                   <li key={t.hash}>{t.height} · {t.hash.slice(0, 16)}… · code {t.code}{t.memo ? ` · memo ${t.memo.slice(0, 48)}` : ' · no memo'}</li>
+                ))}
+              </ul>}
+      </div>
+      <div data-testid="agent-authority" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
+        <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+          The authority the chain enforces — the owner&rsquo;s spending rule and the keys linked to it, read from the abstract-account module on this visit.
+        </div>
+        {rules === null || keys === null
+          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Chain read unavailable right now.</div>
+          : rules.length === 0 && keys.length === 0
+            ? <div style={{ fontSize: 13, color: '#6b7280' }}>Nothing readable for this account right now.</div>
+            : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+                {rules.map((r, i) => (
+                  <li key={`r${i}`}>
+                    spending rule {r.enabled ? 'enabled' : 'disabled'}: {Number(r.perTxLimit) / 1e6} QOR per transaction, {Number(r.dailyLimit) / 1e6} QOR per day, denoms {r.allowedDenoms.join(', ') || 'none'}
+                  </li>
+                ))}
+                {keys.map((k, i) => (
+                  <li key={`k${i}`}>
+                    linked key {k.scheme} {k.pubkeyHex.slice(0, 12)}… permissions {k.permissions.join(', ') || 'none'} · {k.revoked ? 'revoked' : `expires ${new Date(Number(k.expiryUnix) * 1000).toISOString().slice(0, 10)}`}{k.label ? ` · ${k.label}` : ''}
+                  </li>
                 ))}
               </ul>}
       </div>
