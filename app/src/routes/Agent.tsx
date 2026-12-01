@@ -20,6 +20,91 @@ const OWNER = 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec';
 
 type Filter = 'all' | 'pay' | 'stake' | 'vote' | 'refused' | 'flagged';
 
+
+interface AuthMessage {
+  seq: number;
+  from: string;
+  to: string;
+  issuedAt: string;
+  body: string;
+  signatureType: string | null;
+  verified: boolean;
+  possessionProven: boolean;
+  reason: string | null;
+}
+
+/**
+ * The owner/agent message thread: each message is signed with its author's
+ * post-quantum key and checked by the API against the key that author has
+ * registered on chain. A message that fails says so with the chain's reason;
+ * a thread that cannot be read says that instead of showing nothing.
+ */
+function AuthenticatedMessages() {
+  const [rows, setRows] = useState<AuthMessage[] | null>(null);
+  const [error, setError] = useState('');
+  const [checkedAt, setCheckedAt] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      try {
+        const res = await fetch('/api/messages');
+        const body = (await res.json()) as {
+          ok?: boolean;
+          messages?: AuthMessage[];
+          checkedAt?: string;
+          error?: { code?: string; message?: string };
+        };
+        if (!live) return;
+        if (!res.ok || !body.ok) {
+          setError(`${body.error?.code ?? `HTTP${res.status}`}: ${body.error?.message ?? 'the thread could not be read'}`);
+          return;
+        }
+        setRows(body.messages ?? []);
+        setCheckedAt(body.checkedAt ?? '');
+      } catch (e) {
+        if (live) setError(e instanceof Error ? e.message : String(e));
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return (
+    <div data-testid="agent-messages" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
+      <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+        Authenticated messages — signed by the two team accounts on chain, the owner account and the agent identity
+        account, each through the team CLI with the ML-DSA-87 key that account has registered. These are account
+        signatures, not an autonomous agent reply: nothing here is generated or decided by the agent on its own yet.
+        Every message is checked on this visit against the key its signer has registered on chain.
+      </div>
+      {error ? (
+        <div style={{ fontSize: 13, color: '#b91c1c' }}>Thread read failed, not empty: {error}</div>
+      ) : rows === null ? (
+        <div style={{ fontSize: 13, color: '#6b7280' }}>Reading the thread and checking each signature…</div>
+      ) : rows.length === 0 ? (
+        <div style={{ fontSize: 13, color: '#6b7280' }}>The thread holds no messages yet.</div>
+      ) : (
+        <>
+          <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+            {rows.map((m) => (
+              <li key={m.seq} style={{ marginBottom: 8 }}>
+                <span style={{ color: m.verified ? '#166534' : '#b91c1c' }}>
+                  {m.verified ? `verified · ${m.signatureType ?? 'signature'} · possession ${m.possessionProven ? 'proven' : 'not proven'}` : `REFUSED · ${m.reason ?? 'not verified'}`}
+                </span>
+                {` · #${m.seq} ${m.from.slice(0, 12)}… → ${m.to.slice(0, 12)}… · ${m.issuedAt}`}
+                <div style={{ color: '#0B0F14', fontFamily: 'inherit', marginTop: 2 }}>{m.body}</div>
+              </li>
+            ))}
+          </ul>
+          {checkedAt && <div style={{ fontSize: 11, color: '#6b7280', marginTop: 6 }}>Checked against Diana at {checkedAt}. Each message must carry the hash of the one before it, so an edited or removed message breaks the chain at the next one. A refusal here is the design working, not a missing feature.</div>}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Agent() {
   const { data } = useSnapshot();
   // Paint the fixture FIRST, synchronously — never an empty feed.
@@ -291,6 +376,7 @@ export function Agent() {
                 ))}
               </ul>}
       </div>
+      <AuthenticatedMessages />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }} role="group" aria-label="Filter decisions">
         {(['all', 'pay', 'stake', 'vote', 'refused', 'flagged'] as Filter[]).map((f) => (
           <button

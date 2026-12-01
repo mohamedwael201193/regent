@@ -26,6 +26,7 @@
     "packages/*"
   ],
   "dependencies": {
-    "@qorechain/mcp": "0.1.1"
+    "@qorechain/mcp": "0.1.1",
+    "@qorechain/qoresign": "0.1.0"
   }
 }

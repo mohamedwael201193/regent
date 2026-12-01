@@ -6,7 +6,7 @@
 // Usage: node scripts/check-api-sync.mjs  (also: npm run check:api-sync)
 import { readFileSync } from 'node:fs';
 
-const FILES = ['health.ts', 'rest-proxy.ts', 'rpc.ts'];
+const FILES = ['health.ts', 'rest-proxy.ts', 'rpc.ts', 'messages.ts'];
 let bad = false;
 for (const f of FILES) {
   const a = readFileSync(new URL(`../api/${f}`, import.meta.url), 'utf8');
@@ -17,4 +17,4 @@ for (const f of FILES) {
   }
 }
 if (bad) process.exit(1);
-console.log(`api sync ok: ${FILES.length}/3 handlers byte-identical`);
+console.log(`api sync ok: ${FILES.length}/${FILES.length} handlers byte-identical`);
