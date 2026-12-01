@@ -8,6 +8,9 @@
 //                          The daemon re-verifies before it acts.
 //   GET  /thread/<qor1…>   the whole thread (owner commands + agent replies).
 //   GET  /clients          owners with a thread, newest first (addresses only).
+//   GET  /kem              the agent's ML-KEM-1024 key record, read from the chain.
+//                          A sealed row (body "sealed ml-kem-1024 <sha256>") must
+//                          carry the envelope that hash names (packages/lab/sealed.mjs).
 //   POST /drip             { address }: one-time 1 test QOR so a brand-new
 //                          browser key can pay its first fees. Testnet only,
 //                          once per address, only to an empty account, daily cap.
@@ -24,7 +27,7 @@ const AGENT = (() => {
 })();
 const REST = process.env.REGENT_REST_URL ?? 'https://api-testnet.qore.host';
 const CHAIN_ID = 'qorechain-diana';
-const MAX_BODY = 12_000;
+const MAX_BODY = 40_000; // a sealed command carries an ML-KEM-1024 envelope (~7 KB)
 const PER_OWNER_PER_HOUR = 40;
 const MAX_THREADS = 2000;
 const DRIP_UQOR = 1_000_000n;
@@ -32,6 +35,8 @@ const DRIP_DAILY_CAP = 40;
 const ADDR = /^qor1[02-9ac-hj-np-z]{38}$/;
 
 let labP = null;
+let sealP = null;
+const sealMod = () => (sealP ??= import('../../packages/lab/sealed.mjs'));
 const lab = () => (labP ??= import('../../packages/lab/client-thread.mjs'));
 let lockP = null;
 const lockMod = () => (lockP ??= import('../../packages/mcp/dist/lock.js'));
@@ -90,6 +95,10 @@ export function createClientApi(home) {
     const path = join(threads, `${owner}.jsonl`);
     if (!existsSync(path) && readdirSync(threads).length >= MAX_THREADS) return send(res, 503, { ok: false, reason: 'ThreadCapReached' });
     const L = await lab();
+    // A sealed command: the body must commit to the envelope it carries
+    // (sha256), so the signature below covers the exact ciphertext.
+    const sealedBad = await (await sealMod()).checkSealedRow(row);
+    if (sealedBad) return send(res, 400, { ok: false, reason: sealedBad });
     // Signature first (no lock held during the network call).
     try {
       const { verifyMessageWithChain } = await import('@qorechain/qoresign/network');
@@ -105,7 +114,9 @@ export function createClientApi(home) {
       if (reason) return { code: 409, body: { ok: false, reason, expectedSeq: rows.length + 1 } };
       const clean = {
         thread: row.thread, seq: row.seq, prev: row.prev, from: row.from, to: row.to,
-        issuedAt: row.issuedAt, body: row.body, text: row.text, signature: row.signature,
+        issuedAt: row.issuedAt, body: row.body, text: row.text,
+        ...(typeof row.sealed === 'string' ? { sealed: row.sealed } : {}),
+        signature: row.signature,
       };
       appendFileSync(path, `${JSON.stringify(clean)}\n`, { mode: 0o600 });
       return { code: 200, body: { ok: true, seq: row.seq } };
@@ -168,6 +179,21 @@ export function createClientApi(home) {
     return send(res, out.code, out.body);
   }
 
+  /** The agent's ML-KEM-1024 key as the CHAIN holds it (browsers read the chain themselves). */
+  async function getKem(res) {
+    const j = await fetch(`${REST}/qorechain/pqc/v1/kem/${AGENT}`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.json()).catch(() => null);
+    if (!j) return send(res, 503, { ok: false, reason: 'ChainUnreachable' });
+    return send(res, 200, {
+      ok: true,
+      agent: AGENT,
+      found: Boolean(j.found),
+      algorithm: j.key?.algorithm_name ?? j.key?.algorithmName ?? null,
+      registeredHeight: j.key?.registered_height ?? j.key?.registeredHeight ?? null,
+      source: `${REST}/qorechain/pqc/v1/kem/${AGENT}`,
+      scheme: 'ML-KEM-1024 (FIPS 203) + HKDF-SHA256 + AES-256-GCM; see packages/lab/sealed.mjs',
+    });
+  }
+
   /** Returns true when the request was handled here. */
   return async function handle(req, res, path) {
     if (req.method === 'OPTIONS' && (path === '/inbox' || path === '/drip')) {
@@ -182,6 +208,7 @@ export function createClientApi(home) {
       if (path === '/inbox' && req.method === 'POST') return await postInbox(req, res), true;
       if (path === '/drip' && req.method === 'POST') return await postDrip(req, res), true;
       if (path === '/clients' && req.method === 'GET') return getClients(res), true;
+      if (path === '/kem' && req.method === 'GET') return await getKem(res), true;
       if (path.startsWith('/thread/') && req.method === 'GET') return await getThread(res, path.slice(8)), true;
     } catch (e) {
       send(res, 500, { ok: false, reason: 'ServerError', detail: String(e?.message ?? e).slice(0, 200) });

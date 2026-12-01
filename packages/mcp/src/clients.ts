@@ -31,6 +31,11 @@ async function lab(): Promise<Lab> {
   if (!labMod) labMod = await import(new URL('../../lab/client-thread.mjs', import.meta.url).href);
   return labMod;
 }
+let sealMod: Lab | null = null;
+async function sealLib(): Promise<Lab> {
+  if (!sealMod) sealMod = await import(new URL('../../lab/sealed.mjs', import.meta.url).href);
+  return sealMod;
+}
 
 export interface Bill {
   id: string;
@@ -81,18 +86,62 @@ async function readRows(home: string, owner: string): Promise<Array<Record<strin
   }
 }
 
-/** Append one agent reply, chained onto whatever the thread holds now. */
-export async function reply(ctx: RegentContext, owner: string, body: string): Promise<number> {
+/**
+ * Append one agent reply, chained onto whatever the thread holds now. When the
+ * owner's command came sealed, the reply is sealed too: to the owner's reply
+ * key from their signed envelope (and to the agent, so it can re-read it).
+ */
+export async function reply(ctx: RegentContext, owner: string, body: string, sealTo?: Uint8Array | null): Promise<number> {
   const L = await lab();
   const text = body.length > 500 ? `${body.slice(0, 497)}...` : body;
+  const kem = sealTo && ctx.agentKem ? await ctx.agentKem() : null;
   return withLock(ctx.homeDir, `client-${owner}`, async () => {
     const rows = await readRows(ctx.homeDir, owner);
-    const fields = L.nextRowFields(rows, { owner, from: ctx.agentAddress, to: owner, body: text });
+    let rowBody = text;
+    let sealed: string | undefined;
+    if (sealTo && kem) {
+      const S = await sealLib();
+      const seq = rows.length + 1;
+      const aad = S.sealAad({ thread: L.clientThreadId(owner), seq, from: ctx.agentAddress, to: owner });
+      sealed = (await S.seal(text, [{ role: 'owner', publicKey: sealTo }, { role: 'agent', publicKey: kem.publicKey }], aad)) as string;
+      rowBody = (await S.sealedBody(sealed)) as string;
+    }
+    const fields = L.nextRowFields(rows, { owner, from: ctx.agentAddress, to: owner, body: rowBody });
     const signature = ctx.signAgentMessage(fields.text);
     await mkdir(threadsDir(ctx.homeDir), { recursive: true });
-    await appendFile(threadPath(ctx.homeDir, owner), `${JSON.stringify({ ...fields, signature })}\n`, { mode: 0o600 });
+    await appendFile(threadPath(ctx.homeDir, owner), `${JSON.stringify({ ...fields, ...(sealed ? { sealed } : {}), signature })}\n`, { mode: 0o600 });
     return fields.seq as number;
   });
+}
+
+/**
+ * Open a sealed owner row with the agent's ML-KEM-1024 key. Returns the
+ * command text and the owner's reply key, or a reason it did not open.
+ */
+async function openSealedRow(
+  ctx: RegentContext,
+  owner: string,
+  row: { seq: number; body: string; sealed?: unknown },
+): Promise<{ body: string; replyKey: Uint8Array | null } | { error: string }> {
+  const S = await sealLib();
+  const L = await lab();
+  const bad = (await S.checkSealedRow(row)) as string | null;
+  if (bad) return { error: bad };
+  if (!ctx.agentKem) return { error: 'this agent has no ML-KEM key loaded' };
+  const kem = await ctx.agentKem();
+  const aad = S.sealAad({ thread: L.clientThreadId(owner), seq: row.seq, from: owner, to: ctx.agentAddress });
+  try {
+    const body = (await S.open(row.sealed, 'agent', kem.secretKey, aad)) as string;
+    const env = S.parseEnvelope(row.sealed) as { replyKey?: string };
+    let replyKey: Uint8Array | null = null;
+    if (typeof env.replyKey === 'string') {
+      const k = S.unb64(env.replyKey) as Uint8Array;
+      if (k.length === S.KEM_PUBLIC_KEY_BYTES) replyKey = k;
+    }
+    return { body, replyKey };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 interface SendGrant {
@@ -331,12 +380,13 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
     const st = (state.owners[owner] ??= { answered: [], bills: [] });
     const rows = await readRows(ctx.homeDir, owner);
     for (let i = 0; i < rows.length; i++) {
-      const row = rows[i] as { from: string; seq: number; body: string; text: string; signature: unknown };
+      const row = rows[i] as { from: string; seq: number; body: string; text: string; signature: unknown; sealed?: unknown };
       if (row.from !== owner || st.answered.includes(row.seq)) continue;
       st.answered.push(row.seq);
       await writeState(ctx.homeDir, state);
       const local = L.checkClientRow(row, rows.slice(0, i), { owner, agent: ctx.agentAddress, now: Date.parse(String((row as { issuedAt?: string }).issuedAt)) });
-      let text: string;
+      let text: string | undefined;
+      let replyKey: Uint8Array | null = null;
       if (local) {
         text = `I did not act on message #${row.seq}: it failed the thread check (${local}).`;
       } else {
@@ -352,15 +402,31 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
         if (!ok) {
           text = `I did not act on message #${row.seq}: its signature did not verify against your ML-DSA-87 key on chain (${why}).`;
         } else {
-          try {
-            text = await handleCommand(ctx, owner, row.seq, row.body, st);
-          } catch (e) {
-            text = `I hit an error on message #${row.seq} and sent nothing: ${e instanceof Error ? e.message.slice(0, 160) : String(e)}`;
+          let body: string | null = row.body;
+          const S = await sealLib();
+          if (S.sealedHashOf(row.body) !== null || (row as { sealed?: unknown }).sealed !== undefined) {
+            const opened = await openSealedRow(ctx, owner, row);
+            if ('error' in opened) {
+              body = null;
+              text = `I did not act on message #${row.seq}: the sealed command did not open with my ML-KEM-1024 key (${opened.error}).`;
+            } else {
+              body = opened.body;
+              replyKey = opened.replyKey;
+            }
+          }
+          if (body !== null) {
+            try {
+              text = await handleCommand(ctx, owner, row.seq, body, st);
+            } catch (e) {
+              text = `I hit an error on message #${row.seq} and sent nothing: ${e instanceof Error ? e.message.slice(0, 160) : String(e)}`;
+            }
+          } else {
+            text ??= `I did not act on message #${row.seq}.`;
           }
         }
       }
       await writeState(ctx.homeDir, state);
-      await reply(ctx, owner, text);
+      await reply(ctx, owner, text, replyKey);
     }
     // Due bills: paid by the loop, with no human in it.
     const now = Date.now();
