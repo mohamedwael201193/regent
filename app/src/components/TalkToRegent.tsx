@@ -282,7 +282,7 @@ export function DripButton({ address, onDone }: { address: string; onDone: () =>
       setTx(j.tx ?? '');
       setState('done');
       setMsg('1 test QOR arrived. Next: register your post-quantum key.');
-      window.setTimeout(onDone, 2500);
+      onDone();
     } catch (e) {
       setState('error');
       setMsg(e instanceof Error ? e.message : String(e));

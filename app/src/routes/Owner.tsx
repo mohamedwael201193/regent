@@ -197,6 +197,27 @@ export function Owner() {
     };
   }, [address, balanceRefresh, outcome]);
 
+  // After a drip the proxied balance can be a few seconds stale (edge cache):
+  // re-read until the new QOR shows, for up to about 45 s.
+  const [awaitingDrip, setAwaitingDrip] = useState(false);
+  useEffect(() => {
+    if (!awaitingDrip || !address) return;
+    if ((ownBalance ?? 0) > 0) {
+      setAwaitingDrip(false);
+      return;
+    }
+    let tries = 0;
+    const id = window.setInterval(() => {
+      if (tries++ > 11) {
+        window.clearInterval(id);
+        setAwaitingDrip(false);
+        return;
+      }
+      setBalanceRefresh((n) => n + 1);
+    }, 4000);
+    return () => window.clearInterval(id);
+  }, [awaitingDrip, address, ownBalance]);
+
   // The owner's own grants, read live (the snapshot cards are the recorded demo owner's, not this key's).
   useEffect(() => {
     if (!address || !isOtherOwner) {
@@ -681,7 +702,7 @@ export function Owner() {
             <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c' }}>
               Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
             </p>
-            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setBalanceRefresh((n) => n + 1)} />}
+            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setAwaitingDrip(true)} />}
           </div>
         )}
         {outcome && outcomeWhere === 'key' && (
