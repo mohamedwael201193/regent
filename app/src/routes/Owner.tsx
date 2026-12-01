@@ -18,6 +18,7 @@ import { readPqAccount } from '../lib/pqStatus';
 import { fetchOwnGrants, type OwnGrant } from '../lib/ownGrants';
 import type { LogEntry } from '../lib/verifyLog';
 import { safeText } from '../lib/sanitize';
+import { DripButton, TalkToRegent } from '../components/TalkToRegent';
 
 const AGENT_ADDRESS = LIVE_AGENT;
 const CHAIN_ID = 'qorechain-diana';
@@ -41,6 +42,9 @@ export function Owner() {
   const [pqWatching, setPqWatching] = useState(false);
   const [ownGrants, setOwnGrants] = useState<OwnGrant[] | null>(null);
   const [grantRefresh, setGrantRefresh] = useState(0);
+  const [ownBalance, setOwnBalance] = useState<number | null>(null);
+  const [balanceRefresh, setBalanceRefresh] = useState(0);
+  const [answers, setAnswers] = useState(0);
   // Paint the recorded float first (harsh review R1: the line read "— QOR"
   // until the balance fetch returned). The live chain read upgrades it
   // when it succeeds; on failure the recorded figure stays, labelled so.
@@ -113,6 +117,15 @@ export function Owner() {
   const isOtherOwner = !!address && !!data?.identity?.current.owner && address !== data.identity.current.owner;
   const showOwn = isOtherOwner && !!ownGrants && ownGrants.length > 0;
   const grants = showOwn ? ownGrants : (data?.grants ?? []);
+  const hasSendGrant = !!address && (isOtherOwner ? !!ownGrants?.some((g) => g.kind === 'send') : grants.some((g) => g.kind === 'send'));
+  const journey = [
+    { label: 'Key', detail: address ? 'in this browser' : 'create or restore', done: !!address },
+    { label: 'Test QOR', detail: ownBalance === null ? '—' : `${ownBalance.toFixed(2)} QOR`, done: (ownBalance ?? 0) > 0 },
+    { label: 'Post-quantum key', detail: pqRegistered ? 'on chain' : 'register once', done: pqRegistered === true },
+    { label: 'Mandate', detail: hasSendGrant ? 'granted on chain' : 'Let Regent act', done: hasSendGrant },
+    { label: 'Talk to Regent', detail: answers > 0 ? `${answers} signed answer${answers === 1 ? '' : 's'}` : 'signed commands', done: answers > 0 },
+  ];
+  const nowStep = journey.findIndex((j) => !j.done);
   const worst = useMemo(
     () =>
       worstCaseSentences(
@@ -168,6 +181,21 @@ export function Owner() {
       alive = false;
     };
   }, [address, pqRefresh, pqWatching]);
+
+  // This key's own balance: a brand-new key needs test QOR for fees.
+  useEffect(() => {
+    if (!address) {
+      setOwnBalance(null);
+      return;
+    }
+    let alive = true;
+    fetchBalance(address)
+      .then((b) => alive && setOwnBalance(b))
+      .catch(() => alive && setOwnBalance(null));
+    return () => {
+      alive = false;
+    };
+  }, [address, balanceRefresh, outcome]);
 
   // The owner's own grants, read live (the snapshot cards are the recorded demo owner's, not this key's).
   useEffect(() => {
@@ -567,6 +595,14 @@ export function Owner() {
         Your key lives in this browser only, encrypted with your passphrase. Every grant,
         revoke and approval is signed here — no server ever sees the key.
       </p>
+      <ol className="rg-journey" aria-label="Your progress, read from the chain">
+        {journey.map((j, i) => (
+          <li key={j.label} className={j.done ? 'is-done' : i === nowStep ? 'is-now' : ''} aria-current={i === nowStep ? 'step' : undefined}>
+            {j.label}
+            <strong>{j.detail}</strong>
+          </li>
+        ))}
+      </ol>
       {notice && (
         <div role="status" style={{ background: '#eaf6f0', border: '1px solid rgba(31,157,107,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 16 }}>
           {notice}
@@ -638,10 +674,14 @@ export function Owner() {
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {pqRegistered === false && !pqWatching && <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={registerPqKey}>Register post-quantum key</button>}
+                {pqRegistered === false && !pqWatching && (ownBalance === null || ownBalance >= 0.05) && <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={registerPqKey}>Register post-quantum key</button>}
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
               </div>
             </div>
+            <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c' }}>
+              Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
+            </p>
+            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setBalanceRefresh((n) => n + 1)} />}
           </div>
         )}
         {outcome && outcomeWhere === 'key' && (
@@ -820,6 +860,24 @@ export function Owner() {
           above is the recorded Graviton validator. Add further
           payees as real qor1… addresses before signing.
         </p>
+      </section>
+
+      {/* 4 · Talk to Regent */}
+      <section id="talk" aria-label="Talk to Regent" style={{ marginTop: 36 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Talk to Regent</h2>
+        {address ? (
+          <TalkToRegent
+            address={address}
+            agent={AGENT_ADDRESS}
+            unlocked={unlocked}
+            pqRegistered={pqRegistered}
+            hasSendGrant={hasSendGrant}
+            payees={payees.split(',').map((p) => p.trim()).filter(Boolean)}
+            onAnswers={setAnswers}
+          />
+        ) : (
+          <p style={{ color: '#4b5563' }}>Create or unlock a key above to send Regent signed commands.</p>
+        )}
       </section>
 
       {/* 5 · Needs you */}
