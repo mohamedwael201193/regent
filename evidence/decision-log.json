@@ -1,0 +1,76 @@
+{
+  "contract": "0x6348b13398d5825acb76753a8a9571a52461666d",
+  "deployer_owner": "qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec",
+  "deployTx": "0x432ec8b39ff84a2993923bb47b637f3a7e7fe306f6177f67b2a4368e35f197ad",
+  "deployBlock": 11106843,
+  "ownerWindowOpenTx": "A9591E18490BDBC2CDE1E23678FCDB52836AB291A958A1D8D036C4B370E9BA80",
+  "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "agentScopedWindowOpenTx": "AD997975A31DCE4C29F3DF137A790246139589A28F169A2BEE851A5D1D4D518A",
+  "windowAllowedTargets": [
+    "0x6348b13398d5825acb76753a8a9571a52461666d"
+  ],
+  "anchors": [
+    {
+      "seq": 0,
+      "tx": "0x549f0d6668d0b103c7b8b9a149a7493ad2bbdd21b66f54c48a1ced62333eab8c",
+      "status": "success",
+      "block": "11106872"
+    },
+    {
+      "seq": 1,
+      "tx": "0xb54b69e9aa8de75cee60e1b2cdbcc3ea369363fd7574fd7cb13af4f8aa346818",
+      "status": "success",
+      "block": "11106875"
+    },
+    {
+      "seq": 2,
+      "tx": "0xbcfe4ad4004cfaf7d0ad1ec3c484f740538c25e2647a4985e64e59d678e1513d",
+      "status": "success",
+      "block": "11106876"
+    },
+    {
+      "seq": 3,
+      "tx": "0x96da6b4d36c7d606c99f9f7fc331a556edd125f3985f6a961f622bee50a2a8bf",
+      "status": "success",
+      "block": "11106877"
+    },
+    {
+      "seq": 4,
+      "tx": "0x7f635e42e369c34f215c5f694e4ce5591e3470c550a398522f705eddb46e4081",
+      "status": "success",
+      "block": "11106878"
+    },
+    {
+      "seq": 5,
+      "tx": "0x5bef3302ddf568fa98e6729df13c7dff7eae67cea8d75158663aab83ff62db7a",
+      "status": "success",
+      "block": "11106879"
+    },
+    {
+      "seq": 6,
+      "tx": "0xfa120539f8acf3eab5f2835aa8de760f923bf2c6595f4bba389b9f3fee11d738",
+      "status": "success",
+      "block": "11106880"
+    },
+    {
+      "seq": 7,
+      "tx": "0x54f6dfee969e091cbc51d11e18ece08c46c1c52add0f426797affad84052900c",
+      "status": "success",
+      "block": "11106881"
+    }
+  ],
+  "refusalOutsideScope": {
+    "target": "0xf418e00dC1ae16e5363bfB379Cb9Cc4133E0d039",
+    "refused": true,
+    "chainMessage": "the window does not list 0xf418e00dC1ae16e5363bfB379Cb9Cc4133E0d039 as an allowed recipient",
+    "refusedAt": "broadcast",
+    "minTx": null,
+    "note": "Refused by the node at broadcast. No transaction was mined and no revert exists, so there is no tx hash for it."
+  },
+  "note": "Anchored live agent log entries seq 0-7 (1 Dec 2026). The refusal message names the target rule ('does not list ... as an allowed recipient'); the node's error text also ends with the word 'exhausted' although the window still had 2 of 10 txs left (read back after), so only the first clause is relied on.",
+  "scopedWindow": {
+    "maxTxs": 10,
+    "usedTxs": 8,
+    "note": "The scoped window allows 10 txs at most and 8 are used. New anchors need a fresh window."
+  }
+}

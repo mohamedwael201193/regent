@@ -3,6 +3,7 @@ import { safeText, truncate, displayText } from '../lib/sanitize';
 import { shortHash } from '../lib/labels';
 import { Tag } from './bits';
 import { TxLink } from './TxLink';
+import { DECISION_LOG_ADDRESS, type AnchorState } from '../lib/decisionLog';
 import { shownKind, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 
 export const STATUS_COPY: Record<VerifyStatus, { label: string; tone: string }> = {
@@ -20,6 +21,7 @@ export function DecisionCard({
   refused = false,
   memoText,
   memoMatches,
+  anchor,
 }: {
   entry: LogEntry;
   status: VerifyStatus | null;
@@ -27,6 +29,7 @@ export function DecisionCard({
   refused?: boolean;
   memoText?: string | null;
   memoMatches?: boolean | null;
+  anchor?: AnchorState | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const why = truncate(entry.why, 200);
@@ -107,6 +110,13 @@ export function DecisionCard({
             On-chain memo: {memoText === null ? 'not read back yet' : memoText === '' ? 'empty — this transaction carries no memo' : safeText(memoText)}
             {memoMatches === true && <span style={{ color: '#1F9D6B' }}> · memo hash matches log</span>}
             {memoMatches === false && <span style={{ color: '#D6453D' }}> · memo does NOT match log</span>}
+          </div>
+        )}
+        {anchor && (
+          <div className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere', color: anchor === 'anchored' ? '#1F9D6B' : anchor === 'mismatch' ? '#D6453D' : '#6b7280' }} data-testid="anchor-row">
+            {anchor === 'anchored' && `Anchored on chain: DecisionLog ${shortHash(DECISION_LOG_ADDRESS, 8, 6)} holds this exact hash at #${entry.seq}`}
+            {anchor === 'mismatch' && `On-chain hash for #${entry.seq} does NOT match this entry`}
+            {anchor === 'not-anchored' && `Not anchored on chain yet (#${entry.seq} is newer than the on-chain count)`}
           </div>
         )}
         {copy ? (

@@ -6,6 +6,7 @@ import { LIVE_AGENT, feedAgent } from '../lib/liveAgent';
 import { fetchAgentTxs, fetchSpendingRules, fetchLinkedKeys, type SpendingRule, type LinkedKey } from '../lib/chain';
 import { FIXTURE_AGENT, FIXTURE_PUBLIC_KEY_HEX } from '../lib/fixtureKey';
 import { isDecision, parseLogRows, verifyChain, verifyEntry, shownKind, type ChainRow, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
+import { readAnchors, DECISION_LOG_ADDRESS, type AnchorState } from '../lib/decisionLog';
 import { useSnapshot } from '../lib/useSnapshot';
 // The signed fixture is bundled as text and parsed synchronously for the
 // first paint (J2-R3-B7): the feed used to mount empty, fetch the fixture
@@ -255,6 +256,18 @@ export function Agent() {
     };
   }, [rows, entries, logSource, liveKey, liveKeyFailed]);
 
+  // Compare each live entry with the hash the agent anchored in the DecisionLog contract.
+  const [anchors, setAnchors] = useState<{ count: number; states: Record<number, AnchorState> } | null>(null);
+  const [anchorError, setAnchorError] = useState(false);
+  useEffect(() => {
+    if (logSource !== 'live' || entries.length === 0) return;
+    let alive = true;
+    readAnchors(entries.map((e) => ({ seq: e.seq, hash: e.hash })))
+      .then((a) => alive && (setAnchors(a), setAnchorError(false)))
+      .catch(() => alive && (setAnchors(null), setAnchorError(true)));
+    return () => { alive = false; };
+  }, [entries, logSource]);
+
   // read the on-chain memo back for entries with a tx hash
   useEffect(() => {
     let alive = true;
@@ -329,6 +342,15 @@ export function Agent() {
       <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
         agent {feedAgent(logSource, FIXTURE_AGENT).slice(0, 14)}… · verified in this browser, not by a server
       </div>
+      {logSource === 'live' && entries.length > 0 && (
+        <div className="rg-mono" style={{ fontSize: 12, color: anchorError ? '#a92e26' : '#6b7280', marginTop: 4 }} data-testid="anchor-summary">
+          {anchorError
+            ? 'Could not read the on-chain anchors just now (EVM endpoint unreachable). Nothing is claimed about them.'
+            : anchors
+              ? `${Object.values(anchors.states).filter((x) => x === 'anchored').length} of ${entries.length} entries anchored on chain in DecisionLog ${DECISION_LOG_ADDRESS.slice(0, 10)}… · written through an EVM window scoped to that one contract (10 txs max, 8 used; new anchors need a fresh window)`
+              : 'Reading on-chain anchors…'}
+        </div>
+      )}
       {logSource === 'fixture' && entries.length > 0 && (
         <div style={{ background: '#fdf6e3', border: '1px solid rgba(201,138,18,.5)', borderRadius: 12, padding: '12px 16px', marginTop: 14, lineHeight: 1.6 }}>
           These {entries.length} decisions are a signed fixture: real ML-DSA-87 signatures under a
@@ -419,6 +441,7 @@ export function Agent() {
             refused={e.txCode !== undefined && e.txCode !== 0}
             memoText={e.txHash ? (memos[e.id]?.memo ?? null) : undefined}
             memoMatches={memos[e.id]?.matches ?? null}
+            anchor={logSource === 'live' ? anchors?.states[e.seq] ?? null : null}
           />
         ))}
         {visible.length === 0 && entries.length > 0 && <p style={{ color: '#6b7280' }}>No decisions match this filter yet.</p>}
