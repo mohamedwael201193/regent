@@ -15,6 +15,25 @@ interface Recheck {
 // Measured on chain: 239,997 uqor in fees over 7 agent executions on 29 Nov 2026.
 const MEASURED_FEE_QOR = 0.034;
 
+/** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the linked-key lane. */
+const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string }> = [
+  { step: 'A brand-new browser key gets 1 test QOR from the agent drip', hash: 'DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5', code: 0 },
+  { step: 'The owner registers its ML-DSA-87 key, signed in the browser', hash: 'D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE6956A33CE', code: 0 },
+  { step: 'The owner grants the mandate (4 native grants, policy hash in the memo)', hash: '60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C841CE43', code: 0 },
+  { step: 'Signed command “pay 0.05 QOR … for rent”: the agent pays through MsgExec', hash: 'EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4', code: 0 },
+  { step: 'Signed command “prove <stranger>”: the chain refuses the payee', hash: 'D5207CCCBE2A21EC07D6146D91E2C58DD4A1FF445FA090892CEA323C35A78487', code: 4 },
+  { step: 'A scheduled bill is paid with no one in the loop', hash: '4DE31D083B5DD731682D8DCABDB1A5895AD92FEF242A6B56F3421E1CE0E1B5E5', code: 0 },
+  { step: 'The owner presses Panic: all four grants revoked', hash: 'A0771588D8082D7D4AAE127C7B63AB011F8F4C482A421CD2427E579BBCC34DFB', code: 0 },
+  { step: 'The next scheduled bill: refused by the chain, the agent stops it', hash: '9519A3C69C978A3B0352785AB277BE51F77FDC2F5409A2EB67F8D275CEFB9E00', code: 2 },
+  { step: "The agent's linked key pays the daily allowance from the owner's smart account, under its spending rule", hash: '63253F0364AF255DBB07640847046CEFB6E346FE97BDCFFDE9C16DA6E1EE1FA7', code: 0 },
+  {
+    step: 'The linked key tries 0.06 QOR, above the 0.05 per-transaction rule',
+    hash: '53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7',
+    code: 0,
+    note: 'The tx lands with code 0, and the chain refuses the execution inside it: event abstractaccount_execution_failed, “per-tx limit 50000uqor exceeded (attempted 60000)”. No QOR moved.',
+  },
+];
+
 export function Judges() {
   const { data, tag } = useSnapshot();
   const [checks, setChecks] = useState<Record<string, Recheck>>({});
@@ -90,6 +109,50 @@ export function Judges() {
         endpoint for that transaction and compares its result code with the claim.
       </p>
 
+      <section aria-label="Run it yourself" className="rg-card rg-card--regent" style={{ padding: 20, marginTop: 20 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>Run it yourself, about three minutes</h2>
+        <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8 }}>
+          <li>Open the <Link to="/owner">Owner console</Link> and create a key. It stays in your browser.</li>
+          <li>Press “Get 1 test QOR”, then “Register post-quantum key”.</li>
+          <li>Press “Let Regent act” and sign. The chain now holds your limits.</li>
+          <li>In “Talk to Regent”, send “pay”, “prove” and “bill”. Each answer is signed by the agent and links its tx.</li>
+          <li>Press “Panic: revoke all” and watch the next bill get refused by the chain.</li>
+        </ol>
+      </section>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>One real run of that flow, 1 Dec 2026</h2>
+      <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
+        A fresh browser key, at phone width, on this site. The agent runs on its own server and signs every reply with its
+        hybrid key. The last two rows are the smart-account lane of the identity 3 owner.
+      </p>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {LIVE_RUN.map((r, i) => {
+          const check = checks[r.hash];
+          return (
+            <article key={r.hash} className={`rg-card ${r.code !== 0 || r.note ? 'rg-card--refused' : 'rg-card--ok'}`} style={{ padding: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+                  <p style={{ margin: '0 0 6px', fontWeight: 700, lineHeight: 1.5 }}>
+                    {i + 1}. {r.step}
+                  </p>
+                  <TxLink hash={r.hash} /> <span style={{ fontSize: 14, color: '#4b5563' }}>· code {r.code}</span>
+                  {r.note && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.55 }}>{r.note}</p>}
+                </div>
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void recheck(r.hash, r.code)} disabled={check?.state === 'checking'}>
+                  {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
+                </button>
+              </div>
+              {check && check.state !== 'idle' && (
+                <p role="status" style={{ margin: '10px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                  {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}
+                  {check.detail}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         {[
@@ -99,7 +162,7 @@ export function Judges() {
           ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
         ].map(([label, value, t]) => (
           <div key={label} className="rg-card" style={{ padding: 16 }}>
-            <p style={{ margin: '0 0 4px', fontSize: 13, color: '#6b7280' }}>{label}</p>
+            <p style={{ margin: '0 0 4px', fontSize: 14, color: '#4b5563' }}>{label}</p>
             <p style={{ margin: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.5 }}>{value}</p>
             <div style={{ marginTop: 8 }}>
               <Tag kind={t as 'RECORDED'} />
@@ -107,7 +170,7 @@ export function Judges() {
           </div>
         ))}
       </div>
-      <p style={{ color: '#6b7280', fontSize: 14, marginTop: 10 }}>
+      <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
         <Tag kind={tag} /> These are recorded figures from the 30 Nov 2026 snapshot.
         The claim proofs below come from the monitor feed, a recorded snapshot
         (the landing page shows when it was last re-checked); this page does not
@@ -117,7 +180,7 @@ export function Judges() {
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>
-      <p style={{ margin: '0 0 12px', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+      <p style={{ margin: '0 0 12px', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
         Each transaction link opens the explorer on Mainnet by default; click Testnet once in the explorer header and it
         stays for that browser.
       </p>
@@ -127,16 +190,16 @@ export function Judges() {
           return (
             <article key={c.hash} className={`rg-card ${c.kind === 'refused' ? 'rg-card--refused' : ''}`} style={{ padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <div style={{ flex: '1 1 320px' }}>
+                <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                   <p style={{ margin: '0 0 4px', fontWeight: 700, lineHeight: 1.5 }}>{c.label}</p>
-                  <p className="rg-mono" style={{ margin: '0 0 8px', fontSize: 12, color: '#6b7280' }}>
+                  <p className="rg-mono" style={{ margin: '0 0 8px', fontSize: 14, color: '#4b5563', overflowWrap: 'anywhere' }}>
                     {c.identity === 'first' ? 'identity 1 (history) · ' : c.identity === 'earlier' ? 'identity 2 (history) · ' : c.identity === 'current' ? 'identity 3 (current) · ' : ''}
                     expected code {c.code} · recorded {c.recorded}
                     {c.memo ? ` · memo “${c.memo}”` : ''}
                   </p>
                   <TxLink hash={c.hash} />
                   {c.kind === 'grant' && !c.memo && c.identity !== 'current' && (
-                    <p style={{ margin: '8px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+                    <p style={{ margin: '8px 0 0', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
                       The recorded grant carried no memo. New grants signed from this console carry the policy hash in the
                       memo — the hash is computed on the <Link to="/policy" style={{ display: 'inline-block', minHeight: 44, lineHeight: '44px' }}>Policy page</Link>.
                     </p>
@@ -225,13 +288,13 @@ export function Judges() {
           >
             {mcp.state === 'checking' ? 'Checking…' : 'Check the endpoint'}
           </button>
-          <code className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere' }}>
+          <code className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
             curl -s https://regent-app-six.vercel.app/api/mcp/healthz
           </code>
-          {mcp.state === 'pass' && <span style={{ color: '#15803d', fontSize: 13 }}>live: {mcp.detail}</span>}
-          {mcp.state === 'fail' && <span style={{ color: '#b91c1c', fontSize: 13 }}>not answering: {mcp.detail}</span>}
+          {mcp.state === 'pass' && <span style={{ color: '#15803d', fontSize: 14 }}>live: {mcp.detail}</span>}
+          {mcp.state === 'fail' && <span style={{ color: '#b91c1c', fontSize: 14 }}>not answering: {mcp.detail}</span>}
         </div>
-        <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
           Tools: get_chain_info, get_block, get_transaction, get_address_info, get_pq_status, get_validators,
           get_staking_tiers, search, read_contract, estimate_fee, simulate_tx, prepare_transfer (returns an unsigned
           transfer), plus get_token_holders and request_faucet, which answer &ldquo;not available&rdquo; honestly rather
