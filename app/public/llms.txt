@@ -20,3 +20,5 @@
 
 ## Source
 - [Repository](https://github.com/mohamedwael201193/regent): README has the proof tables; `npm run reverify` re-checks them against the chain with no keys.
+- [Guide for judges](https://github.com/mohamedwael201193/regent/blob/main/JUDGE.md): five-minute path through the app, the Judges page and the reverify script.
+- [Demo film, 2:17](https://github.com/mohamedwael201193/regent/blob/main/media/regent-demo.mp4): one real run on testnet, from a new key to a payment refused by the chain after revoke.
