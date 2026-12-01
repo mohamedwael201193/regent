@@ -49,16 +49,16 @@ export function DecisionCard({
           </span>{' '}
           {entry.decider && <span className="rg-chip">{safeText(entry.decider.mode)} · {safeText(entry.decider.run)}</span>}
         </div>
-        <span className="rg-mono" style={{ fontSize: 12, color: '#6b7280' }}>
+        <span className="rg-mono" style={{ fontSize: 14, color: '#4b5563' }}>
           #{entry.seq} · {new Date(entry.ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
       <h3 style={{ fontSize: 18, fontWeight: 700, margin: '12px 0 4px' }}>{safeText(entry.what)}</h3>
-      <p className="rg-mono" style={{ fontSize: 13, color: '#3d434c', margin: '0 0 10px', overflowWrap: 'anywhere' }}>
+      <p className="rg-mono" style={{ fontSize: 14, color: '#3d434c', margin: '0 0 10px', overflowWrap: 'anywhere' }}>
         regent1:{shortHash(entry.hash, 12, 8)}|{safeText(entry.kind)}|{why.text}
       </p>
       {shownKind(entry) !== entry.kind && (
-        <p style={{ fontSize: 12, color: '#4b5563', margin: '0 0 10px' }}>
+        <p style={{ fontSize: 14, color: '#4b5563', margin: '0 0 10px' }}>
           This drill was a stake attempt. The signed entry and its memo were recorded with kind "{safeText(entry.kind)}", and the log is never rewritten.
         </p>
       )}
@@ -103,7 +103,7 @@ export function DecisionCard({
           </div>
         )}
         {memoText !== undefined && (
-          <div className="rg-mono rg-memo-row" style={{ fontSize: 12, overflowWrap: 'anywhere', color: '#3d434c' }}>
+          <div className="rg-mono rg-memo-row" style={{ fontSize: 14, overflowWrap: 'anywhere', color: '#3d434c' }}>
             {/* J1-R2-02: an empty memo must read as empty, not as 'not read
                 back yet' — all 10 recorded txs carry no memo. null means
                 the read-back never landed (still fetching / fetch failed). */}
@@ -113,7 +113,7 @@ export function DecisionCard({
           </div>
         )}
         {anchor && (
-          <div className="rg-mono" style={{ fontSize: 12, overflowWrap: 'anywhere', color: anchor === 'anchored' ? '#1F9D6B' : anchor === 'mismatch' ? '#D6453D' : '#6b7280' }} data-testid="anchor-row">
+          <div className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', color: anchor === 'anchored' ? '#1F9D6B' : anchor === 'mismatch' ? '#D6453D' : '#4b5563' }} data-testid="anchor-row">
             {anchor === 'anchored' && `Anchored on chain: DecisionLog ${shortHash(DECISION_LOG_ADDRESS, 8, 6)} holds this exact hash at #${entry.seq}`}
             {anchor === 'mismatch' && `On-chain hash for #${entry.seq} does NOT match this entry`}
             {anchor === 'not-anchored' && `Not anchored on chain yet (#${entry.seq} is newer than the on-chain count)`}
@@ -136,13 +136,13 @@ export function DecisionCard({
         ) : (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', background: '#9aa0a6', flexShrink: 0 }} />
-            <span style={{ color: '#6b7280' }}>Checking the signature…</span>
+            <span style={{ color: '#4b5563' }}>Checking the signature…</span>
           </div>
         )}
         {detail && status !== 'verified' && (
-          <div style={{ color: '#a92e26', fontSize: 13 }}>{safeText(detail)}</div>
+          <div style={{ color: '#a92e26', fontSize: 14 }}>{safeText(detail)}</div>
         )}
-        <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280' }}>
+        <div className="rg-mono" style={{ fontSize: 14, color: '#4b5563' }}>
           decision {shortHash(entry.hash, 8, 8)} · prev {shortHash(entry.prev, 8, 8)}
         </div>
       </div>
@@ -158,7 +158,7 @@ export function RefusedCard({ label, rawLog, hash }: { label: string; rawLog: st
         <Tag kind="RECORDED" title="Mined refusal transaction" />
       </div>
       <p style={{ margin: '10px 0 6px', fontSize: 16 }}>{safeText(label)}</p>
-      <p className="rg-mono" style={{ fontSize: 13, color: '#6b3a36', margin: 0, overflowWrap: 'anywhere' }}>
+      <p className="rg-mono" style={{ fontSize: 14, color: '#6b3a36', margin: 0, overflowWrap: 'anywhere' }}>
         {safeText(rawLog)}
       </p>
       {hash && (

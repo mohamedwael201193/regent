@@ -45,11 +45,11 @@ export function OwnerMessages() {
       <p style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.85 }}>
         Identity 2&apos;s owner (qor1wfn3...vyqnj4) opened a scoped EVM window at block 10999335 that expires at block 11016615 (17,280 blocks, about seven hours): 3 EVM transactions, 1 QOR in total, native transfers to one allowed address (Rent). The window transaction and the in-window transfer below are the proof. An earlier window (blocks 10997551 to 10997851) is kept as history. The owner key, run by the testnet operator (not signed personally by the owner), also signed two statements of those limits with its post-quantum key. They restate what is already on chain and carry no new approval. Check both yourself.
       </p>
-      <p style={{ fontSize: 13 }}>Identity 3 (current, since 30 Nov 2026) has no EVM window and no signed owner statements yet. Everything on this page belongs to identity 2.</p>
-      <p style={{ fontSize: 13 }}>Window transaction: <TxLink hash={WINDOW_TX} /> · earlier window: <TxLink hash={OLD_WINDOW_TX} /></p>
-      <p style={{ fontSize: 13, wordBreak: 'break-all' }}>In-window EVM transfers of 0.01 QOR to Rent: <code>0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda</code> (current window), <code>0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d</code> (earlier window)</p>
+      <p style={{ fontSize: 14 }}>Identity 3 (current, since 30 Nov 2026) has no EVM window and no signed owner statements yet. Everything on this page belongs to identity 2.</p>
+      <p style={{ fontSize: 14 }}>Window transaction: <TxLink hash={WINDOW_TX} /> · earlier window: <TxLink hash={OLD_WINDOW_TX} /></p>
+      <p style={{ fontSize: 14, wordBreak: 'break-all' }}>In-window EVM transfers of 0.01 QOR to Rent: <code>0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda</code> (current window), <code>0x871cd9a52bc300a864fb6967a7928481372967551fb17ca2478e6b0484231c0d</code> (earlier window)</p>
       <button type="button" onClick={readWindow} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Read the window record from the chain</button>
-      {win && <p role="status" style={{ fontSize: 13 }}>{win}</p>}
+      {win && <p role="status" style={{ fontSize: 14 }}>{win}</p>}
       {msgs.map((m, i) => {
         let text = '';
         try { text = (JSON.parse(m.data) as { text: string }).text; } catch { text = m.data; }
@@ -60,7 +60,7 @@ export function OwnerMessages() {
               <button type="button" onClick={() => verify(i, false)} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Verify signature</button>
               <button type="button" onClick={() => verify(i, true)} style={{ minHeight: 44, padding: '0 16px', cursor: 'pointer' }}>Change one character and verify</button>
             </div>
-            {res[i] && <p role="status" style={{ fontSize: 13, margin: '8px 0 0' }}>{res[i]}</p>}
+            {res[i] && <p role="status" style={{ fontSize: 14, margin: '8px 0 0' }}>{res[i]}</p>}
           </div>
         );
       })}

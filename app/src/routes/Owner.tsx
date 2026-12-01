@@ -714,8 +714,8 @@ export function Owner() {
                 <p style={{ margin: '0 0 6px' }}>
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
-                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>chain code {outcome.code}</p>
-                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
+                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
           </div>
@@ -773,7 +773,7 @@ export function Owner() {
         {/* D6 fix-back R2: the lone RECORDED pill that floated at the
             top-right of this section is gone — the status now rides as a
             sentence attached to the heading, not an orphaned chip. */}
-        <p data-testid="current-identity" style={{ margin: '6px 0 0', fontSize: 13, color: '#3d434c', overflowWrap: 'anywhere' }}>
+        <p data-testid="current-identity" style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c', overflowWrap: 'anywhere' }}>
           Current identity (identity 3, since 30 Nov 2026): owner <code className="rg-mono">{data?.identity?.current.owner ?? 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec'}</code> · agent <code className="rg-mono">{data?.identity?.current.agent ?? 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2'}</code>.
         </p>
         <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
@@ -853,8 +853,8 @@ export function Owner() {
                 <p style={{ margin: '0 0 6px' }}>
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
-                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>chain code {outcome.code}</p>
-                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 13, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
+                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
           </div>
@@ -928,7 +928,7 @@ export function Owner() {
             {escalationMsg}
           </div>
         )}
-        <p style={{ color: '#4b5563', fontSize: 13, marginTop: 10 }}>
+        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
           Escalations appear here when the live agent asks for you. Approving signs a real owner transaction.
         </p>
       </section>
@@ -942,7 +942,7 @@ export function Owner() {
             <strong className="rg-nums">{(agentFloat ?? recordedFloat).toFixed(2)} QOR</strong>{' '}
             <Tag kind={agentFloat !== null ? 'LIVE' : 'RECORDED'} title={agentFloat !== null ? 'Live balance read from the chain' : 'Recorded float from the 29 Nov 2026 snapshot; the live read upgrades it when it succeeds'} />
           </p>
-          <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
+          <p className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', margin: '0 0 12px' }}>Agent: {AGENT_ADDRESS}</p>
           <p style={{ color: '#4b5563', margin: '0 0 12px' }}>This is the live agent. The grants you sign name this address as the agent; the float above is its balance, not yours.</p>
           <button
             className="rg-btn rg-btn--ghost rg-btn--sm"

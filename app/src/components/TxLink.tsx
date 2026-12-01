@@ -20,7 +20,7 @@ export function TxLink({ hash, label, hint = false }: { hash: string; label?: st
       {label ?? shortHash(hash)} ↗
     </a>
     {hint && (
-      <span style={{ display: 'block', fontSize: 12, color: '#6b7280', marginTop: 4 }}>
+      <span style={{ display: 'block', fontSize: 14, color: '#4b5563', marginTop: 4 }}>
         Mainnet by default; click Testnet once in the explorer header
       </span>
     )}

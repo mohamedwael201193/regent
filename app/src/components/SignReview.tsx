@@ -71,7 +71,7 @@ export function SignReview({
                 background: r.highlight ? '#f3f0ff' : '#F6F4EF',
               }}
             >
-              <dt style={{ color: '#6b7280', fontSize: 14 }}>{r.key}</dt>
+              <dt style={{ color: '#4b5563', fontSize: 14 }}>{r.key}</dt>
               <dd className="rg-mono" style={{ margin: 0, fontSize: 14, textAlign: 'right', overflowWrap: 'anywhere' }}>
                 {r.value}
               </dd>
@@ -84,7 +84,7 @@ export function SignReview({
           </summary>
           <pre
             className="rg-mono"
-            style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 12, background: '#0B0F14', color: '#F6F4EF', padding: 14, borderRadius: 12, marginTop: 8 }}
+            style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14, background: '#0B0F14', color: '#F6F4EF', padding: 14, borderRadius: 12, marginTop: 8 }}
           >
             {rawPayload}
           </pre>

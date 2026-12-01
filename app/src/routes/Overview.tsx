@@ -30,7 +30,7 @@ export function Overview() {
       {!dismissed && (
         <section aria-label="Start here" className="rg-card rg-card--regent" style={{ padding: 24, marginTop: 24 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: '0.04em' }}>START HERE · {doneCount} OF 3 DONE</p>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '0.04em' }}>START HERE · {doneCount} OF 3 DONE</p>
             <button
               onClick={() => {
                 localStorage.setItem('rg-starthere', 'done');
@@ -134,7 +134,7 @@ export function Overview() {
             <TxLink hash={last.hash} />
           </>
         ) : (
-          <p style={{ margin: 0, color: '#6b7280' }}>Snapshot loading…</p>
+          <p style={{ margin: 0, color: '#4b5563' }}>Snapshot loading…</p>
         )}
       </section>
     </div>

@@ -44,10 +44,10 @@ export function Policy() {
           <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>policy.md · version 1</h2>
           <Tag kind="RECORDED" title="The policy as recorded in the repo" />
         </div>
-        <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 13, lineHeight: 1.7, background: '#F6F4EF', padding: 16, borderRadius: 12, marginTop: 14 }}>
+        <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14, lineHeight: 1.7, background: '#F6F4EF', padding: 16, borderRadius: 12, marginTop: 14 }}>
           {POLICY_MD}
         </pre>
-        <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', margin: '14px 0 0' }}>
+        <p className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', margin: '14px 0 0' }}>
           policyHash: {hash || 'computing…'}
           <br />
           memo: {hash ? buildPolicyMemo(hash) : '…'}
@@ -61,7 +61,7 @@ export function Policy() {
               'this grant transaction does not carry the current policy hash in its memo'
             )}
             <br />
-            <span style={{ color: '#6b7280', fontSize: 13 }}>
+            <span style={{ color: '#4b5563', fontSize: 14 }}>
               Grants signed from this console carry <span className="rg-mono">regent-policy:v1:&lt;hash&gt;</span> in the memo.
               Anyone recomputes the hash from policy.md and compares.
             </span>
@@ -91,7 +91,7 @@ export function Policy() {
         onChange={(e) => setEdited(e.target.value)}
         aria-label="Edit the policy"
       />
-      <p className="rg-mono" style={{ fontSize: 13, overflowWrap: 'anywhere', marginTop: 10 }}>
+      <p className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', marginTop: 10 }}>
         edited policyHash: {editedHash || 'computing…'}
         {editedHash && hash && editedHash !== hash && (
           <span style={{ color: '#C98A12' }}> · differs from the recorded mandate — re-grant to apply</span>

@@ -74,21 +74,21 @@ function AuthenticatedMessages() {
 
   return (
     <div data-testid="agent-messages" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
-      <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+      <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 6 }}>
         Authenticated messages — signed by the two team accounts on chain, the owner account and the agent identity
         account, each through the team CLI with the ML-DSA-87 key that account has registered. These are account
         signatures, not an autonomous agent reply: nothing here is generated or decided by the agent on its own yet.
         Every message is checked on this visit against the key its signer has registered on chain.
       </div>
       {error ? (
-        <div style={{ fontSize: 13, color: '#b91c1c' }}>Thread read failed, not empty: {error}</div>
+        <div style={{ fontSize: 14, color: '#b91c1c' }}>Thread read failed, not empty: {error}</div>
       ) : rows === null ? (
-        <div style={{ fontSize: 13, color: '#6b7280' }}>Reading the thread and checking each signature…</div>
+        <div style={{ fontSize: 14, color: '#4b5563' }}>Reading the thread and checking each signature…</div>
       ) : rows.length === 0 ? (
-        <div style={{ fontSize: 13, color: '#6b7280' }}>The thread holds no messages yet.</div>
+        <div style={{ fontSize: 14, color: '#4b5563' }}>The thread holds no messages yet.</div>
       ) : (
         <>
-          <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+          <ul className="rg-mono" style={{ fontSize: 14, margin: 0, paddingLeft: 16 }}>
             {rows.map((m) => (
               <li key={m.seq} style={{ marginBottom: 8 }}>
                 <span style={{ color: m.verified ? '#166534' : '#b91c1c' }}>
@@ -99,7 +99,7 @@ function AuthenticatedMessages() {
               </li>
             ))}
           </ul>
-          {checkedAt && <div style={{ fontSize: 11, color: '#6b7280', marginTop: 6 }}>Checked against Diana at {checkedAt}. Each message must carry the hash of the one before it, so an edited or removed message breaks the chain at the next one. A refusal here is the design working, not a missing feature.</div>}
+          {checkedAt && <div style={{ fontSize: 14, color: '#4b5563', marginTop: 6 }}>Checked against Diana at {checkedAt}. Each message must carry the hash of the one before it, so an edited or removed message breaks the chain at the next one. A refusal here is the design working, not a missing feature.</div>}
         </>
       )}
     </div>
@@ -339,11 +339,11 @@ export function Agent() {
               : `${verifiedCount} of ${entries.length} signatures verified${tampered ? ' — 1 tampered' : ''}`}
         </span>
       </div>
-      <div className="rg-mono" style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
+      <div className="rg-mono" style={{ fontSize: 14, color: '#4b5563', marginTop: 6 }}>
         agent {feedAgent(logSource, FIXTURE_AGENT).slice(0, 14)}… · verified in this browser, not by a server
       </div>
       {logSource === 'live' && entries.length > 0 && (
-        <div className="rg-mono" style={{ fontSize: 12, color: anchorError ? '#a92e26' : '#6b7280', marginTop: 4 }} data-testid="anchor-summary">
+        <div className="rg-mono" style={{ fontSize: 14, color: anchorError ? '#a92e26' : '#4b5563', marginTop: 4 }} data-testid="anchor-summary">
           {anchorError
             ? 'Could not read the on-chain anchors just now (EVM endpoint unreachable). Nothing is claimed about them.'
             : anchors
@@ -359,33 +359,33 @@ export function Agent() {
         </div>
       )}
       <div data-testid="agent-chain-activity" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
-        <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+        <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 6 }}>
           Live chain activity — the agent's own transactions, read from Diana on this visit. This is what the chain recorded, not the signed decision log above.
         </div>
-        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
+        <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 8 }}>
           Read for agent <code className="rg-mono">qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2</code> — identity 3's testnet agent (the grantee of the identity 3 owner grants above), a team-run testnet key, not the owner address.
         </div>
         {chainTxs === null
-          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Chain read unavailable right now.</div>
+          ? <div style={{ fontSize: 14, color: '#4b5563' }}>Chain read unavailable right now.</div>
           : chainTxs.length === 0
-            ? <div style={{ fontSize: 13, color: '#6b7280' }}>No transactions from this agent on chain yet.</div>
-            : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+            ? <div style={{ fontSize: 14, color: '#4b5563' }}>No transactions from this agent on chain yet.</div>
+            : <ul className="rg-mono" style={{ fontSize: 14, margin: 0, paddingLeft: 16 }}>
                 {chainTxs.map((t) => (
                   <li key={t.hash}>{t.height} · {t.hash.slice(0, 16)}… · code {t.code}{t.memo ? ` · memo ${t.memo.slice(0, 48)}` : ' · no memo'}</li>
                 ))}
               </ul>}
       </div>
       <div data-testid="agent-authority" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
-        <div style={{ fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+        <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 6 }}>
           The authority the chain enforces — the owner&rsquo;s spending rule and the keys linked to it, read from the abstract-account module on this visit.
         </div>
         {authorityFailed
-          ? <div style={{ fontSize: 13, color: '#b91c1c' }}>Chain read failed, not zero: this block could not read the abstract-account module, so nothing here is a reading of the account.</div>
+          ? <div style={{ fontSize: 14, color: '#b91c1c' }}>Chain read failed, not zero: this block could not read the abstract-account module, so nothing here is a reading of the account.</div>
           : rules === null || keys === null
-          ? <div style={{ fontSize: 13, color: '#6b7280' }}>Reading the chain…</div>
+          ? <div style={{ fontSize: 14, color: '#4b5563' }}>Reading the chain…</div>
           : rules.length === 0 && keys.length === 0
-            ? <div style={{ fontSize: 13, color: '#6b7280' }}>The chain answered with no rule and no linked key for this account.</div>
-            : <ul className="rg-mono" style={{ fontSize: 12, margin: 0, paddingLeft: 16 }}>
+            ? <div style={{ fontSize: 14, color: '#4b5563' }}>The chain answered with no rule and no linked key for this account.</div>
+            : <ul className="rg-mono" style={{ fontSize: 14, margin: 0, paddingLeft: 16 }}>
                 {rules.map((r, i) => (
                   <li key={`r${i}`}>
                     spending rule {r.enabled ? 'enabled' : 'disabled'}: {r.perTxLimit === null ? 'per-transaction limit unknown' : `${Number(r.perTxLimit) / 1e6} QOR per transaction`}, {r.dailyLimit === null ? 'daily limit unknown' : `${Number(r.dailyLimit) / 1e6} QOR per day`}, denoms {r.allowedDenoms.join(', ') || 'none'}
@@ -444,7 +444,7 @@ export function Agent() {
             anchor={logSource === 'live' ? anchors?.states[e.seq] ?? null : null}
           />
         ))}
-        {visible.length === 0 && entries.length > 0 && <p style={{ color: '#6b7280' }}>No decisions match this filter yet.</p>}
+        {visible.length === 0 && entries.length > 0 && <p style={{ color: '#4b5563' }}>No decisions match this filter yet.</p>}
       </div>
 
       {entries.length > 0 && (
@@ -458,7 +458,7 @@ export function Agent() {
               <RefusedCard key={c.hash} label={c.label} rawLog={c.rawLog ?? ''} hash={c.hash} />
             ))}
           </div>
-          <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>
+          <p style={{ marginTop: 16, color: '#4b5563', fontSize: 14 }}>
             Vote weight: the owner stakes 1 QOR against 338,170,844 QOR bonded across 4
             validators — a few billionths of the vote. The claim is never missing a window
             and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />

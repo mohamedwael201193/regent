@@ -81,7 +81,7 @@ body {
   border: 1px solid rgba(11, 15, 20, 0.18);
   border-radius: 999px;
   padding: 2px 9px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.6;
@@ -99,7 +99,7 @@ body {
 }
 .rg-tag--illustration {
   border-style: dashed;
-  color: #6b7280;
+  color: #4b5563;
 }
 .rg-tag--snapshot {
   border-color: rgba(201, 138, 18, 0.55);
@@ -640,7 +640,7 @@ summary::-webkit-details-marker {
   border: 1px solid rgba(11, 15, 20, 0.2);
   border-radius: 999px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   background: #fff;
 }
@@ -688,9 +688,9 @@ summary::-webkit-details-marker {
   align-items: center;
   gap: 2px;
   padding: 9px 0 8px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  color: #6b7280;
+  color: #4b5563;
   text-decoration: none;
   min-height: 56px;
 }

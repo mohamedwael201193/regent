@@ -32,7 +32,7 @@ function ShatterChip({ dx, dy, i, chipRef }: { dx: number; dy: number; i: number
         display: 'inline-block',
         background: '#1d2630',
         color: '#9aa4b0',
-        fontSize: 11,
+        fontSize: 14,
         padding: '3px 6px',
         borderRadius: 5,
       }}
@@ -79,7 +79,7 @@ function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: 
               The agent's own key is ML-DSA-87. Every action carries a 4,627-byte ML-DSA-87
               signature the chain verifies — and the grants cap what the key can ever do.
             </p>
-            <div className="rg-mono" style={{ fontSize: 13, lineHeight: 2, overflowWrap: 'anywhere' }}>
+            <div className="rg-mono" style={{ fontSize: 14, lineHeight: 2, overflowWrap: 'anywhere' }}>
               <div>
                 <span style={{ color: '#1F9D6B' }}>✓</span> pqc_hybrid_verify status=verified
               </div>
@@ -119,7 +119,7 @@ function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string; c
         border: `1px solid ${failed ? 'rgba(214,69,61,.5)' : 'rgba(11,15,20,.15)'}`,
         borderRadius: 12,
         padding: '10px 14px',
-        fontSize: 13,
+        fontSize: 14,
         color: '#0B0F14',
         textDecoration: 'none',
         whiteSpace: 'nowrap',
@@ -143,17 +143,17 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginTop: 36 }}>
           <div style={{ background: '#141a21', border: '1px solid #26303a', borderRadius: 16, padding: 20 }}>
-            <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 12 }}>
+            <div className="rg-mono" style={{ fontSize: 14, color: '#7d8894', marginBottom: 12 }}>
               regent-log · hash-chained · ML-DSA-87 signed
             </div>
             {claims.slice(0, 4).map((c) => (
               <div key={c.hash} style={{ padding: '10px 0', borderTop: '1px solid #222c36', fontSize: 14, lineHeight: 1.5 }}>
-                <span className="rg-mono" style={{ color: c.code !== 0 ? '#ff8a80' : '#4ade80', fontSize: 12 }}>
+                <span className="rg-mono" style={{ color: c.code !== 0 ? '#ff8a80' : '#4ade80', fontSize: 14 }}>
                   {c.code === 0 ? 'MINED' : c.kind === 'refused' ? 'REFUSED' : 'FAILED'}
                 </span>{' '}
                 {c.label}
                 <br />
-                <span className="rg-mono" style={{ color: '#7d8894', fontSize: 12 }}>
+                <span className="rg-mono" style={{ color: '#7d8894', fontSize: 14 }}>
                   {shortHash(c.hash, 10, 8)}
                 </span>
               </div>
@@ -173,7 +173,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
               <text x="20" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts in the grants</text>
               <text x="20" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo holds the decision hash</text>
             </svg>
-            <p className="rg-mono" style={{ fontSize: 12, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
+            <p className="rg-mono" style={{ fontSize: 14, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
               Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
             </p>
             <p style={{ color: '#b8c0c8', fontSize: 15, lineHeight: 1.6 }}>
@@ -311,7 +311,7 @@ export function Landing() {
       <header id="top" style={{ position: 'relative', padding: '88px var(--rg-gut) 48px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
-            <p className="rg-mono" style={{ fontSize: 12, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
+            <p className="rg-mono" style={{ fontSize: 14, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
               ML-DSA-87 · GRANT-ENFORCED · DIANA TESTNET
             </p>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
@@ -336,7 +336,7 @@ export function Landing() {
                 </Link>
               </Magnetic>
             </div>
-            <p className="rg-mono" style={{ fontSize: 13, color: '#3a3f47', marginTop: 22, background: '#F6F4EF', border: '1px solid rgba(11,15,20,.18)', borderRadius: 10, padding: '8px 12px', display: 'inline-block', lineHeight: 1.6 }}>
+            <p className="rg-mono" style={{ fontSize: 14, color: '#3a3f47', marginTop: 22, background: '#F6F4EF', border: '1px solid rgba(11,15,20,.18)', borderRadius: 10, padding: '8px 12px', display: 'inline-block', lineHeight: 1.6 }}>
               <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-checked against the chain" />{' '}
               29 Nov 2026
               {reverifiedAt ? ` · re-checked against the chain ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
@@ -350,14 +350,14 @@ export function Landing() {
             {/* Legend on a solid paper pill (J2-R3-N1): the grey text on the
                 busy ridge photograph was low-contrast and wrapped awkwardly.
                 Solid background, dark text, generous padding. */}
-            <p className="rg-mono" style={{ fontSize: 12, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
+            <p className="rg-mono" style={{ fontSize: 14, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
               Four rings — one per granted permission:{' '}
               <strong style={{ color: '#5B3DF5' }}>PAY</strong> · STAKE · CLAIM · VOTE — each
               drawn from the grant's own bytes. Cell shade = byte value:{' '}
               <span style={{ color: '#5B3DF5' }}>■ ≥E0</span> ·{' '}
               <span style={{ color: '#3a3f47' }}>■ ≥A0</span> ·{' '}
               <span style={{ color: '#14181d' }}>■ ≥60</span> ·{' '}
-              <span style={{ color: '#6b7280' }}>■ &lt;60</span>
+              <span style={{ color: '#4b5563' }}>■ &lt;60</span>
             </p>
           </div>
         </div>
@@ -390,7 +390,7 @@ export function Landing() {
             </div>
           ))}
         </div>
-        <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 13, color: '#6b7280' }}>
+        <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 14, color: '#4b5563' }}>
           Figures are recorded chain proofs from the recorded probes (28 Nov 2026), not live
           usage — except the 5 QOR budget, which is the mandate as written. The live mandate reads from the chain when it is reachable.
         </p>
@@ -447,7 +447,7 @@ export function Landing() {
               {step === 0 && (
                 <div className="rg-card" style={{ padding: 24 }}>
                   <h3 style={{ margin: '0 0 12px' }}>My mandate</h3>
-                  <p className="rg-mono" style={{ fontSize: 13, lineHeight: 1.9, margin: 0 }}>
+                  <p className="rg-mono" style={{ fontSize: 14, lineHeight: 1.9, margin: 0 }}>
                     PAY1. Pay only the listed payees.
                     <br />STK1. Stake only to the listed validators.
                     <br />G1. Vote YES on testnet housekeeping only.
@@ -553,12 +553,12 @@ export function Landing() {
             </div>
           </div>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 24 }}>
-            <div className="rg-mono" style={{ fontSize: 12, color: '#7d8894', marginBottom: 10 }}>recorded checks</div>
+            <div className="rg-mono" style={{ fontSize: 14, color: '#7d8894', marginBottom: 10 }}>recorded checks</div>
             {/* Receipt without hashes (J2-R3-B5): the hashes already have
                 their one listing in the DarkStage log above. Codes are the
                 recorded codes (over-limit 5, post-revoke 2), and the grant
                 line states what the cited tx actually holds (J2-R3-N2). */}
-            <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.8, margin: 0, color: '#F6F4EF' }}>
+            <pre className="rg-mono" style={{ whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.8, margin: 0, color: '#F6F4EF' }}>
               {`recorded checks, 28 Nov 2026
 grant tx        code 0 · earlier identity, one MsgGrant, 0.1 QOR, expired 29 Nov 2026
 allowed pay     code 0
@@ -600,7 +600,7 @@ excerpt of ${claims.length} recorded claims`}
                   <tr key={a} style={{ borderBottom: '1px solid rgba(11,15,20,.12)' }}>
                     <td style={{ padding: '12px', fontWeight: 600 }}>{a}</td>
                     <td style={{ padding: '12px' }}>{b}</td>
-                    <td className="rg-mono" style={{ padding: '12px', fontSize: 13 }}>{c}</td>
+                    <td className="rg-mono" style={{ padding: '12px', fontSize: 14 }}>{c}</td>
                   </tr>
                 ))}
               </tbody>
@@ -660,7 +660,7 @@ excerpt of ${claims.length} recorded claims`}
                 the chain on this load. <strong>ILLUSTRATION</strong> — a number from
                 the mandate as written, not a transaction.
               </p>
-              <p className="rg-mono" style={{ margin: 0, fontSize: 13, color: '#3d434c', overflowWrap: 'anywhere' }}>
+              <p className="rg-mono" style={{ margin: 0, fontSize: 14, color: '#3d434c', overflowWrap: 'anywhere' }}>
                 {claims.length} recorded claims
               </p>
             </div>
@@ -687,7 +687,7 @@ excerpt of ${claims.length} recorded claims`}
                 ['CLAIM', 'rewards to your own address'],
                 ['VOTE', 'YES / NO / ABSTAIN · never veto'],
               ].map(([k, v]) => (
-                <span key={k} className="rg-mono" style={{ border: '1px solid rgba(246,244,239,.35)', borderRadius: 999, padding: '8px 14px', fontSize: 12, color: '#F6F4EF' }}>
+                <span key={k} className="rg-mono" style={{ border: '1px solid rgba(246,244,239,.35)', borderRadius: 999, padding: '8px 14px', fontSize: 14, color: '#F6F4EF' }}>
                   <strong style={{ color: '#fff' }}>{k}</strong> · {v}
                 </span>
               ))}
@@ -696,11 +696,11 @@ excerpt of ${claims.length} recorded claims`}
                 its one listing in the DarkStage log. The link re-checks the
                 grant without repeating the hash, and the line states what
                 the recorded tx actually holds (J2-R3-N2). */}
-            <p className="rg-mono" style={{ color: '#7d8894', fontSize: 13, margin: '0 0 28px' }}>
+            <p className="rg-mono" style={{ color: '#7d8894', fontSize: 14, margin: '0 0 28px' }}>
               Earlier identity's grant (history): one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
               <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
             </p>
-            <p style={{ color: '#7d8894', fontSize: 12, margin: '-18px 0 28px' }}>
+            <p style={{ color: '#7d8894', fontSize: 14, margin: '-18px 0 28px' }}>
               Mainnet by default; click Testnet once in the explorer header.
             </p>
             <Link className="rg-btn rg-btn--light" to="/owner">
@@ -709,7 +709,7 @@ excerpt of ${claims.length} recorded claims`}
             </Link>
           </div>
         </div>
-        <footer style={{ padding: '48px var(--rg-gut) 40px', fontSize: 14, color: '#6b7280' }}>
+        <footer style={{ padding: '48px var(--rg-gut) 40px', fontSize: 14, color: '#4b5563' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 24 }}>
             <div>
               <strong style={{ color: '#0B0F14' }}>Regent</strong>
