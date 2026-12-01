@@ -20,6 +20,7 @@ import { parseQor } from './amounts.js';
 import type { ProposalSummary, RegentContext } from './context.js';
 import { detectUnlogged } from './detector.js';
 import { notify } from './notify.js';
+import { clientTick, smartAccountTick } from './clients.js';
 
 export interface WatchState {
   seenProposals: Set<number>;
@@ -219,16 +220,38 @@ export async function grantHealth(ctx: RegentContext): Promise<string[]> {
   return alerts;
 }
 
-/** The always-on loop. Runs until the process is stopped. */
+/** The always-on loop. Runs until the process is stopped.
+ *  Every 15 s: client threads (signed owner commands) and due bills.
+ *  Every ~2 min: the rules pass above, plus the daily linked-key lane. */
 export async function runWatch(ctx: RegentContext): Promise<never> {
   const state = newWatchState();
   stderr.write('[regent watch] rules daemon started (chain qorechain-diana)\n');
+  let nextRules = 0;
   for (;;) {
     try {
-      await tickOnce(ctx, state);
+      await clientTick(ctx);
     } catch (err) {
-      stderr.write(`[regent watch] tick failed: ${err instanceof Error ? err.message : String(err)}\n`);
+      stderr.write(`[regent watch] client tick failed: ${err instanceof Error ? err.message : String(err)}\n`);
     }
-    await new Promise((r) => setTimeout(r, jitter(TWO_MIN)));
+    if (Date.now() >= nextRules) {
+      nextRules = Date.now() + jitter(TWO_MIN);
+      try {
+        await tickOnce(ctx, state);
+      } catch (err) {
+        stderr.write(`[regent watch] tick failed: ${err instanceof Error ? err.message : String(err)}\n`);
+      }
+      if (process.env.REGENT_SMART_LANE !== 'off') {
+        try {
+          const policy = await ctx.loadPolicy();
+          const hosting = policy.payees.find((p) => p.alias === 'Hosting') ?? policy.payees[0];
+          if (hosting) {
+            await smartAccountTick(ctx, { to: hosting.address, amountUqor: 20_000n, overUqor: 60_000n });
+          }
+        } catch (err) {
+          stderr.write(`[regent watch] linked-key lane failed: ${err instanceof Error ? err.message : String(err)}\n`);
+        }
+      }
+    }
+    await new Promise((r) => setTimeout(r, 15_000));
   }
 }
