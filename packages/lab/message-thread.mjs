@@ -90,14 +90,14 @@ export function parseMessageText(text) {
  *  - from/to are the owner/agent pair, in either direction;
  *  - issuedAt is well formed, not older than the age limit and not from the future.
  *
- * ctx: { prevText?, now?, owner?, agent?, maxAgeMs?, maxSkewMs? }
+ * ctx: { prevText?, now?, owner?, agent?, thread?, maxAgeMs?, maxSkewMs? }
  */
 export function checkRow(row, expectedSeq, ctx = {}) {
   const parsed = parseMessageText(row.text);
   if (!parsed.ok) return parsed.reason;
   const f = parsed.fields;
   if (f.thread !== row.thread) return 'ThreadMismatch';
-  if (row.thread !== THREAD_ID) return 'ThreadMismatch';
+  if (row.thread !== (ctx.thread ?? THREAD_ID)) return 'ThreadMismatch';
   if (f.from !== row.from) return 'FromMismatch';
   if (f.to !== row.to) return 'ToMismatch';
   if (Number(f.seq) !== row.seq) return 'SeqMismatch';
