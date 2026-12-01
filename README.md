@@ -6,15 +6,60 @@ Regent is an AI agent that owns its own post-quantum key and can only do what th
 
 Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
-![Regent featured image](app/public/og.png)
+![Regent](app/public/cover.png)
 
 | | |
 |---|---|
 | Live app | https://regent-app-six.vercel.app |
+| Try it yourself (browser key, signed commands) | https://regent-app-six.vercel.app/owner |
+| Always-on agent (health, public threads) | https://regent-watch.onrender.com/health · https://regent-watch.onrender.com/clients |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
 | Proof feed (recorded proofs; the Judges page re-checks each hash against the chain) | https://regent-monitor-api.onrender.com/feed |
 | Demo video (up to 3 minutes) | Owner recording; the link is added at submission |
 | License | MIT, see `LICENSE` |
+
+---
+
+## Try it in three minutes
+
+Anyone can run the whole loop on testnet from a phone. Nothing is simulated.
+
+1. Open **/owner** and create a key. The 24 words are encrypted in your browser (PBKDF2 + AES-GCM). No server sees them.
+2. Press **Get 1 test QOR**. The agent's drip sends 1 QOR once per new address, so you can pay fees.
+3. Press **Register post-quantum key**. Your ML-DSA-87 key goes on chain with a proof of possession.
+4. Press **Let Regent act** and sign. Four native `x/authz` grants now hold your limits: payees, cap, validators, expiry.
+5. In **Talk to Regent**, send signed commands: `pay 0.05 QOR to <qor1…> for rent`, `bill 0.01 QOR to <qor1…> every 2 min x 3`, `prove <stranger>`, `status`, `stop`. Each command is a QoreSign message signed with your secp256k1 + ML-DSA-87 keys. The agent verifies it against the key the chain holds for you, acts only inside your grant, and replies with a message signed by its own hybrid key. Every reply links its transaction. A **Verify signature** button re-checks any message against the chain in your browser.
+6. Press **Panic: revoke all**. The next scheduled bill is refused by the chain, and the agent stops it and tells you so.
+
+The agent is `regent-watch`, an always-on service: it checks every thread every 15 seconds, runs bills on schedule with no one in the loop, and anchors its signed log on chain. Free text is never acted on. Only five fixed commands parse, and a note that reads like instructions to an AI is flagged and refused (clause S1).
+
+### One real run of that flow (1 Dec 2026, production site, 390 px)
+
+Fresh owner `qor1m6dlrjm3mhfxchdeuwzjmernj20u0k49pz2u2h`, agent `qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2`.
+
+| Step | Result | Height | Transaction |
+|---|---|---|---|
+| Drip: 1 test QOR to the new key | code 0 | 11111292 | `DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5` |
+| Owner registers its ML-DSA-87 key, in the browser | code 0 | 11111298 | `D08F7DB18787B8B35E195DA4C436B8F81C28F8CCF1FC614754A93BE6956A33CE` |
+| Owner grants the mandate (4 grants, policy hash in memo) | code 0 | 11111301 | `60389A42C4DEED1EA9D97A1EA307CB7DB620EE53476685AE61B71A52C841CE43` |
+| Signed `pay 0.05 QOR … for rent`: agent pays via `MsgExec` | code 0 | 11111317 | `EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4` |
+| Signed `prove <stranger>`: **refused by the chain** | code 4 | 11111329 | `D5207CCCBE2A21EC07D6146D91E2C58DD4A1FF445FA090892CEA323C35A78487` |
+| Scheduled bill 1, paid with no one in the loop | code 0 | 11111363 | `4DE31D083B5DD731682D8DCABDB1A5895AD92FEF242A6B56F3421E1CE0E1B5E5` |
+| Owner presses Panic: all four grants revoked | code 0 | 11111367 | `A0771588D8082D7D4AAE127C7B63AB011F8F4C482A421CD2427E579BBCC34DFB` |
+| Bill 2 after the revoke: **refused by the chain**, agent stops the bill | code 2 | 11111447 | `9519A3C69C978A3B0352785AB277BE51F77FDC2F5409A2EB67F8D275CEFB9E00` |
+
+In the same thread the agent also refused, without sending anything, a payment above its 1 QOR soft limit and a prompt-injection message. The browser test log is `evidence/tests/2026-12-01-owner-flow-390.txt` (15 steps, 0 console errors, no horizontal overflow).
+
+### Smart-account spending rule, exercised by the agent
+
+The identity 3 owner account is an abstract account with a spending rule (0.05 QOR per transaction, 0.2 QOR per day) and the agent's secp256k1 key linked with `send` permission. Once a day `regent-watch` pays the Hosting allowance through that linked key (`MsgExecuteCosmos`, relayed by the agent). Once, it tried an amount over the rule. From chain v3.2.8 a refused execution lands in a code-0 transaction, so the agent reads the `abstractaccount_execution_failed` event and logs the refusal, never a success.
+
+| Step | Result | Transaction |
+|---|---|---|
+| Linked key pays 0.02 QOR from the owner account, inside the rule | code 0, executed | `63253F0364AF255DBB07640847046CEFB6E346FE97BDCFFDE9C16DA6E1EE1FA7` |
+| Linked key tries 0.06 QOR | code 0, **execution refused**: `per-tx limit 50000uqor exceeded (attempted 60000)` | `53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7` |
+
+`qore pq status` (official `@qorechain/qore-cli`) on the agent's payment and on the browser owner's grant reports `tier: pqc`, one ML-DSA-87 layer, `verified: true`: see `evidence/pq-status/2026-12-01.txt`. `npm run reverify` re-checks all ten transactions above, including the execution verdict.
 
 ---
 
@@ -71,7 +116,7 @@ On 30 Nov 2026 the keys of identity 2 (owner `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg32
 - Identity 3 has its own decision log. It starts at seq 0 on 30 Nov 2026. The 23 signed decisions of identity 2 are kept unchanged in `evidence/log/identity-2/regent-log.jsonl` as history.
 - Everything in the identity 2 table below, and the refusals, the scoped EVM window and the two owner statements, was done by identity 2 (and the first identity before it). It is not claimed for identity 3, and the owner statements were not re-signed.
 - Identity 3's first rows (a bootstrap watcher run from the build sandbox, 08:50 to 08:55 Cairo, three heartbeats) are kept unchanged in `evidence/log/identity-3-bootstrap/`. From 08:59 the always-on `regent-watch` service keeps the log, which starts again at seq 0. `evidence/log/regent-log.jsonl` is a snapshot of that live log.
-- Identity 3 was created by the team on the testnet and funded from the team lab account. It has made no payment, stake or vote yet.
+- Identity 3 was created by the team on the testnet and funded from the team lab account. Its agent now serves any owner who grants it a mandate (see "Try it in three minutes") and runs the smart-account lane above.
 
 | What | Result | Height | Transaction |
 |---|---|---|---|
@@ -244,13 +289,13 @@ npm run build
 ### Test
 
 ```bash
-npm test                    # core 103 tests, MCP 31 tests
-npm --prefix app test       # app 32 tests
+npm test                    # core 103 tests, MCP 41 tests (Node 22)
+npm --prefix app test       # app 54 tests
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # check the log hash chain, the campaign sample and the spend ledger
+npm run reverify            # log hash chain, claims, public-flow runs and spend ledger (75 checks)
 ```
 
 ### Run the app
