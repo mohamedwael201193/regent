@@ -18,6 +18,13 @@ export const EVM_URL = 'https://evm-testnet.qore.host';
 
 export type VoteOption = 'yes' | 'no' | 'abstain' | 'no_with_veto';
 export type RunMode = 'interactive' | 'scheduled' | 'daemon';
+export interface WindowKeeperResult {
+  pending: number;
+  anchored: Array<{ seq: number; tx: string; ok: boolean }>;
+  opened?: { hash: string; code: number };
+  note?: string;
+}
+
 export type DeciderMode = 'llm' | 'rules' | 'owner';
 
 export interface PayeeInfo {
@@ -288,6 +295,13 @@ export interface RegentContext {
     amountUqor: bigint,
     memo: string,
   ): Promise<TxResult & { executed: boolean; executionError?: string }>;
+  /**
+   * Window keeper: anchor log entries not yet in DecisionLog, through the
+   * agent's OWN scoped EVM window (one allowed target: the DecisionLog
+   * contract). Opens a fresh window (hybrid-signed MsgOpenEVMWindow) when none
+   * is live or it has too few txs left. Optional: test contexts omit it.
+   */
+  keepAnchorWindow?(opts: { decisionLog: string; maxPerTick: number }): Promise<WindowKeeperResult>;
   getTx(hash: string): Promise<TxData | null>;
   listAgentTxs(limit: number): Promise<TxData[]>;
   classifyProposal(p: ProposalDetail): Promise<{ category: string; auto: boolean }>;

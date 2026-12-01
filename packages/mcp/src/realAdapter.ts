@@ -51,6 +51,8 @@ import { mldsa } from '@qorechain/pqc';
 import { buildMetaMaskExecuteCosmos, fetchAuthNonce } from '@qorechain/sdk';
 import { signMessage as qoresignMessage } from '@qorechain/qoresign';
 import { privateKeyToAccount } from 'viem/accounts';
+import { createPublicClient, createWalletClient, defineChain, encodeFunctionData, http, parseAbi } from 'viem';
+import { fetchEvmWindow, openEvmWindowMsg } from '@qorechain/sdk';
 import { formatQor, minFee, parseQor } from './amounts.js';
 import type {
   DecisionEntry,
@@ -68,6 +70,7 @@ import type {
   TxData,
   TxResult,
   ValidatorInfo,
+  WindowKeeperResult,
 } from './context.js';
 import { CHAIN_ID } from './context.js';
 import { withLock } from './lock.js';
@@ -806,6 +809,53 @@ export async function createRealContext(env: EnvConfig): Promise<RegentContext> 
         classicalKey: { type: 'eth_secp256k1', privateKey: hex(agentAccount.privateKey), publicKey: hex(agentAccount.publicKey) },
         pqKey: { secretKey: agentAccount.pqc.secretKey },
       });
+    },
+
+    async keepAnchorWindow({ decisionLog, maxPerTick }) {
+      const dl = decisionLog as `0x${string}`;
+      const evmChain = defineChain({ id: 9800, name: 'qorechain-diana', nativeCurrency: { name: 'QOR', symbol: 'QOR', decimals: 18 }, rpcUrls: { default: { http: [env.evmUrl] } } });
+      const evmAccount = privateKeyToAccount(agentAccount.privateKey as `0x${string}`);
+      const pub = createPublicClient({ chain: evmChain, transport: http(env.evmUrl) });
+      const abi = parseAbi(['function record(uint64 seq, bytes32 prev, bytes32 hash)', 'function countOf(address) view returns (uint64)']);
+      const isHex64 = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
+      const entries = (await readLogEntries())
+        .map((e) => e as unknown as { seq?: unknown; prev?: unknown; hash?: unknown })
+        .filter((e) => typeof e.seq === 'number' && isHex64(e.prev) && isHex64(e.hash))
+        .sort((a, b) => (a.seq as number) - (b.seq as number));
+      const count = Number(await pub.readContract({ address: dl, abi, functionName: 'countOf', args: [evmAccount.address] }));
+      const todo = entries.filter((e) => (e.seq as number) >= count).slice(0, maxPerTick);
+      const result: WindowKeeperResult = { pending: entries.filter((e) => (e.seq as number) >= count).length, anchored: [] };
+      if (todo.length === 0) return result;
+      if (todo[0]!.seq !== count) return { ...result, note: `log seq ${String(todo[0]!.seq)} does not follow on-chain count ${count}` };
+      const GAS = 150_000n;
+      const gp = await pub.getGasPrice();
+      let w = await fetchEvmWindow({ rest: env.restUrl, address: agentAccount.cosmos });
+      const scoped = w.found && w.allowedTargets.length === 1 && w.allowedTargets[0]!.toLowerCase() === dl.toLowerCase();
+      if (!w.live || !scoped || w.remainingTxs < BigInt(todo.length) || w.remainingBlocks < 20n) {
+        const maxTxs = 60n;
+        const open = openEvmWindowMsg({ sender: agentAccount.cosmos, blocks: 3000n, maxTxs, maxValue: gp * GAS * maxTxs, allowedTargets: [dl] });
+        const r = await sendTx(chain, agentAccount, [open as never], { gas: 800_000n, memo: 'regent window keeper: scoped EVM window, DecisionLog only' });
+        result.opened = { hash: r.hash ?? '', code: r.code ?? -1 };
+        if (r.code !== 0) return { ...result, note: `window open failed: ${String(r.rawLog ?? r.error ?? '').slice(0, 160)}` };
+        for (let i = 0; i < 10; i++) {
+          await new Promise((res) => setTimeout(res, 3000));
+          w = await fetchEvmWindow({ rest: env.restUrl, address: agentAccount.cosmos });
+          if (w.live) break;
+        }
+      }
+      const wal = createWalletClient({ account: evmAccount, chain: evmChain, transport: http(env.evmUrl) });
+      for (const e of todo) {
+        try {
+          const h = await wal.sendTransaction({ to: dl, data: encodeFunctionData({ abi, functionName: 'record', args: [BigInt(e.seq as number), `0x${e.prev as string}`, `0x${e.hash as string}`] }), gas: GAS, gasPrice: gp });
+          const rc = await pub.waitForTransactionReceipt({ hash: h, timeout: 60_000 });
+          result.anchored.push({ seq: e.seq as number, tx: h, ok: rc.status === 'success' });
+          if (rc.status !== 'success') break;
+        } catch (err) {
+          result.note = `anchor seq ${String(e.seq)} failed: ${(err instanceof Error ? err.message : String(err)).slice(0, 160)}`;
+          break;
+        }
+      }
+      return result;
     },
 
     async sendLinkedKeySpend(account, to, amountUqor, memo) {
