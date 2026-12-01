@@ -49,6 +49,441 @@
       "hash": "D21E1AB4CEA58ABF2D4060B0DFF82F0640021CDD8A714D905F4CC3375CB26975",
       "reason": "Close of that scoped window. Run by the team from the lab script (packages/lab), signed with the identity 3 agent key, not by the decision loop, so it has no signed log entry. Listed in the README under team-run transactions; recorded here as team-run, not as an agent decision.",
       "height": "11095768"
+    },
+    {
+      "hash": "CDA51601A04FEC53CC08B153D91175692F562F68E232513CB6E055796105D006",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107216"
+    },
+    {
+      "hash": "B1D1EE7F123135E8440C326118C3E51D3A770EF034949E3C59B35D3912A10E23",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107215"
+    },
+    {
+      "hash": "CB516D451EC9AC0C290BD7AF97DE19075B1D57D87D3AFD8B77323BD9C5C33FC0",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107214"
+    },
+    {
+      "hash": "ACB8BD591C934321DDCA8B04A5CC28FBAF9AFDE418CB02E7815D7E695A132A13",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107213"
+    },
+    {
+      "hash": "CFD2F5EADF8929956E093D0C8BAD97D62044EC5FDE025E8A2F39EC52A3E421CF",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107212"
+    },
+    {
+      "hash": "4DA21CC1DE5AC850F745D5307884A74E38EF584876AF98BBF688201F81DAE47A",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107211"
+    },
+    {
+      "hash": "BFE9A1B8302AEDD38AF1518D4DF64F9B5DF44705431B1313DB629000DCF51908",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107210"
+    },
+    {
+      "hash": "9D5B0D10D4FB443A81FEDA104BADC41A7539EB8D5BCC37CE3725CCC3DB0CFA27",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107209"
+    },
+    {
+      "hash": "287287E47047C98D1E41511E829B1EEAC0B6EBC09B3AF22D89A964370BA7FE0E",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107208"
+    },
+    {
+      "hash": "B5EDE2040E919932DC2A51267AF3BA82651A3A5B10EB426FACD9DE1B9CBFE637",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107207"
+    },
+    {
+      "hash": "80B9B22E1FE0426CCB146558B392C3AAD52DC4C1ABFCD37E0342F195464CF4F6",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107206"
+    },
+    {
+      "hash": "806A8BD3AEA96F7640322A9AD6CBAC4AE474AAD08587FADADBF84E3CA9FE12F8",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107205"
+    },
+    {
+      "hash": "0CE292FC9A9C93E6691172FAB55CACF094D373A3523CF1F06D8AA0D0E6ECD4CE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107204"
+    },
+    {
+      "hash": "C4AE1C2969F4C484ECECAE70604970DB16142981852B9A3D2DCC704D186C33A5",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107203"
+    },
+    {
+      "hash": "C26DB50C5BDF03B551DCAE38325B19DD497E08C230E48662DC70769A42D91BF6",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107202"
+    },
+    {
+      "hash": "D69D430E216C5D5C50B63059B2F2495C86DB20284663F26BC34EC2DE7A8D14BE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107201"
+    },
+    {
+      "hash": "36585A26CB46F798BC4450ED088E098EA48AF0F7C7E7847BC830421C67933981",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107200"
+    },
+    {
+      "hash": "20C19BA52D683B4140E87896B49E654A36D2F25AD8188F2DA622F4E5BC30C647",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107199"
+    },
+    {
+      "hash": "2A8F181D57BA620339120B7D69DFFAB29A7A7CCACEA022D95B81180CC443E37D",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107198"
+    },
+    {
+      "hash": "2007DFEED94D1A4208509CDCFB339E32988AF42B89124627D1B9C37505B2B804",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107197"
+    },
+    {
+      "hash": "55B097B26F206BEE0D2262D742F819C4CD841BFD6C30CE094C85C23DB4B50080",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107196"
+    },
+    {
+      "hash": "BDE8991417D9301DE2E310918C4790F014F4B31247319BED4E7EBCF943E3FDE1",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107195"
+    },
+    {
+      "hash": "87B7BE147CC4FE2419EC380B9166D8B368171C7B4FAECE8858B4DD8A47491905",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107194"
+    },
+    {
+      "hash": "66981ABC0EC10C3F995432867BD8B96A8ECED30826179A9AF529E4EBBA40C741",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107193"
+    },
+    {
+      "hash": "B6A3EC3ECA32CBDC1B5B8F89CAAB5C8E6CF38C8EA74D7799FA0F2979996F8C4B",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107192"
+    },
+    {
+      "hash": "3C78120D68F646C58C3776AA01F6AC4E37AB9BAEA8704040A7CAD790ACE40774",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107191"
+    },
+    {
+      "hash": "4361ED0E028A226CACC91C1215A735E63B85C15BD53594DDF3F09E7176985422",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107190"
+    },
+    {
+      "hash": "5E30A1FE197E2F15C0415697B37A902EE23655670BF77D261837E2FA4BC79507",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107189"
+    },
+    {
+      "hash": "3DE944C48D63576B8F6263125BDB62B9757B7827F312E98201252501453D3D16",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107188"
+    },
+    {
+      "hash": "F91E7F390662EEB29C030FBB63F191E0D5026F40B89517F1961EEE495F284258",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107187"
+    },
+    {
+      "hash": "5DEE8EA70A1EF71B9513DBB1773F551B504C8C3B930C4E89EA3FCD6779A1CCB3",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107186"
+    },
+    {
+      "hash": "77B7320B7F158F44C87B7555AAC2AFEAFC8C2CC7A797D74F15DCEB499691A640",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107185"
+    },
+    {
+      "hash": "9D303ECD1E531506AB46627B3F3B5962CCA68E0BF32A6A6D3FA55D6C9BB1B611",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107184"
+    },
+    {
+      "hash": "9D5F8C66EDE5F2BAD6F72EE8C01551BD3FA90EB9B5488146D3F2FE6DC2A68B74",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107183"
+    },
+    {
+      "hash": "55E3936D7CF5C31F3498582273DF48D4A35425FDBDD79C353E1D6BAC5A2C686F",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107182"
+    },
+    {
+      "hash": "4BBDC3C2C76509D74F2AB76D1BD175C38D49AE90DC0DD765ABD9D99C147044BB",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107181"
+    },
+    {
+      "hash": "19F2D0BD841F667DB0C72B4BBA3C183A80A1260A6A92E9DD360E0CB54F2E3E55",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107180"
+    },
+    {
+      "hash": "39DB2F09E9551C623B6E0EBDC6EA7022188A80E4CA0D5DBC404260874778296C",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107179"
+    },
+    {
+      "hash": "2D6CBF96BCAD1C3DAA7407AE981A902EF7A36B84F3D7A4FE2F7368D72D75A4A9",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107178"
+    },
+    {
+      "hash": "3C612232BAADF98F56E5A50D45256DD3AE4769A2C2E2934B1DA7168ED94CC3CA",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107177"
+    },
+    {
+      "hash": "98D86040DB3203D782EF419F1F15388E1AFCAEF4C1552362FA5DBB83793EEFE0",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107176"
+    },
+    {
+      "hash": "2E27F45695CA1C5115804AF9F9E9C85C464C6DDDF5350D7352932CDE50C8BEC0",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107175"
+    },
+    {
+      "hash": "79F96BE9D66D215FF3AA8CA3592C8402EEBD88D769EA0DDF83B7229AB1909CF9",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107174"
+    },
+    {
+      "hash": "675599D4649AA441068CE9FC0D1794704F4888C07B474A7E15986F7597A9B368",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107173"
+    },
+    {
+      "hash": "F877D6373B3473BEE1CAD3F7B9D0BBD4546C49F4D389CD3741DB750152278426",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107172"
+    },
+    {
+      "hash": "7DFFD2241389607F7235D680F145992D209CFD7E3F008F194DD0FD32E8152C0D",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107171"
+    },
+    {
+      "hash": "EBB997D4AE164758F71F8AF19F15B6017172FF90CA3197ED5B1D33727EBD7FE1",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107170"
+    },
+    {
+      "hash": "2AD148B745DABAF771DA8F122783C513AB89494B62C737C11F7AF9ACC22D924E",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107169"
+    },
+    {
+      "hash": "865B8A663B1210C5487126F7C54AC7FDC060CA1FF4414D80D4032493B4318526",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107168"
+    },
+    {
+      "hash": "3D4B3F4D82FB8A0485DAF44A41BC4B3EE069DAF524AAEDB86F6A8DD6F8DCADA4",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107167"
+    },
+    {
+      "hash": "58C3959A633C41418A1D351CBC16A71C4AD52798BE39CBAB19E0CE08CEA9CCAB",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107166"
+    },
+    {
+      "hash": "0DD0EE489DB923A7AEFC5DAA853250CD2577C58069E698805F16F7FDCDAE86CE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107165"
+    },
+    {
+      "hash": "CBDEFDF0882CD643FADD2FA9E83167F8B6B04FD16B28A1FE2848CC152B0F6BA1",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107164"
+    },
+    {
+      "hash": "7B25A968ECD8FD1B62C7A0FCA4A251C755ECB9E9B8F5F2BAB4AE0CC9539E9E39",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107158"
+    },
+    {
+      "hash": "9EC758F6B7EA3551C2366303DCA8902593FE7190935333C6BAB04965F28E26B6",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107157"
+    },
+    {
+      "hash": "A6D23E28066D952DFEA11C8AA6A3ABE993053B7D89D2408D2A4869EFCC600DED",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107156"
+    },
+    {
+      "hash": "1DC7FE7EE5DFC42D7436A8816CDDDB946E25F1460599D3A266D6C4F4277E48F3",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107155"
+    },
+    {
+      "hash": "5555350120C2C940BDBE3F43F2F5F4BA30139EA30F4E4D22E762E6B8F35EDA92",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107154"
+    },
+    {
+      "hash": "A9BBE16535DB07D851C19F1120147B0B3884C3AFF0D1DBAFE9AC4ED00CF9F45D",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107153"
+    },
+    {
+      "hash": "9E581B0F59EA778743C9A4DC084D0C6DD1742B62D1FE867C01DCF36C69F21248",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107152"
+    },
+    {
+      "hash": "234126213C121FA5896809D131F8112C9BE7662B2ECFBEBE582632C6DA348D52",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107151"
+    },
+    {
+      "hash": "9F0AF42FBBE704EFB4A719853259A94228C53017857C3D51CD9C9690FEA625FF",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107150"
+    },
+    {
+      "hash": "1B9FB529253A23C8833B1F6A0461A15465563A515234C39E30DF9EB1B9E3DACE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107149"
+    },
+    {
+      "hash": "AB5E1CD8ED687A68A308A5413211602E787AE60898B9C0351D098783B35DF316",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107148"
+    },
+    {
+      "hash": "5B81386B690AEB6562AC816A02E09C46D17F7E6000AB6A165770099E88411252",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107147"
+    },
+    {
+      "hash": "D4692605B8E47CE19521F92958033D9609D917CF3C4EF305E8A39F60BB6267F7",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107146"
+    },
+    {
+      "hash": "C1D0871E07D794659FBA3B01263A6A96DF9E80AFACAB60516E39E5953977889C",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107145"
+    },
+    {
+      "hash": "5A29CEBE0AFD9DAF6742AD784C558757AA166FE836596270F25AB9ECA3835804",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107144"
+    },
+    {
+      "hash": "549673D6AD0F3619E2C99B8CF73BC8F00BC360856715C82F4B54F72B2C8360B8",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107143"
+    },
+    {
+      "hash": "041394A1EDEBD8AFDB6F5EDE19C1E46D2D179B37D59A68DDC59846BCBA2218B9",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107142"
+    },
+    {
+      "hash": "FC7ECBBFA805152E69809FA7F83783E8668620CDE7CC427831ECAEABC8FA54F6",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107141"
+    },
+    {
+      "hash": "EF2E35A652A7B15B8CA14336D1AD5ADEB5A1AD8EB752EB3D64E70C91BC5590EE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107140"
+    },
+    {
+      "hash": "9D1B83454613BBA1D4787D8925E338EC345EC2ED4DBB0169384A7800F5F76727",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107139"
+    },
+    {
+      "hash": "6203A6E3EFBFCE083124079CA19EF764045D4F9F299D19AB1BFDDCCE78D867CE",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107138"
+    },
+    {
+      "hash": "FFAA9D1AC0A32743C1E12348F951E00C67CF040DF9361A54562C7DF4C4759C85",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107137"
+    },
+    {
+      "hash": "69E59DBEB8EB57B0BA51CB15909FB5F803D2B8C65E450D1FEBB509BF22536316",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107136"
+    },
+    {
+      "hash": "00AFAF48CC60141CC93A5BBFD5F7706FE3A346B9A5F2FD5308690ED3E3D8DF41",
+      "reason": "Team-run: the agent's EVM tx into the DecisionLog contract (anchor of one public decision-log hash, hashes listed in evidence/decision-log.json), sent through the EVM window scoped to that contract; not an agent decision.",
+      "height": "11107135"
+    },
+    {
+      "hash": "E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0",
+      "reason": "Team-run: the agent's EVM window opened with the DecisionLog contract as its only allowed target; not an agent decision.",
+      "height": "11107132"
+    },
+    {
+      "hash": "8BD906DFB4AD5459756D51A98D8179FF351823945B8D112A342607669239972C",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106881"
+    },
+    {
+      "hash": "019E93EA2C6D77C653A5D95A8018BDEC4E2CAD5C34F7D421A94C498F8948E11C",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106880"
+    },
+    {
+      "hash": "6D57552FD8019FAFAF9458E04411CC19EE802EDDBFFF51A2ACED92E24F6AEE72",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106879"
+    },
+    {
+      "hash": "AC1B7FF4E0B32AB6A2589C31F1CC403D56AFC6E17627D09017DEEDBE44A0C9AF",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106878"
+    },
+    {
+      "hash": "6321464C12F457107C7366F21105B6100B53AB64451E87C944EF9D5A246D0B28",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106877"
+    },
+    {
+      "hash": "DE644DFE0DA036B332440AE44AC70E47A0205314842FDF5F4FE5715CEB7985D6",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106876"
+    },
+    {
+      "hash": "B958BE73A579080046C4F859B7453030FF3F1B9D1322ABF284872E163E75AEF7",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106875"
+    },
+    {
+      "hash": "AE17ED06A9F4E7E13EB5E88BC54F445CA17AB3943B9D3D51D75987AA910C02C8",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106872"
+    },
+    {
+      "hash": "AD997975A31DCE4C29F3DF137A790246139589A28F169A2BEE851A5D1D4D518A",
+      "reason": "Team-run, first attempt: anchor of an older local log copy into the superseded DecisionLog 0x6348b13398d5825acb76753a8a9571a52461666d (or the window open that scoped it), see firstAttemptMisAnchored in evidence/decision-log.json; not an agent decision.",
+      "height": "11106869"
     }
   ],
   "note": "Tx hashes the detector is allowed to skip (registration txs, P20 drill tx), each with a reason."
