@@ -107,8 +107,8 @@ export default async function handler(req: any, res: any): Promise<void> {
   const body = {
     ok: true,
     title: MESSAGE_TITLE,
-    // Who these signatures are: the two team accounts, through the team CLI.
-    signers: "the owner account and the agent identity account, each signing with the ML-DSA-87 key it has registered on chain, through the team CLI",
+    // Who these signatures are: two accounts on chain, signing from the CLI.
+    signers: "the owner account and the agent identity account, each signing with the ML-DSA-87 key it has registered on chain, from the CLI",
     note: "Account signatures, not an autonomous agent reply: the agent does not yet generate or decide replies on its own.",
     chainId: CHAIN_ID,
     source: SOURCE,
