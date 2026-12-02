@@ -1,5 +1,5 @@
-# Every hour: 200 hostile calls against the live MandateGate, built from the gate's own
-# accepted transactions with one hostile change each, replayed as free eth_calls.
+# Every hour: 200 hostile calls against the live MandateGate and 100 against MandateGateV2, built from
+# each gate's own accepted transactions with one hostile change each, replayed as free eth_calls.
 # Keyless and read-only. A red run means the chain did something the oracle did not predict.
 name: Hostile campaign (hourly)
 on:
@@ -24,6 +24,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: 200 hostile calls, fresh random seed
         run: node scripts/pq/hostile-campaign.mjs --n 200 --seed $(( $(date +%s) % 2147483647 )) --out campaign.json | tee campaign.txt
+      - name: 100 hostile calls on MandateGateV2 (before each call, inside the rotation window, now)
+        if: always()
+        run: node scripts/pq/gate-v2-campaign.mjs --n 100 --seed $(( ($(date +%s) + 1) % 2147483647 )) --out campaign-v2.json | tee campaign-v2.txt
       - name: Summary
         if: always()
         run: |
@@ -31,8 +34,14 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat campaign.txt >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo '### MandateGateV2 (key rotation)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat campaign-v2.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hostile-campaign
-          path: campaign.json
+          path: |
+            campaign.json
+            campaign-v2.json
