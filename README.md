@@ -5,6 +5,7 @@
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml"><img alt="Reverify against the chain, daily" src="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml"><img alt="Liveness" src="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/hostile-campaign.yml"><img alt="Hostile calls on the live gate, hourly" src="https://github.com/mohamedwael201193/regent/actions/workflows/hostile-campaign.yml/badge.svg"></a>
+  <a href="https://github.com/mohamedwael201193/regent/actions/workflows/mutation.yml"><img alt="Mutation tests, both contract sets" src="https://github.com/mohamedwael201193/regent/actions/workflows/mutation.yml/badge.svg"></a>
   <a href="https://regent-app-six.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-regent--app--six.vercel.app-0E7A4E"></a>
   <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
 </p>
@@ -676,7 +677,7 @@ npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (
 npm --prefix app test       # app 79 tests
 (cd contracts && forge test) # 109 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, MandateGateV2 22 + 3 fuzz, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
 node contracts/script/mutation-check.mjs   # 26 of 26 mutants killed (docs/MUTATION.md)
-node contracts/script/mutation-check.mjs --set v2   # MandateGateV2: 19 of 19 killed
+node contracts/script/mutation-check.mjs --set v2   # MandateGateV2: 19 of 19 killed (CI: .github/workflows/mutation.yml runs both sets on every contract change and weekly)
 npm run campaign                     # 800 hostile eth_calls on the live gate, oracle-checked
 npm run typecheck
 npm run secret-scan
