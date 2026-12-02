@@ -113,4 +113,23 @@ contract MandateGateV2EdgeTest is Test {
         gate.setPolicy(owner, 2, tooMany, 1, 4, pkA, s);
         assertEq(_nonce(), 1);
     }
+
+    /// If the key-status precompile reverts, every key check reads "no key": bind, rebind and setPolicy
+    /// are refused and allows() is false. Nothing falls back to the stored binding.
+    function test_registryRevertFailsClosed() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        _policy(pkA, 1, 50_000);
+        registry.setForceRevert(true);
+        assertEq(gate.registryKeyHash(owner), bytes32(0));
+        assertFalse(gate.allows(owner, payee, 1));
+        address[] memory p = _payees(1);
+        bytes memory s = _policySig(pkA, 2, p, 1, 4);
+        vm.expectRevert(MandateGateV2.KeyNotCurrent.selector);
+        gate.setPolicy(owner, 2, p, 1, 4, pkA, s);
+        bytes memory sb = _bindSig(pkA);
+        vm.expectRevert(MandateGateV2.NotRegisteredKey.selector);
+        gate.rebind(owner, pkA, sb);
+        registry.setForceRevert(false);
+        assertTrue(gate.allows(owner, payee, 1)); // back up: the signed policy applies again
+    }
 }
