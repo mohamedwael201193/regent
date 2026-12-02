@@ -40,5 +40,8 @@
       "destination": "/index.html",
       "source": "/((?!api/).*)"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
