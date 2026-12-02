@@ -414,6 +414,7 @@ export function Owner() {
       setQorex(n);
       setQorexAddr(addr);
       setAddress(addr);
+      localStorage.setItem('rg-qorex-connected', '1');
       setNotice('QoreX connected. It signs every grant, revoke and command; this page never holds your key.');
     } catch (e) {
       setError(`QoreX did not connect: ${e instanceof Error ? e.message : String(e)}`);
@@ -429,9 +430,38 @@ export function Owner() {
     }
   }, [qorexAddr, outcome]);
 
+  // Reconnect QoreX after a reload when this page was connected before. QoreX already approved this
+  // site, so no window opens; if it refuses, the flag is cleared and the page shows the connect button.
+  useEffect(() => {
+    if (localStorage.getItem('rg-qorex-connected') !== '1') return;
+    let live = true;
+    (async () => {
+      const n = await waitForQorex(3000);
+      if (!n || !live) return;
+      try {
+        const addr = await qorexConnect(n);
+        if (!live) return;
+        setQorex(n);
+        setQorexAddr(addr);
+        setAddress(addr);
+      } catch {
+        localStorage.removeItem('rg-qorex-connected');
+      }
+    })();
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleQorexDisconnect = () => {
+    localStorage.removeItem('rg-qorex-connected');
     setQorexAddr('');
     setAddress('');
+    setPqRegistered(null);
+    setPqStatus(null);
+    setOwnGrants(null);
+    setOwnBalance(null);
+    setTxp(null);
+    setOutcome(null);
     setNotice('QoreX disconnected from this page.');
   };
 
