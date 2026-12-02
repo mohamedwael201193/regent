@@ -367,6 +367,8 @@ Run file: `evidence/runs/2026-12-02-gate-every-owner.json`; the signed thread is
 
 The same card with the real QoreX wallet extension, on production at 390 and 1440 px (owner `qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06`): QoreX signed the bind (`0xface21820f62c7e95b7dc5f040689c6f81b30bc3e9011b3930bc02e90adaf909`) and limits of 0.05 QOR a payment and 0.1 QOR a day (`0x4f07b41ac4c328e19d775637473391b6f00f5f98d0a991c2f220794f6304bb26`). Regent then refused a sealed `pay 0.06 QOR` and paid 0.05 QOR (`62CFB00248C897634FF9E20B4F7B2FEC078BF934E6AECCF9B4286911B273668A` at 390, `858E46253F80754320CE8BCE78A74956D71ED7B9BCF9898D8E76E6A9D5DE6023` at 1440). A second policy, with a 0.15 QOR daily cap, went on chain from 1440 (`0x02376e58087a030a8ac73f5b9f14ecab2ba58c7a3dbb1c23a9ccef5de1c3b6cc`). Run file: `evidence/runs/2026-12-02-gate-qorex-prod.json`.
 
+<p align="center"><img src="media/owner-pq-limits-390.png" width="300" alt="Owner console at 390 px with QoreX: post-quantum limits in force, change #2, 0.05 QOR a payment and 0.15 QOR a day, to the Rent payee"></p>
+
 ### A language model in the loop, and the chain still decides
 
 The agent can hand one message to a real language model on [NEAR AI Cloud](#why-near-ai-cloud): `z-ai/glm-5.3-flash`, with `Qwen/Qwen3.6-35B-A3B-FP8` as the fallback. Both are "Confidential TEE" models. The owner opts in per message, so no other text goes to a model.
