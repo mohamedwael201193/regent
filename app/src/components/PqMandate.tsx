@@ -55,6 +55,11 @@ export function PqMandate({ address, canSign, qorex, pqRegistered, payees }: Pro
       const acct = (await fetch(`/api/rest/qorechain/pqc/v1/account/${address}`, { signal: AbortSignal.timeout(15_000) }).then((r) => r.json())) as { account?: { public_key?: string } };
       const gate = await readOwnerGate(evm, acct.account?.public_key ?? null);
       setRead({ state: 'ok', gate, payees: gate.payeesEvm.map((p) => sdk.evmToQor(p)) });
+      // Start the form from the limits in force, so signing again changes only what the owner edits.
+      if (gate.nonce > 0) {
+        if (gate.perTxUqor > 0n) setPerTx(String(Number(gate.perTxUqor) / 1e6));
+        if (gate.dailyUqor > 0n) setDaily(String(Number(gate.dailyUqor) / 1e6));
+      }
     } catch (e) {
       setRead({ state: 'error', message: e instanceof Error ? e.message : String(e) });
     }
