@@ -146,4 +146,16 @@ contract MandateGateV2EdgeTest is Test {
         gate.setPolicy(owner, 1, p, 50_000, 200_000, pkA, s);
         assertEq(_nonce(), 1);
     }
+
+    /// Whatever key x/pqc holds after a rotation, a policy signed by the bound key A is refused.
+    function testFuzz_anyOtherRegistryKeyBlocksTheBoundKey(bytes1 tag) public {
+        vm.assume(tag != bytes1(0x41));
+        gate.bind(owner, pkA, _bindSig(pkA));
+        registry.set(owner, _key(tag));
+        address[] memory p = _payees(1);
+        bytes memory s = _policySig(pkA, 1, p, 1, 4);
+        vm.expectRevert(MandateGateV2.KeyNotCurrent.selector);
+        gate.setPolicy(owner, 1, p, 1, 4, pkA, s);
+        assertFalse(gate.allows(owner, address(0xBEEF), 1));
+    }
 }
