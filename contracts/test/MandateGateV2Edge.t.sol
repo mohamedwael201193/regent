@@ -158,4 +158,15 @@ contract MandateGateV2EdgeTest is Test {
         gate.setPolicy(owner, 1, p, 1, 4, pkA, s);
         assertFalse(gate.allows(owner, address(0xBEEF), 1));
     }
+
+    event Rebound(address indexed owner, bytes32 oldPkHash, bytes32 newPkHash);
+
+    function test_rebindEmitsOldAndNewKeyHashes() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        registry.set(owner, pkB);
+        bytes memory s = _bindSig(pkB);
+        vm.expectEmit(true, false, false, true, address(gate));
+        emit Rebound(owner, keccak256(pkA), keccak256(pkB));
+        gate.rebind(owner, pkB, s);
+    }
 }
