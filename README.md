@@ -607,6 +607,21 @@ npm run reverify
 
 ---
 
+## Tests, mutation and re-checks
+
+| Suite | Result | How to run | Evidence |
+|---|---|---|---|
+| Foundry, all contracts | **110 passed, 0 failed** (ProxyPolicy 52, MandateGate 23 with fuzz, invariants and the mutation-driven hardening tests, MandateGateV2 26, DecisionLog 9) | `forge test` | [CI runs](https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml) |
+| MandateGateV2 alone | 22 unit + 3 fuzz tests and 1 invariant suite; a mock `pqcKeyStatus` also returns unproven, other-algorithm and truncated entries, and every one must fail closed | `forge test --match-contract MandateGateV2` | [`contracts/test/MandateGateV2.t.sol`](contracts/test/MandateGateV2.t.sol), [`MandateGateV2Edge.t.sol`](contracts/test/MandateGateV2Edge.t.sol) |
+| Mutation, MandateGate and DecisionLog | **26 of 26 killed** (+1 equivalent mutant, explained) | `node contracts/script/mutation-check.mjs` | [`docs/MUTATION.md`](docs/MUTATION.md), [`contracts/mutations-results.json`](contracts/mutations-results.json) |
+| Mutation, MandateGateV2 | **19 of 19 killed** | `node contracts/script/mutation-check.mjs --set v2` | [`contracts/mutations-v2-results.json`](contracts/mutations-v2-results.json) |
+| Hostile calls on the live MandateGate | 1,000 calls, 820 hostile, **0 accepted**, 1,000 of 1,000 as predicted | `npm run campaign` | [`evidence/campaign/2026-12-02.json`](evidence/campaign/2026-12-02.json) |
+| Hostile calls on the live MandateGateV2 | 1,000 calls, 930 hostile, **0 accepted**, 70 of 70 controls accepted | `node scripts/pq/gate-v2-campaign.mjs` | [`evidence/campaign/2026-12-02-gate-v2.json`](evidence/campaign/2026-12-02-gate-v2.json) |
+| Unit tests (TypeScript) | core 103, MCP 57, gate relay 8 (in CI); app 79 | `npm test`, `npm --prefix app test` | [CI runs](https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml) |
+| Re-check every recorded proof against the chain | **101 checks, all pass**, including the deployed bytecode of all three contracts against the source | `npm run reverify` (no keys) | [`evidence/reverify-latest.txt`](evidence/reverify-latest.txt), [daily CI](https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml) |
+
+Re-run for this README on 2 Dec 2026: `forge test` gave 110 passed, 0 failed, and `npm run reverify` gave `reverify: OK (101 checks)`.
+
 ## What Regent does
 
 **For the owner**
