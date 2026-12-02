@@ -2,8 +2,11 @@
  *  The nine-line text must match the agent's byte for byte: the agent hashes
  *  the previous row's text into `prev` and checks every field. */
 
-export const REGENT_WATCH_URL: string =
-  (import.meta.env.VITE_REGENT_WATCH_URL as string | undefined) ?? 'https://regent-watch.onrender.com';
+/** The agent service. In production it is reached through the same-origin pass-through (/api/watch), so a
+ *  restarting service never shows up as a CORS error; local dev talks to it directly. */
+export const REGENT_WATCH_URL: string = import.meta.env.DEV
+  ? ((import.meta.env.VITE_REGENT_WATCH_URL as string | undefined) ?? 'https://regent-watch.onrender.com')
+  : '/api/watch';
 export const CHAIN_ID = 'qorechain-diana';
 
 export interface ThreadRow {
@@ -52,7 +55,19 @@ export async function nextRowFields(rows: ThreadRow[], o: { owner: string; agent
 }
 
 export async function fetchThread(owner: string, signal?: AbortSignal): Promise<ThreadRow[]> {
-  const r = await fetch(`${REGENT_WATCH_URL}/thread/${owner}`, { signal });
+  let r: Response | null = null;
+  // The agent service may be restarting (it redeploys on every push): retry twice before saying it is unreachable.
+  for (let i = 0; i < 3; i++) {
+    try {
+      r = await fetch(`${REGENT_WATCH_URL}/thread/${owner}`, { signal });
+      if (r.ok || r.status < 500) break;
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      r = null;
+    }
+    await new Promise((res) => setTimeout(res, 2000 * (i + 1)));
+  }
+  if (!r) throw new Error('the agent service did not answer');
   if (!r.ok) throw new Error(`thread ${r.status}`);
   const j = (await r.json()) as { rows?: ThreadRow[] };
   return Array.isArray(j.rows) ? j.rows : [];
