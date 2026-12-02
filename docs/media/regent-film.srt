@@ -1,232 +1,240 @@
 1
-00:00:00,200 --> 00:00:02,798
+00:00:00,200 --> 00:00:03,178
 Regent: give your AI a mandate, not your key.
 
 2
-00:00:02,798 --> 00:00:05,570
+00:00:03,178 --> 00:00:06,018
 It is an AI agent with its own post-quantum key,
 
 3
-00:00:05,570 --> 00:00:07,879
+00:00:06,018 --> 00:00:07,999
 and it acts only inside limits you sign.
 
 4
-00:00:08,367 --> 00:00:10,621
+00:00:08,367 --> 00:00:10,614
 You write the mandate in plain sentences:
 
 5
-00:00:10,621 --> 00:00:13,096
+00:00:10,614 --> 00:00:13,470
 who Regent may pay, how much, and until when.
 
 6
-00:00:13,096 --> 00:00:16,176
+00:00:13,470 --> 00:00:16,296
 One tap signs it as grants, and the chain enforces them.
 
 7
-00:00:17,067 --> 00:00:20,416
+00:00:17,067 --> 00:00:22,456
 Every action carries a 4,627-byte ML-DSA-87
 
 8
-00:00:20,416 --> 00:00:23,065
+00:00:22,456 --> 00:00:24,489
 signature that the chain verifies.
 
 9
-00:00:23,065 --> 00:00:27,349
+00:00:24,489 --> 00:00:27,480
 A stolen classical owner key cannot change the mandate.
 
 10
-00:00:27,833 --> 00:00:30,017
+00:00:27,867 --> 00:00:30,107
 Each decision is signed and hash-chained,
 
 11
-00:00:30,017 --> 00:00:32,308
+00:00:30,107 --> 00:00:32,475
 and its hash rides in the transaction memo.
 
 12
-00:00:32,308 --> 00:00:34,811
+00:00:32,475 --> 00:00:34,965
 Every claim on the site is a mined transaction.
 
 13
-00:00:35,300 --> 00:00:38,322
+00:00:35,333 --> 00:00:38,296
 QoreChain refuses anything outside the limits you set.
 
 14
-00:00:38,322 --> 00:00:41,064
+00:00:38,296 --> 00:00:41,217
 Now a real QoreX wallet runs it, live on testnet.
 
 15
-00:00:41,567 --> 00:00:43,814
+00:00:41,600 --> 00:00:43,999
 On the owner console, I connect QoreX.
 
 16
-00:00:43,814 --> 00:00:45,529
+00:00:43,999 --> 00:00:45,787
 It holds my post-quantum key.
 
 17
-00:00:45,529 --> 00:00:46,890
+00:00:45,787 --> 00:00:47,045
 The page never sees it.
 
 18
-00:00:47,400 --> 00:00:48,427
+00:00:47,433 --> 00:00:48,593
 Let Regent act.
 
 19
-00:00:48,427 --> 00:00:51,920
+00:00:48,593 --> 00:00:52,218
 The review shows the mandate: up to 5 QOR in total,
 
 20
-00:00:51,920 --> 00:00:54,592
+00:00:52,218 --> 00:00:55,060
 to one listed payee, until 17 December.
 
 21
-00:00:55,100 --> 00:00:58,170
+00:00:55,433 --> 00:00:57,795
 QoreX shows the four grants and the fee,
 
 22
-00:00:58,170 --> 00:01:00,318
+00:00:57,795 --> 00:01:01,047
 0.135 QOR, before I approve.
 
 23
-00:01:02,033 --> 00:01:05,023
+00:01:02,633 --> 00:01:07,344
 Confirmed in block 11,136,184.
 
 24
-00:01:05,023 --> 00:01:08,112
+00:01:07,344 --> 00:01:08,832
 The chain now holds the limits.
 
 25
-00:01:08,600 --> 00:01:13,167
+00:01:09,200 --> 00:01:14,983
 Then post-quantum limits: 0.05 QOR a payment, 0.3 a day.
 
 26
-00:01:13,167 --> 00:01:16,755
+00:01:14,983 --> 00:01:18,970
 My ML-DSA-87 key signs them, and MandateGate
 
 27
-00:01:16,755 --> 00:01:20,506
+00:01:18,970 --> 00:01:21,811
 checks that signature on chain with pqcVerify.
 
 28
-00:01:21,000 --> 00:01:22,995
+00:01:22,200 --> 00:01:24,199
 Now a command: pay the rent.
 
 29
-00:01:22,995 --> 00:01:25,844
+00:01:24,199 --> 00:01:25,979
 It is sealed in this browser to Regent's
 
 30
-00:01:25,844 --> 00:01:28,480
+00:01:25,979 --> 00:01:29,260
 ML-KEM-1024 key, and signed in QoreX.
 
 31
-00:01:28,967 --> 00:01:33,620
+00:01:29,633 --> 00:01:32,058
 Regent anchors a commitment, then pays:
 
 32
-00:01:33,620 --> 00:01:37,796
+00:01:32,058 --> 00:01:38,909
 0.05 QOR, code 0, block 11,136,260.
 
 33
-00:01:38,300 --> 00:01:39,742
+00:01:39,300 --> 00:01:40,797
 Its answer is signed too.
 
 34
-00:01:39,742 --> 00:01:43,029
+00:01:40,797 --> 00:01:44,149
 Verify checks it against the agent's key on chain: valid.
 
 35
-00:01:43,933 --> 00:01:46,413
+00:01:44,933 --> 00:01:48,379
 0.06 QOR is above the cap I signed.
 
 36
-00:01:46,413 --> 00:01:50,026
+00:01:48,379 --> 00:01:51,313
 Regent refuses before the chain, and signs nothing.
 
 37
-00:01:51,033 --> 00:01:54,619
+00:01:52,200 --> 00:01:55,708
 Prove a stranger: Regent tries a payee outside the grant,
 
 38
-00:01:54,619 --> 00:01:56,632
+00:01:55,708 --> 00:01:57,407
 and the chain itself refuses it.
 
 39
-00:01:56,632 --> 00:01:57,072
+00:01:57,407 --> 00:01:58,439
 Code 4.
 
 40
-00:01:57,072 --> 00:01:57,953
+00:01:58,439 --> 00:01:59,240
 Nothing moved.
 
 41
-00:01:59,067 --> 00:02:00,778
+00:02:00,233 --> 00:02:02,235
 Free text acts only through ask:
 
 42
-00:02:00,778 --> 00:02:03,023
+00:02:02,235 --> 00:02:04,310
 a model reads it and proposes one command.
 
 43
-00:02:04,333 --> 00:02:08,489
+00:02:05,500 --> 00:02:10,961
 GLM-5.3 Flash, in NEAR AI's TEE, read it as this payment,
 
 44
-00:02:08,489 --> 00:02:10,894
+00:02:10,961 --> 00:02:12,673
 and its signed reply checked out.
 
 45
-00:02:10,894 --> 00:02:15,050
+00:02:12,673 --> 00:02:16,482
 Then Regent's checks and the chain decided: paid, code 0.
 
 46
-00:02:15,533 --> 00:02:20,439
-On the explorer: success, the decision hash in the memo,
+00:02:16,867 --> 00:02:20,452
+On the explorer, the payment the model proposed: success,
 
 47
-00:02:20,439 --> 00:02:23,592
-and a signature marked quantum-safe.
+00:02:20,452 --> 00:02:24,177
+the decision hash in the memo, and a signature marked quantum-safe.
 
 48
-00:02:23,592 --> 00:02:25,607
+00:02:24,177 --> 00:02:28,579
 ML-DSA-87, 4,627 bytes.
 
 49
-00:02:27,700 --> 00:02:30,225
+00:02:30,167 --> 00:02:32,303
 The stranger payment is on chain too:
 
 50
-00:02:30,225 --> 00:02:32,204
+00:02:32,303 --> 00:02:34,791
 failed, code 4, unauthorized.
 
 51
-00:02:33,200 --> 00:02:34,469
+00:02:35,667 --> 00:02:37,351
 8 of 8 guarantees proven:
 
 52
-00:02:34,469 --> 00:02:36,905
+00:02:37,351 --> 00:02:39,492
 the proof page re-reads each one from the chain.
 
 53
-00:02:38,600 --> 00:02:40,415
+00:02:41,067 --> 00:02:43,011
 In a recorded test, an owner's own
 
 54
-00:02:40,415 --> 00:02:42,603
+00:02:43,011 --> 00:02:45,461
 classical key tried to widen its mandate.
 
 55
-00:02:42,603 --> 00:02:43,884
+00:02:45,461 --> 00:02:46,981
 MandateGate reverted it,
 
 56
-00:02:43,884 --> 00:02:46,340
+00:02:46,981 --> 00:02:48,952
 and the page re-reads that from the chain now.
 
 57
-00:02:46,833 --> 00:02:48,967
+00:02:49,333 --> 00:02:51,617
 And this run's model reply is listed,
 
 58
-00:02:48,967 --> 00:02:50,294
+00:02:51,617 --> 00:02:52,914
 its signature verified.
+
+59
+00:02:53,900 --> 00:02:56,836
+Regent: give your AI a mandate, not your key.
+
+60
+00:02:56,836 --> 00:02:58,338
+Live on QoreChain testnet.
 
