@@ -467,7 +467,7 @@ Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `
 | Native `x/authz` | The mandate is `SendAuthorization`, `StakeAuthorization` and two `GenericAuthorization` grants. The chain, not an app, is the enforcer. Refusals are `ErrUnauthorized` and `authorization not found` codes |
 | `x/gov` through `MsgExec` | The agent votes as the owner with `MsgVote` inside `MsgExec`. The reason rides in the vote metadata |
 | `x/staking`, `x/distribution` | Allow-listed delegation, reward claim and restake in one `MsgExec` when rewards beat the fee by the policy ratio |
-| Cross-VM parameters | Read live to analyse proposals that touch the bridge |
+| Cross-VM parameters | Read live to analyze proposals that touch the bridge |
 | QoreChain kit credit | The agent tool endpoint is the official QoreChain MCP server, [`@qorechain/mcp`](https://www.npmjs.com/package/@qorechain/mcp) 0.1.1 (Apache-2.0), used unmodified and served read-only at `/api/mcp`. |
 | QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87 and ML-KEM-1024. `@qorechain/evm` is used by the MCP package. The chain's read tools are also served read-only by the official `@qorechain/mcp` 0.1.1 server at `/api/mcp` (it never signs, holds a key or broadcasts) |
 | Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,634 gas used ([`C5BC5F49…E014`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014)), and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
