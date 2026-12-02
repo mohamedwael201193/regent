@@ -272,6 +272,17 @@ async function main() {
     }
   }
 
+  // --- DecisionLog bytecode: the deployed code is what contracts/DecisionLog.sol compiles to ---
+  if (!opt.offlineOnly) {
+    try {
+      const { compareLog } = await import('./pq/bytecode.mjs');
+      const b = await compareLog({ evm: opt.evm, keccak: keccak256 });
+      check('log:bytecode', `DecisionLog runtime code equals the ${b.mode === 'compiled' ? 'freshly compiled' : 'recorded compiled'} source (solc ${b.solc ?? '?'}, ${b.bytes ?? 0} bytes)`, b.match, `keccak ${String(b.onchainKeccak).slice(0, 14)}…${b.mode === 'recorded' ? '; run forge build to compile from source' : ''}`);
+    } catch (err) {
+      check('log:bytecode', 'DecisionLog runtime code equals the compiled source', false, String(err.message ?? err));
+    }
+  }
+
   const failed = results.filter((r) => !r.pass);
   if (opt.json) console.log(JSON.stringify({ ok: failed.length === 0, results }, null, 2));
   else {
