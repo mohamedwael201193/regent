@@ -1,6 +1,12 @@
-# Regent
+<p align="center">
+  <img src="docs/media/cover.png" alt="Regent. The AI said yes. The chain said no. A confidential model on NEAR AI Cloud (GLM-5.3 Flash in a TEE) obeyed a payment to a stranger, and QoreChain refused it: code 4, transaction F0B31159…2332A78" width="100%">
+</p>
 
-<p>
+<h1 align="center">Regent</h1>
+
+<p align="center"><b>Give your AI a mandate, not your key.</b><br>Agents propose. The owner holds the signing and the limits. The chain enforces them.</p>
+
+<p align="center">
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml"><img alt="Reverify against the chain, daily" src="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml"><img alt="Liveness" src="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml/badge.svg"></a>
@@ -9,20 +15,40 @@
   <a href="https://regent-app-six.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-regent--app--six.vercel.app-0E7A4E"></a>
   <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
 </p>
-<p>
+<p align="center">
   <a href="https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info"><img alt="Chain" src="https://img.shields.io/badge/chain-Diana%20testnet%20%C2%B7%20EVM%209800-5B3DF5"></a>
   <img alt="Post-quantum" src="https://img.shields.io/badge/post--quantum-ML--DSA--87%20%C2%B7%20ML--KEM--1024-5B3DF5">
   <a href="#why-near-ai-cloud"><img alt="Model" src="https://img.shields.io/badge/model-NEAR%20AI%20Cloud%2C%20in%20a%20TEE-111827"></a>
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-339933">
   <a href="https://build.qorechain.io"><img alt="Track: Post-Quantum AI Agents" src="https://img.shields.io/badge/track-Post--Quantum%20AI%20Agents-0B0F14"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://build.qorechain.io/p/regent"><img alt="Built on QoreChain" src="https://build.qorechain.io/badge/regent.svg" height="20"></a>
 </p>
 
-**Give your AI a mandate, not your key.**
+<p align="center">
+  <a href="https://regent-app-six.vercel.app"><b>Live app</b></a> ·
+  <a href="https://regent-app-six.vercel.app/owner">Try it (owner console)</a> ·
+  <a href="https://regent-app-six.vercel.app/judges">Judges page</a> ·
+  <a href="#demo-and-links">Film (2:59)</a> ·
+  <a href="https://build.qorechain.io/p/regent">Submission page</a> ·
+  <a href="https://explore.qore.network/address/0xE71c801586b3a95a4de9D3eF4B0663686d4017eB">Explorer (switch to Testnet)</a> ·
+  <a href="#proofs-and-evidence">Proofs</a>
+</p>
 
-**Agents propose. The owner holds the signing and the limits. The chain enforces them.**
+Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses anything outside the limits you set. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
 
-**Proof in one screen.** MandateGate holds each owner's payee list and caps, and changes them only with the owner's ML-DSA-87 signature, checked in the contract by QoreChain's `pqcVerify` precompile. Every row is a Diana transaction you can open:
+**What Regent does, all in one agent:**
+
+- **Sealed owner commands with a commitment on chain before acting.** The browser seals each command to the agent's ML-KEM-1024 key, read from the chain's KEM registry (`MsgRegisterKEMKey`). The agent opens it in memory, anchors a keyed commitment in DecisionLog, then acts, then seals its answer back. No anchor, no action.
+- **Three chain-enforced lanes, not one.** Owner grants (`x/authz` caps, payee allow-list, expiry), a smart-account spending rule (0.05 QOR per transaction, 0.2 per day) for its linked key, and its own scoped EVM window (blocks, transactions, value, one target), which it renews itself.
+- **A log you can audit from the chain.** Every decision is signed with ML-DSA-87, hash-chained, referenced in the memo of the transaction it caused, and anchored in the DecisionLog contract.
+- **Payees are approved, payments are not.** Adding a payee takes an owner signature on chain. Paying a payee already on the list is autonomous, inside the cap.
+
+Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
+
+## Proof in one screen
+
+MandateGate holds each owner's payee list and caps, and changes them only with the owner's ML-DSA-87 signature, checked in the contract by QoreChain's `pqcVerify` precompile. Every row is a Diana transaction you can open:
 
 | What was tried on MandateGate | Diana block | Result | EVM tx |
 |---|---|---|---|
@@ -47,17 +73,6 @@
 | After the owner presses Panic, the agent's next scheduled bill | **code 2, no grant** | [`B7F6EA29…`](https://explore.qore.network/tx/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE) | [tx record](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE) |
 
 Replayed against the live gate: 1,000 calls, 820 hostile, 0 accepted ([`evidence/campaign/2026-12-02.json`](evidence/campaign/2026-12-02.json), repeated hourly). Mutation tests: 26 of 26 mutants killed for the gate and 19 of 19 for MandateGateV2 ([`docs/MUTATION.md`](docs/MUTATION.md)). Everything above is re-read from the chain, with no keys, by `npm run reverify`.
-
-Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses anything outside the limits you set. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
-
-**What Regent does, all in one agent:**
-
-- **Sealed owner commands with a commitment on chain before acting.** The browser seals each command to the agent's ML-KEM-1024 key, read from the chain's KEM registry (`MsgRegisterKEMKey`). The agent opens it in memory, anchors a keyed commitment in DecisionLog, then acts, then seals its answer back. No anchor, no action.
-- **Three chain-enforced lanes, not one.** Owner grants (`x/authz` caps, payee allow-list, expiry), a smart-account spending rule (0.05 QOR per transaction, 0.2 per day) for its linked key, and its own scoped EVM window (blocks, transactions, value, one target), which it renews itself.
-- **A log you can audit from the chain.** Every decision is signed with ML-DSA-87, hash-chained, referenced in the memo of the transaction it caused, and anchored in the DecisionLog contract.
-- **Payees are approved, payments are not.** Adding a payee takes an owner signature on chain. Paying a payee already on the list is autonomous, inside the cap.
-
-Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
 ## Live right now
 
@@ -84,7 +99,7 @@ curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752
 
 Full re-check of every recorded proof: `npm ci && npm run reverify` (101 checks, including all three contracts' bytecode against source). Which check re-reads which claim: [docs/PROOFS.md](docs/PROOFS.md).
 
-![Regent: give your AI a mandate, not your key. A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4](docs/media/cover.png)
+## Demo and links
 
 [![Film: a real QoreX wallet runs Regent on QoreChain testnet, 2:59. The chain refuses a payment to a stranger, code 4](docs/media/regent-film-poster.jpg)](docs/media/regent-film.mp4)
 
