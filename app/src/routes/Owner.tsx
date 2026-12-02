@@ -21,6 +21,7 @@ import { fetchOwnGrants, type OwnGrant } from '../lib/ownGrants';
 import type { LogEntry } from '../lib/verifyLog';
 import { displayText, safeText } from '../lib/sanitize';
 import { DripButton, TalkToRegent } from '../components/TalkToRegent';
+import { PqMandate } from '../components/PqMandate';
 import { qorexConnect, qorexSignAndBroadcast, shieldText, waitForQorex, type QoreXNative } from '../lib/qorex';
 
 const AGENT_ADDRESS = LIVE_AGENT;
@@ -1001,6 +1002,15 @@ export function Owner() {
           <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
             {mandateMsg}
           </div>
+        )}
+        {address && (
+          <PqMandate
+            address={address}
+            canSign={canSign}
+            qorex={qorexAddr ? qorex : undefined}
+            pqRegistered={pqRegistered}
+            payees={payees.split(',').map((p) => p.trim()).filter(Boolean)}
+          />
         )}
       </section>
 
