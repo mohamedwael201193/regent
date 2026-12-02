@@ -59,6 +59,10 @@ curl -s $REST/cosmos/tx/v1beta1/txs/B33F63D9591240B6C1618571F28245ECCAA3AF3D0EE8
 
 # 5. The agent's own scoped EVM window (target: DecisionLog only)
 curl -s $REST/qorechain/pqc/v1/evm_window/$AGENT
+
+# 6. A policy change signed with a classical key, refused by MandateGate on chain (status 0x0 = reverted)
+curl -s -X POST https://evm-testnet.qore.host -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333"]}' | grep -o '"status":"[^"]*"'
 ```
 
 Or run every recorded proof at once: `npm ci && npm run reverify`. A five-minute tour is in [JUDGE.md](JUDGE.md).
@@ -157,6 +161,8 @@ Asking the owner to approve every payment does not scale and trains them to clic
 | Case | What happens | Proof |
 |---|---|---|
 | Agent key leaks | The thief is the agent: bounded by the grants (payees, cap, expiry), the smart-account rule and the window scope. The owner revokes in one transaction | refusals with codes 4, 2 and the spending rule above |
+| Owner's classical key stolen | Three layers refuse it. The chain rejects a classical-only transaction from a PQ-registered account at admission (code 20, `pqc`). EVM transactions need a window that only the ML-DSA-87 key can open. MandateGate accepts a payee or limit change only with the owner's ML-DSA-87 signature, checked on chain by the `pqcVerify` precompile, and Regent reads it before paying | `evidence/runs/2026-12-02-mandate-gate.json`, section below |
+| A language model obeys an injected instruction | With `ask`, the model's proposal goes through every Regent check, and Regent refused. With `obey`, the proposal goes straight to the chain, and the chain refused (codes 4 and 5) | `evidence/runs/2026-12-02-model-in-loop.json`, section below |
 | Agent host compromised | Sealed commands in flight are readable. Spending is still bounded as above | see "Sealed commands" |
 | Owner revokes | The grant is gone from the revoke's block. Measured with a dev owner and the dev agent: revoke at block 11116608, the agent's next `MsgExec` (block 11116611) refused with code 2, `failed to get grant` | `evidence/runs/2026-12-02-revocation-window.json` (`A5A07035…`, `EBAEF56B…`) |
 | What stays usable after a revoke | Only the agent's own scoped EVM window, which can call nothing but DecisionLog with the agent's own fee float | live window record above |
