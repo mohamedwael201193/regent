@@ -78,4 +78,17 @@ contract MandateGateV2EdgeTest is Test {
         assertTrue(gate.allows(owner, payee, 60_000));
         assertEq(_nonce(), 2);
     }
+
+    /// Rotating back to the bound key makes it current again: the old policy is valid again because the
+    /// key that signed it is, once more, the one x/pqc holds. Documented behaviour, not a bypass.
+    function test_rotatingBackToTheBoundKeyRestoresIt() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        _policy(pkA, 1, 50_000);
+        registry.set(owner, pkB);
+        assertFalse(gate.allows(owner, payee, 1));
+        registry.set(owner, pkA);
+        assertTrue(gate.allows(owner, payee, 1));
+        _policy(pkA, 2, 70_000);
+        assertEq(_nonce(), 2);
+    }
 }
