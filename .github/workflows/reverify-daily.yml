@@ -1,5 +1,6 @@
 # Daily keyless re-check of every recorded claim against the live testnet.
-# Uses Node built-ins only: no install, no key, read-only.
+# Uses Node built-ins only: no npm install, no key, read-only. Foundry compiles
+# MandateGate from source so the deployed bytecode is compared with it.
 name: Reverify (daily)
 on:
   schedule:
@@ -7,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/reverify.mjs', 'evidence/**', '.github/workflows/reverify-daily.yml']
+    paths: ['scripts/reverify.mjs', 'scripts/pq/**', 'contracts/**', 'evidence/**', '.github/workflows/reverify-daily.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Compile MandateGate from source (solc pinned in foundry.toml)
+        run: forge build --skip test
       - name: Re-check every claim against the chain
         run: node scripts/reverify.mjs | tee reverify.txt
       - uses: actions/upload-artifact@v4
