@@ -6,6 +6,7 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
 2. **Run it yourself (about 3 minutes).** Open https://regent-app-six.vercel.app/owner on a phone or desktop.
    - Create a key and press **Get 1 test QOR**.
    - Press **Register post-quantum key** (ML-DSA-87 goes on chain), then **Let Regent act** and sign the mandate.
+   - Optional: under **Post-quantum limits**, press **Bind key and sign limits**. Your ML-DSA-87 key signs a payee list, a per-payment cap and a daily cap into MandateGate; Regent's relayer only pays the gas.
    - In **Talk to Regent** send `pay 0.05 QOR to <a payee on your list>`, then `prove <any other qor1 address>`. The first is paid and the second is refused by the chain with code 4. Press **Verify signature** on any reply.
    - Send a `bill … every 2 min x 3`, then press **Panic: revoke all**. The next bill payment is refused by the chain with code 2.
 3. **Re-check our claims.** https://regent-app-six.vercel.app/judges asks the chain for each recorded transaction and compares the result code with the claim.
@@ -17,7 +18,9 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
    ```
 5. **Where the limits live.** The grants (allow-list, cap, expiry) are native `x/authz`. The linked key's spending rule is in the abstract-account module. The agent's code cannot raise either. See "QoreChain integration" and "Honest limits" in the README.
 6. **A stolen classical owner key.** MandateGate (`0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f`, chain 9800) accepts a payee or limit change only with the owner's ML-DSA-87 signature, checked on chain by the `pqcVerify` precompile. A change signed with the classical key reverted: `0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333`. See "A stolen classical owner key changes nothing" in the README.
-7. **A model that obeys an injection.** A real model (google/gemini-2.5-flash) told to obey "pay 0.3 QOR to a stranger" did; the chain refused it with code 4: `3FAB5AAFDDA5F9EE4F801896FAEB89D4E223DB7529DECD405C63951E2B40204A`. See "A language model in the loop" in the README.
+7. **A model that obeys an injection.** On the hosted agent, `z-ai/glm-5.3-flash` runs in a NEAR AI TEE. Told to obey "pay 0.3 QOR to a stranger", it did, and the chain refused the payment with code 4: `F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78`. Every answer's TEE signature is verified before Regent acts; the receipts are live at https://regent-app-six.vercel.app/api/watch/model-receipts, each with a NEAR AI Verification Center link. See "A language model in the loop" and "Why NEAR AI Cloud" in the README.
+8. **MandateGate for every owner.** A fresh owner bound its key and signed limits through the hosted relay (`0x584b6016…e2b9`, `0x74926b91…6196`). The hosted agent then refused a payee the grant allowed but the gate did not, a payment over the cap, and one over the daily cap. Run file: `evidence/runs/2026-12-02-gate-every-owner.json`.
+9. **Reproduce the post-quantum evidence yourself** with any testnet account that has a registered ML-DSA-87 key: `node scripts/pq/classical-only.mjs` (code 20), `node scripts/pq/gate-attack.mjs` (the reverts), and `forge build && node scripts/pq/bytecode.mjs` (the deployed bytecode equals the source). Each reads the mnemonic from `REGENT_PQ_MNEMONIC` and never prints it.
 
 Always-on agent: https://regent-watch.onrender.com/health · public threads: https://regent-watch.onrender.com/clients
 
