@@ -675,7 +675,7 @@ npm run build
 ```bash
 npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
 npm --prefix app test       # app 79 tests
-(cd contracts && forge test) # 109 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, MandateGateV2 22 + 3 fuzz, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
+(cd contracts && forge test) # 110 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, MandateGateV2 22 + 3 fuzz + 1 invariant suite (allows only with the registry key, nonce never decreases, cap holds), DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
 node contracts/script/mutation-check.mjs   # 26 of 26 mutants killed (docs/MUTATION.md)
 node contracts/script/mutation-check.mjs --set v2   # MandateGateV2: 19 of 19 killed (CI: .github/workflows/mutation.yml runs both sets on every contract change and weekly)
 npm run campaign                     # 800 hostile eth_calls on the live gate, oracle-checked
