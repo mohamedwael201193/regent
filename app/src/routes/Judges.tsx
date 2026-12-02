@@ -157,14 +157,14 @@ export function Judges() {
                     {i + 1}. {r.step}
                   </p>
                   <TxLink hash={r.hash} /> <span style={{ fontSize: 14, color: '#4b5563' }}>· code {r.code}</span>
-                  {r.note && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.55 }}>{r.note}</p>}
+                  {r.note && <p style={{ margin: '6px 0 0', fontSize: 16, color: '#3d434c', lineHeight: 1.55 }}>{r.note}</p>}
                 </div>
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void recheck(r.hash, r.code)} disabled={check?.state === 'checking'}>
                   {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
                 </button>
               </div>
               {check && check.state !== 'idle' && (
-                <p role="status" style={{ margin: '10px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                <p role="status" style={{ margin: '10px 0 0', fontSize: 16, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
                   {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}
                   {check.detail}
                 </p>
@@ -217,7 +217,7 @@ export function Judges() {
                   <p style={{ margin: '0 0 4px', fontSize: 16, lineHeight: 1.5 }}>{t.what}: <b>{t.expect === 'success' ? 'accepted' : `reverted (${t.error})`}</b></p>
                   <TxLink hash={t.hash} />
                   {check && check.state !== 'idle' && (
-                    <p role="status" style={{ margin: '6px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                    <p role="status" style={{ margin: '6px 0 0', fontSize: 16, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
                       {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}{check.detail}
                     </p>
                   )}
@@ -252,7 +252,7 @@ export function Judges() {
                 </button>
               </div>
               {check && check.state !== 'idle' && (
-                <p role="status" style={{ margin: '10px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                <p role="status" style={{ margin: '10px 0 0', fontSize: 16, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
                   {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}
                   {check.detail}
                 </p>
@@ -280,7 +280,7 @@ export function Judges() {
           <li><b>The chain:</b> before the agent acts, DecisionLog anchors the hash of the signed decision that carries the commitment (envelope hash and an HMAC of the command keyed by the envelope’s content key); then the transfer.</li>
           <li><b>A compromised agent host</b> can read commands in flight, and still cannot pay an unlisted payee, exceed the grant’s cap, or act after expiry or revoke: the chain checks those.</li>
         </ul>
-        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.6 }}>
+        <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c', lineHeight: 1.6 }}>
           ML-KEM-1024 only, no X25519: the wrap key is HKDF-SHA256 of the shared secret, salted with the hash of the KEM ciphertext and bound to the thread, sequence and both addresses.
           ML-DSA-87 proves who wrote a command, not secrecy. The agent checks your command signature off chain, against your ML-DSA-87 key on chain; the chain checks every transaction’s
           hybrid signature and enforces the grants. Sizes: signature 4,627 bytes, sealed envelope about 6.7 KB. Agent key on chain: <TxLink hash="52032E20FAB55473849EA419A8D2A9800AA83D06399392C49DD4CBFFA78DB02C" />.
@@ -294,7 +294,7 @@ export function Judges() {
           What still gets through: a fake invoice for a normal amount to a payee already listed. The loss is bounded by the grant’s remaining cap, to listed payees, until expiry or revoke.
           Every command Regent does not act on gets the same reply; the reason goes only to its signed log.
         </p>
-        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.6 }}>
+        <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c', lineHeight: 1.6 }}>
           Measured: after a revoke at block 11116608 the agent’s next payment (block 11116611) was refused with code 2, “failed to get grant”. A scoped EVM window past its expiry is refused by the node at broadcast (“EVM authorisation window exhausted”).
           The model never holds a key; Regent’s MCP server holds only the agent’s grantee key, bounded by the grants. Anchors and window calls are secp256k1 EVM transactions.
         </p>
@@ -313,12 +313,12 @@ export function Judges() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         {(live.health?.checks ?? []).map((c) => (
           <div key={c.name} className="rg-card" style={{ padding: 16 }}>
-            <p style={{ margin: '0 0 4px', fontSize: 14, color: '#3d434c' }}>{HEALTH_LABELS[c.name] ?? c.name}</p>
+            <p style={{ margin: '0 0 4px', fontSize: 16, color: '#3d434c' }}>{HEALTH_LABELS[c.name] ?? c.name}</p>
             <p style={{ margin: 0, fontWeight: 700, fontSize: 16, lineHeight: 1.5, color: c.ok ? '#0f5132' : '#a92e26' }}>{c.ok ? '✓ ' : '✗ '}{c.detail}</p>
           </div>
         ))}
         <div className="rg-card" style={{ padding: 16 }}>
-          <p style={{ margin: '0 0 4px', fontSize: 14, color: '#3d434c' }}>Owners</p>
+          <p style={{ margin: '0 0 4px', fontSize: 16, color: '#3d434c' }}>Owners</p>
           <p style={{ margin: 0, fontWeight: 700, fontSize: 16, lineHeight: 1.5 }}>
             {live.grantOwners ?? '…'} owner{live.grantOwners === 1 ? '' : 's'} with a live grant to Regent · {live.threads ?? '…'} owner threads with the agent
           </p>
@@ -330,7 +330,7 @@ export function Judges() {
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>
-      <p style={{ margin: '0 0 12px', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
+      <p style={{ margin: '0 0 12px', fontSize: 16, color: '#4b5563', lineHeight: 1.6 }}>
         Each transaction link opens the explorer on Mainnet by default; click Testnet once in the explorer header and it
         stays for that browser.
       </p>
@@ -349,7 +349,7 @@ export function Judges() {
                   </p>
                   <TxLink hash={c.hash} />
                   {c.kind === 'grant' && !c.memo && c.identity !== 'current' && (
-                    <p style={{ margin: '8px 0 0', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
+                    <p style={{ margin: '8px 0 0', fontSize: 16, color: '#4b5563', lineHeight: 1.6 }}>
                       The recorded grant carried no memo. New grants signed from this console carry the policy hash in the
                       memo — the hash is computed on the <Link to="/policy" style={{ display: 'inline-block', minHeight: 44, lineHeight: '44px' }}>Policy page</Link>.
                     </p>
@@ -372,7 +372,7 @@ export function Judges() {
                   role="status"
                   style={{
                     margin: '12px 0 0',
-                    fontSize: 14,
+                    fontSize: 16,
                     color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c',
                   }}
                 >
@@ -393,7 +393,7 @@ export function Judges() {
         <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the identity 3 owner key, which the team created and ran on the testnet (30 Nov 2026), expiring 17 Dec 2026. Identity 2's grants and identity 1's single 0.1 QOR send-only grant stay below as history.</li>
         <li>Every decision is signed and hash-chained. The identity 3 owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. Identity 1's grant carried no memo.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
-        <li>There is no contract, no vault, no relayer in the trust path.</li>
+        <li>No vault and no relayer hold funds. The one contract, MandateGate, holds nothing; it accepts a policy change only with the owner's ML-DSA-87 signature.</li>
       </ol>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
@@ -444,7 +444,7 @@ export function Judges() {
           {mcp.state === 'pass' && <span style={{ color: '#15803d', fontSize: 14 }}>live: {mcp.detail}</span>}
           {mcp.state === 'fail' && <span style={{ color: '#b91c1c', fontSize: 14 }}>not answering: {mcp.detail}</span>}
         </div>
-        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#4b5563', lineHeight: 1.6 }}>
+        <p style={{ margin: '10px 0 0', fontSize: 16, color: '#4b5563', lineHeight: 1.6 }}>
           Tools: get_chain_info, get_block, get_transaction, get_address_info, get_pq_status, get_validators,
           get_staking_tiers, search, read_contract, estimate_fee, simulate_tx, prepare_transfer (returns an unsigned
           transfer), plus get_token_holders and request_faucet, which answer &ldquo;not available&rdquo; honestly rather

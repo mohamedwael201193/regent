@@ -473,7 +473,7 @@ export function Agent() {
               <RefusedCard key={c.hash} label={c.label} rawLog={c.rawLog ?? ''} hash={c.hash} />
             ))}
           </div>
-          <p style={{ marginTop: 16, color: '#4b5563', fontSize: 14 }}>
+          <p style={{ marginTop: 16, color: '#4b5563', fontSize: 16 }}>
             Vote weight: the owner stakes 1 QOR against 338,170,844 QOR bonded across 4
             validators — a few billionths of the vote. The claim is never missing a window
             and signing the rationale, not moving an outcome. <Tag kind="RECORDED" />

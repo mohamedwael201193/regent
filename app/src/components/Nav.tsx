@@ -19,7 +19,7 @@ export function SealMark({ size = 28 }: { size?: number }) {
       <circle cx="16" cy="11" r="4.5" fill="none" stroke="#F6F4EF" strokeWidth="2" />
       <path d="M16 15.5v9M16 20h4M16 23h3" stroke="#F6F4EF" strokeWidth="2" strokeLinecap="round" />
       <rect x="6" y="6" width="3" height="3" fill="#5B3DF5" />
-      <rect x="23" y="23" width="3" height="3" fill="#D6453D" />
+      <rect x="23" y="23" width="3" height="3" fill="#B5352D" />
     </svg>
   );
 }

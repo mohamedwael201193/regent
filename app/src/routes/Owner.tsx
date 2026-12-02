@@ -778,7 +778,7 @@ export function Owner() {
               <span className="rg-qorex__mark" aria-hidden="true">Q</span>
               <div>
                 <p style={{ margin: 0, fontWeight: 700 }}>Sign with QoreX</p>
-                <p style={{ margin: '4px 0 0', fontSize: 14, color: '#4b5563' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 16, color: '#4b5563' }}>
                   {qorex
                     ? 'QoreX found. It signs every grant and command with secp256k1 + ML-DSA-87; this page never sees your key.'
                     : 'Use the QoreX wallet (testnet, diana) so this page never holds your key. Or keep a key in this browser below.'}
@@ -801,23 +801,23 @@ export function Owner() {
           <div className="rg-card rg-card--ok" style={{ padding: 20, marginTop: 12 }} data-testid="qorex-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
-                <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#5b3df5' }}>QoreX connected</p>
+                <p style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#5b3df5' }}>QoreX connected</p>
                 <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{qorexAddr}</p>
-                <p style={{ margin: '8px 0 0', fontSize: 14 }}>
+                <p style={{ margin: '8px 0 0', fontSize: 16 }}>
                   <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
                   <span style={{ color: '#3d434c' }}>
                     {pqRegistered === false ? 'No post-quantum key on chain yet.' : (pqStatus ?? 'Checking PQ status…')}
                   </span>
                 </p>
                 {pqRegistered === false && (
-                  <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
+                  <p style={{ margin: '6px 0 0', fontSize: 16, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
                 )}
               </div>
               <div>
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleQorexDisconnect}>Disconnect</button>
               </div>
             </div>
-            <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c' }}>
+            <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c' }}>
               Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
             </p>
             {ownBalance !== null && ownBalance < 0.3 && <DripButton address={qorexAddr} onDone={() => setAwaitingDrip(true)} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: give Regent limits. QoreX registers your post-quantum key with that first transaction.'} />}
@@ -834,7 +834,7 @@ export function Owner() {
             <p style={{ margin: '0 0 6px' }}>
               Key stored in this browser{meta ? ` for ${meta.address.slice(0, 12)}…${meta.address.slice(-6)}` : ''}.
             </p>
-            <p style={{ margin: '0 0 14px', color: '#3d434c', fontSize: 14 }}>Locked. Enter your passphrase to unlock it; it stays in memory for 15 minutes, then it is wiped.</p>
+            <p style={{ margin: '0 0 14px', color: '#3d434c', fontSize: 16 }}>Locked. Enter your passphrase to unlock it; it stays in memory for 15 minutes, then it is wiped.</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <input
                 className="rg-input"
@@ -874,7 +874,7 @@ export function Owner() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
                 <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{address}</p>
-                <p style={{ margin: '8px 0 0', fontSize: 14 }}>
+                <p style={{ margin: '8px 0 0', fontSize: 16 }}>
                   <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
                   <span style={{ color: '#3d434c' }}>{pqStatus ?? 'Checking PQ status…'}</span>
                 </p>
@@ -884,7 +884,7 @@ export function Owner() {
                 <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleLock}>Lock now</button>
               </div>
             </div>
-            <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c' }}>
+            <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c' }}>
               Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
             </p>
             {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setAwaitingDrip(true)} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: register your post-quantum key.'} />}
@@ -900,8 +900,8 @@ export function Owner() {
                 <p style={{ margin: '0 0 6px' }}>
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
-                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
-                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
+                <p style={{ margin: '6px 0 0', fontSize: 16, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 16, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
@@ -969,7 +969,7 @@ export function Owner() {
             <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" ref={validatorsRef} />
           </div>
         </div>
-        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
+        <p style={{ color: '#4b5563', fontSize: 16, marginTop: 10 }}>
           Editing a list replaces that grant on chain with the whole new list and the
           remaining limit. The payee above is Rent, pre-filled from the recorded
           grant — the address the chain already paid (tx 6B261D…8140). The validator
@@ -990,8 +990,8 @@ export function Owner() {
                 <p style={{ margin: '0 0 6px' }}>
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
-                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
-                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
+                <p style={{ margin: '6px 0 0', fontSize: 16, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 16, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
@@ -1031,10 +1031,10 @@ export function Owner() {
         {/* D6 fix-back R2: the lone RECORDED pill that floated at the
             top-right of this section is gone — the status now rides as a
             sentence attached to the heading, not an orphaned chip. */}
-        <p data-testid="current-identity" style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c', overflowWrap: 'anywhere' }}>
+        <p data-testid="current-identity" style={{ margin: '6px 0 0', fontSize: 16, color: '#3d434c', overflowWrap: 'anywhere' }}>
           Current identity (identity 3, since 30 Nov 2026): owner <code className="rg-mono">{data?.identity?.current.owner ?? 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec'}</code> · agent <code className="rg-mono">{data?.identity?.current.agent ?? 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2'}</code>.
         </p>
-        <p style={{ margin: '6px 0 0', fontSize: 14, color: '#3d434c' }}>
+        <p style={{ margin: '6px 0 0', fontSize: 16, color: '#3d434c' }}>
           {showOwn ? (
             <>
               <Tag kind="LIVE" title="Read from the chain (cosmos authz grants for your key and the live agent)" />{' '}
@@ -1122,7 +1122,7 @@ export function Owner() {
             {escalationMsg}
           </div>
         )}
-        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
+        <p style={{ color: '#4b5563', fontSize: 16, marginTop: 10 }}>
           Escalations appear here when the live agent asks for you. Approving signs a real owner transaction.
         </p>
       </section>

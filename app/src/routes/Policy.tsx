@@ -56,7 +56,7 @@ export function Policy() {
           <p style={{ margin: '12px 0 0' }}>
             Recorded grant: <TxLink hash={grantTx.hash} /> · memo prefix{' '}
             {memoMatches ? (
-              <strong style={{ color: '#1F9D6B' }}>matches the grant transaction</strong>
+              <strong style={{ color: '#0E7A4E' }}>matches the grant transaction</strong>
             ) : (
               'this grant transaction does not carry the current policy hash in its memo'
             )}
@@ -94,9 +94,9 @@ export function Policy() {
       <p className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', marginTop: 10 }}>
         edited policyHash: {editedHash || 'computing…'}
         {editedHash && hash && editedHash !== hash && (
-          <span style={{ color: '#C98A12' }}> · differs from the recorded mandate — re-grant to apply</span>
+          <span style={{ color: '#8A5A00' }}> · differs from the recorded mandate — re-grant to apply</span>
         )}
-        {editedHash && hash && editedHash === hash && <span style={{ color: '#1F9D6B' }}> · matches the recorded mandate</span>}
+        {editedHash && hash && editedHash === hash && <span style={{ color: '#0E7A4E' }}> · matches the recorded mandate</span>}
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 4px' }}>Version history</h2>

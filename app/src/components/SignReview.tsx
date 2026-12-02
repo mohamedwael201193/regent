@@ -93,7 +93,7 @@ export function SignReview({
           </pre>
         </details>
         {busy && (progress ?? (
-          <p role="status" style={{ margin: '14px 0 0', color: '#3d434c', fontSize: 14 }}>
+          <p role="status" style={{ margin: '14px 0 0', color: '#3d434c', fontSize: 16 }}>
             Signing, then sending to the chain. The result appears here when the chain answers.
           </p>
         ))}

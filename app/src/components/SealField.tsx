@@ -231,7 +231,7 @@ export function SealField({ className }: { className?: string }) {
           else if (b >= 96) ctx.fillStyle = '#14181d';
           else ctx.fillStyle = '#6b7280';
           if (hover === i) {
-            ctx.fillStyle = '#D6453D';
+            ctx.fillStyle = '#B5352D';
             ctx.fillRect(cx + sx - s / 2 - 2, cy + sy - s / 2 - 2, s + 4, s + 4);
           } else {
             ctx.fillRect(cx + sx - s / 2, cy + sy - s / 2, s, s);

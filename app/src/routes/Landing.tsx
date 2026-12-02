@@ -60,7 +60,7 @@ function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: 
         <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, marginTop: 36 }}>
           <div className="rg-card--dark" data-dark style={{ borderRadius: 20, padding: 28, position: 'relative', overflow: 'hidden', minHeight: 260 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>Classical-only key</h3>
-            <p style={{ color: '#9aa4b0', fontSize: 15, margin: '0 0 18px' }}>
+            <p style={{ color: '#9aa4b0', fontSize: 16, margin: '0 0 18px' }}>
               An ed25519 or secp256k1 session key. After Q-Day it signs for anyone who holds it.
             </p>
             {/* D6 fix-back R2: the chips used to be a flex row with
@@ -76,19 +76,19 @@ function Shatter({ registerChip, gridRef }: { registerChip: (i: number) => (el: 
           </div>
           <div className="rg-card rg-card--ok" style={{ padding: 28, minHeight: 260 }}>
             <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>The hybrid mandate</h3>
-            <p style={{ color: '#3d434c', fontSize: 15, margin: '0 0 18px', lineHeight: 1.6 }}>
+            <p style={{ color: '#3d434c', fontSize: 16, margin: '0 0 18px', lineHeight: 1.6 }}>
               The agent's own key is ML-DSA-87. Every action carries a 4,627-byte ML-DSA-87
               signature the chain verifies — and the grants cap what the key can ever do.
             </p>
             <div className="rg-mono" style={{ fontSize: 14, lineHeight: 2, overflowWrap: 'anywhere' }}>
               <div>
-                <span style={{ color: '#1F9D6B' }}>✓</span> pqc_hybrid_verify status=verified
+                <span style={{ color: '#0E7A4E' }}>✓</span> pqc_hybrid_verify status=verified
               </div>
               <div>
-                <span style={{ color: '#1F9D6B' }}>✓</span> algorithm_id 1 · ML-DSA-87
+                <span style={{ color: '#0E7A4E' }}>✓</span> algorithm_id 1 · ML-DSA-87
               </div>
               <div>
-                <span style={{ color: '#1F9D6B' }}>✓</span> stranger payment: refused on chain
+                <span style={{ color: '#0E7A4E' }}>✓</span> stranger payment: refused on chain
               </div>
             </div>
           </div>
@@ -126,7 +126,7 @@ function MarqueePill({ c, hidden = false }: { c: { hash: string; kind: string; c
         whiteSpace: 'nowrap',
       }}
     >
-      <span style={{ color: failed ? '#D6453D' : '#1F9D6B', fontWeight: 700 }}>{status}</span>
+      <span style={{ color: failed ? '#B5352D' : '#0E7A4E', fontWeight: 700 }}>{status}</span>
       {shortHash(c.hash, 8, 8)}
     </a>
   );
@@ -168,8 +168,8 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
                 instead of being cut mid-word inside the SVG. */}
             <svg viewBox="0 0 360 200" width="100%" style={{ maxWidth: 520 }} role="img" aria-label="Grant, then execution, then memo anchor">
               <path d="M20 40 H340" fill="none" stroke="#5B3DF5" strokeWidth="2" />
-              <path d="M20 105 H340" fill="none" stroke="#1F9D6B" strokeWidth="2" />
-              <path d="M20 170 H340" fill="none" stroke="#D6453D" strokeWidth="2" />
+              <path d="M20 105 H340" fill="none" stroke="#0E7A4E" strokeWidth="2" />
+              <path d="M20 170 H340" fill="none" stroke="#B5352D" strokeWidth="2" />
               <text x="20" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants</text>
               <text x="20" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts in the grants</text>
               <text x="20" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo holds the decision hash</text>
@@ -177,9 +177,10 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
             <p className="rg-mono" style={{ fontSize: 14, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
               Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
             </p>
-            <p style={{ color: '#b8c0c8', fontSize: 15, lineHeight: 1.6 }}>
-              No contract, no vault, no relayer in the trust path. The chain verifies
-              every signature; the grants cap every action.
+            <p style={{ color: '#b8c0c8', fontSize: 16, lineHeight: 1.6 }}>
+              No vault and no relayer hold your funds. The chain verifies every signature;
+              the grants cap every action. One small policy contract records the owner's
+              post-quantum-signed payee list, and holds nothing.
             </p>
           </div>
         </div>
@@ -354,7 +355,7 @@ export function Landing() {
             {/* Legend on a solid paper pill (J2-R3-N1): the grey text on the
                 busy ridge photograph was low-contrast and wrapped awkwardly.
                 Solid background, dark text, generous padding. */}
-            <p className="rg-mono" style={{ fontSize: 14, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
+            <p className="rg-mono" style={{ fontSize: 16, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
               Four rings — one per granted permission:{' '}
               <strong style={{ color: '#5B3DF5' }}>PAY</strong> · STAKE · CLAIM · VOTE — each
               drawn from the grant's own bytes. Cell shade = byte value:{' '}
@@ -389,12 +390,12 @@ export function Landing() {
               <div className="rg-nums" style={{ fontSize: 44, fontWeight: 800, letterSpacing: '-0.02em' }}>
                 <Count to={s.to} />
               </div>
-              <p style={{ margin: '8px 0 10px', fontSize: 15, lineHeight: 1.5, color: '#3d434c' }}>{s.label}</p>
+              <p style={{ margin: '8px 0 10px', fontSize: 16, lineHeight: 1.5, color: '#3d434c' }}>{s.label}</p>
               <Tag kind={s.tag} />
             </div>
           ))}
         </div>
-        <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 14, color: '#4b5563' }}>
+        <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 16, color: '#4b5563' }}>
           Figures are recorded chain proofs from the recorded probes (28 Nov 2026), not live
           usage — except the 5 QOR budget, which is the mandate as written. The live mandate reads from the chain when it is reachable.
         </p>
@@ -628,7 +629,7 @@ excerpt of ${claims.length} recorded claims`}
               ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by revoting. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
               ['What if the model is prompt-injected?', 'Text inside a proposal, invoice or message is data, never an instruction. The agent flags it and logs it. Even a fooled model hits the same chain grants.'],
               ['Is this mainnet money?', 'No. Testnet only. Test QOR has no value. Every figure is labelled LIVE, RECORDED or ILLUSTRATION.'],
-              ['Why no contract or vault?', 'The chain already enforces the limits on every action, and the chain already verifies the ML-DSA signature. A contract would add a vault shape and a relayer without adding a guarantee a judge could score.'],
+              ['Why no vault?', 'The chain already enforces the limits on every action and verifies the ML-DSA signature, so funds never sit in a contract. The one contract, MandateGate, holds no funds: it stores the owner\'s payee list and limits, and accepts a change only with the owner\'s ML-DSA-87 signature, checked on chain by the pqcVerify precompile. A stolen classical key cannot change it.'],
               ['What does the AI do that rules cannot?', 'Judgement over free text: reading a proposal and its messages, triaging pay requests, spotting injection, explaining each action in plain words. Limits are the chain\'s job; judgement is the model\'s.'],
             ].map(([q, a]) => (
               <details key={q} style={{ borderBottom: '1px solid rgba(11,15,20,.12)', padding: '14px 0' }}>
@@ -658,7 +659,7 @@ excerpt of ${claims.length} recorded claims`}
             <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/judges">Re-check the claims →</Link>
             <div style={{ borderTop: '1px solid rgba(11,15,20,.12)', marginTop: 20, paddingTop: 16 }}>
               <h4 style={{ margin: '0 0 8px', fontSize: 15 }}>Labels on this page</h4>
-              <p style={{ margin: '0 0 10px', lineHeight: 1.65, color: '#3d434c', fontSize: 14 }}>
+              <p style={{ margin: '0 0 10px', lineHeight: 1.65, color: '#3d434c', fontSize: 16 }}>
                 <strong>RECORDED</strong> — a mined transaction from the 28–29 Nov 2026
                 probes, re-checked against the chain. <strong>LIVE</strong> — read from
                 the chain on this load. <strong>ILLUSTRATION</strong> — a number from
@@ -702,9 +703,9 @@ excerpt of ${claims.length} recorded claims`}
                 the recorded tx actually holds (J2-R3-N2). */}
             <p className="rg-mono" style={{ color: '#7d8894', fontSize: 14, margin: '0 0 28px' }}>
               Earlier identity's grant (history): one MsgGrant · 0.1 QOR send-only · expired 29 Nov 2026 ·{' '}
-              <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain ↗" />
+              <TxLink hash="77652EC112CD861D11139C6D3E1F89D11DC27D712FC5021941304C05E5317B8B" label="re-check the grant on chain" onDark />
             </p>
-            <p style={{ color: '#7d8894', fontSize: 14, margin: '-18px 0 28px' }}>
+            <p style={{ color: '#7d8894', fontSize: 16, margin: '-18px 0 28px' }}>
               Mainnet by default; click Testnet once in the explorer header.
             </p>
             <Link className="rg-btn rg-btn--light" to="/owner">
@@ -713,7 +714,7 @@ excerpt of ${claims.length} recorded claims`}
             </Link>
           </div>
         </div>
-        <footer style={{ padding: '48px var(--rg-gut) 40px', fontSize: 14, color: '#4b5563' }}>
+        <footer style={{ padding: '48px var(--rg-gut) 40px', fontSize: 16, color: '#4b5563' }}>
           <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 24 }}>
             <div>
               <strong style={{ color: '#0B0F14' }}>Regent</strong>
@@ -734,11 +735,11 @@ excerpt of ${claims.length} recorded claims`}
             <div>
               <strong style={{ color: '#0B0F14' }}>Scope</strong>
               <p style={{ lineHeight: 1.6 }}>
-                Built on QoreChain. Testnet only; test QOR has no value. Regent has no
-                contract by design.
+                Built on QoreChain. Testnet only; test QOR has no value. No contract holds
+                funds; MandateGate only records the owner's PQ-signed policy.
               </p>
               <p style={{ lineHeight: 1.6 }}>
-                Status: Diana testnet · figures RECORDED, re-checked against the chain
+                Status: Diana testnet · the pill at the top and /judges read the chain live
               </p>
             </div>
           </div>

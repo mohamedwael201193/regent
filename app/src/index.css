@@ -8,9 +8,9 @@
   --rg-ink: #0b0f14;
   --rg-paper: #f6f4ef;
   --rg-regent: #5b3df5;
-  --rg-ok: #1f9d6b;
-  --rg-refused: #d6453d;
-  --rg-warn: #c98a12;
+  --rg-ok: #0E7A4E;
+  --rg-refused: #B5352D;
+  --rg-warn: #8A5A00;
 }
 
 html {
@@ -881,7 +881,7 @@ summary::-webkit-details-marker {
 .rg-guar__mark.is-failed { background: var(--rg-refused); }
 .rg-guar__mark.is-unknown { background: var(--rg-warn); }
 .rg-guar__claim { margin: 0 0 2px; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--rg-ink); }
-.rg-guar__detail { margin: 0; font-size: 14px; line-height: 1.55; color: #3d434c; overflow-wrap: anywhere; }
+.rg-guar__detail { margin: 0; font-size: 16px; line-height: 1.55; color: #3d434c; overflow-wrap: anywhere; }
 .rg-guar__state { font-weight: 700; }
 .is-proven .rg-guar__state { color: #14663f; }
 .is-failed .rg-guar__state { color: #a92e26; }

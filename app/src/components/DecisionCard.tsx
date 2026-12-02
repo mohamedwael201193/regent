@@ -7,11 +7,11 @@ import { DECISION_LOG_ADDRESS, type AnchorState } from '../lib/decisionLog';
 import { shownKind, type LogEntry, type VerifyStatus } from '../lib/verifyLog';
 
 export const STATUS_COPY: Record<VerifyStatus, { label: string; tone: string }> = {
-  verified: { label: 'ML-DSA signature verified in this browser', tone: '#1F9D6B' },
-  'hash-mismatch': { label: 'Hash mismatch — entry was changed', tone: '#D6453D' },
-  'chain-broken': { label: 'Chain link broken — prev does not match', tone: '#D6453D' },
-  'sig-invalid': { label: 'Signature invalid — does not verify', tone: '#D6453D' },
-  'sig-unavailable': { label: 'Signature check unavailable in this browser', tone: '#C98A12' },
+  verified: { label: 'ML-DSA signature verified in this browser', tone: '#0E7A4E' },
+  'hash-mismatch': { label: 'Hash mismatch — entry was changed', tone: '#B5352D' },
+  'chain-broken': { label: 'Chain link broken — prev does not match', tone: '#B5352D' },
+  'sig-invalid': { label: 'Signature invalid — does not verify', tone: '#B5352D' },
+  'sig-unavailable': { label: 'Signature check unavailable in this browser', tone: '#8A5A00' },
 };
 
 export function DecisionCard({
@@ -58,7 +58,7 @@ export function DecisionCard({
         regent1:{shortHash(entry.hash, 12, 8)}|{safeText(entry.kind)}|{why.text}
       </p>
       {shownKind(entry) !== entry.kind && (
-        <p style={{ fontSize: 14, color: '#4b5563', margin: '0 0 10px' }}>
+        <p style={{ fontSize: 16, color: '#4b5563', margin: '0 0 10px' }}>
           This drill was a stake attempt. The signed entry and its memo were recorded with kind "{safeText(entry.kind)}", and the log is never rewritten.
         </p>
       )}
@@ -108,12 +108,12 @@ export function DecisionCard({
                 back yet' — all 10 recorded txs carry no memo. null means
                 the read-back never landed (still fetching / fetch failed). */}
             On-chain memo: {memoText === null ? 'not read back yet' : memoText === '' ? 'empty — this transaction carries no memo' : safeText(memoText)}
-            {memoMatches === true && <span style={{ color: '#1F9D6B' }}> · memo hash matches log</span>}
-            {memoMatches === false && <span style={{ color: '#D6453D' }}> · memo does NOT match log</span>}
+            {memoMatches === true && <span style={{ color: '#0E7A4E' }}> · memo hash matches log</span>}
+            {memoMatches === false && <span style={{ color: '#B5352D' }}> · memo does NOT match log</span>}
           </div>
         )}
         {anchor && (
-          <div className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', color: anchor === 'anchored' ? '#1F9D6B' : anchor === 'mismatch' ? '#D6453D' : '#4b5563' }} data-testid="anchor-row">
+          <div className="rg-mono" style={{ fontSize: 14, overflowWrap: 'anywhere', color: anchor === 'anchored' ? '#0E7A4E' : anchor === 'mismatch' ? '#B5352D' : '#4b5563' }} data-testid="anchor-row">
             {anchor === 'anchored' && `Anchored on chain: DecisionLog ${shortHash(DECISION_LOG_ADDRESS, 8, 6)} holds this exact hash at #${entry.seq}`}
             {anchor === 'mismatch' && `On-chain hash for #${entry.seq} does NOT match this entry`}
             {anchor === 'not-anchored' && `Not anchored on chain yet (#${entry.seq} is newer than the on-chain count)`}

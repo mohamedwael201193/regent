@@ -214,7 +214,7 @@ export function MandateRings({ children }: { children: ReactNode }) {
               transform: 'translate(-50%, -50%)',
               fontSize: 14,
               letterSpacing: '0.12em',
-              color: k === 0 ? '#5B3DF5' : '#6b7280',
+              color: k === 0 ? '#5B3DF5' : '#4b5563',
               fontWeight: 700,
               whiteSpace: 'nowrap',
               background: '#F6F4EF',
