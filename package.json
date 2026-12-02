@@ -1,7 +1,7 @@
 {
   "description": "Regent \u2014 an AI agent with its own post-quantum key, ruled by grants the chain enforces. QoreChain Build Before Q-Day, Post-Quantum AI Agents track. Testnet only.",
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22"
   },
   "license": "MIT",
   "name": "regent",
