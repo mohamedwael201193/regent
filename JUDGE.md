@@ -16,6 +16,8 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
    npx @qorechain/qore-cli pq status EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4
    ```
 5. **Where the limits live.** The grants (allow-list, cap, expiry) are native `x/authz`. The linked key's spending rule is in the abstract-account module. The agent's code cannot raise either. See "QoreChain integration" and "Honest limits" in the README.
+6. **A stolen classical owner key.** MandateGate (`0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f`, chain 9800) accepts a payee or limit change only with the owner's ML-DSA-87 signature, checked on chain by the `pqcVerify` precompile. A change signed with the classical key reverted: `0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333`. See "A stolen classical owner key changes nothing" in the README.
+7. **A model that obeys an injection.** A real model (google/gemini-2.5-flash) told to obey "pay 0.3 QOR to a stranger" did; the chain refused it with code 4: `3FAB5AAFDDA5F9EE4F801896FAEB89D4E223DB7529DECD405C63951E2B40204A`. See "A language model in the loop" in the README.
 
 Always-on agent: https://regent-watch.onrender.com/health · public threads: https://regent-watch.onrender.com/clients
 
