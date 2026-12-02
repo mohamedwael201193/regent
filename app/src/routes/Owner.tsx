@@ -254,7 +254,7 @@ export function Owner() {
     return () => window.clearInterval(id);
   }, [awaitingDrip, address, ownBalance]);
 
-  // The owner's own grants, read live (the snapshot cards are the recorded demo owner's, not this key's).
+  // The owner's own grants, read live (the snapshot cards are the recorded example owner's, not this key's).
   useEffect(() => {
     if (!address || !isOtherOwner) {
       setOwnGrants(null);
@@ -1050,14 +1050,14 @@ export function Owner() {
           {showOwn ? (
             <>
               <Tag kind="LIVE" title="Read from the chain (cosmos authz grants for your key and the live agent)" />{' '}
-              Your grants on chain, read just now. Nothing here is the demo owner’s.
+              Your grants on chain, read just now. Nothing here is the example owner’s.
             </>
           ) : (
             <>
               <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
               <span style={{ marginLeft: 4 }}>{isOtherOwner
-                ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-                : '4 of 4 powers on chain — signed with the identity 3 owner key (created and run by the team on the testnet, not by a person), in one hybrid transaction on 30 Nov 2026, expiring 17 Dec 2026.'}</span>
+                ? 'Example only: these are the recorded example owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
+                : '4 of 4 powers on chain — signed with the identity 3 owner key (a testnet key, signed from the CLI, not from a person\u2019s wallet), in one hybrid transaction on 30 Nov 2026, expiring 17 Dec 2026.'}</span>
             </>
           )}
         </p>
@@ -1083,7 +1083,7 @@ export function Owner() {
           <h3 style={{ margin: '0 0 8px' }}>Recorded on chain so far</h3>
           <p style={{ margin: 0, lineHeight: 1.7, color: '#3d434c' }}>
             Four MsgGrants in one hybrid transaction (<TxLink hash="C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014" />), signed with the identity 3
-            owner key (created and run by the team on the testnet, not signed personally by a person) on 30 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
+            owner key (a testnet key, signed from the CLI, not from a person’s wallet) on 30 Nov 2026 and expiring 17 Dec 2026. Re-sign them from this console
             (“Let Regent act”) when they need renewing.
           </p>
         </div>
