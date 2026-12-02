@@ -200,7 +200,7 @@ The memo format is `regent1:<decisionHash>|<kind>|<why>`. The agent also anchors
 
 ![Defence in layers](docs/diagrams/defense-layers.svg)
 
-The first three layers reduce mistakes. The fourth does not depend on the agent behaving. That is the point of the design.
+The first three layers reduce mistakes. The fourth does not depend on the agent behaving, and the fifth does not depend on the owner's classical key staying secret. That is the point of the design.
 
 ---
 
