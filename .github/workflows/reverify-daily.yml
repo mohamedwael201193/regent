@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/reverify.mjs', 'evidence/**', '.github/workflows/reverify-daily.yml']
 permissions:
   contents: read
 jobs:
