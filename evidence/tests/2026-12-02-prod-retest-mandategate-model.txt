@@ -1,0 +1,50 @@
+# Production retest after MandateGate, model-in-loop, type and contrast fixes
+# Site https://regent-app-six.vercel.app, deploy dpl_E9eM3ofRwGQe4tvBcusQx8Q6ehEH (commit f338a5d), 2 Dec 2026 04:50-05:02 Cairo (UTC+2)
+
+## Type and contrast census (body <p> under 16px, any text under 14px, text contrast under 4.5:1, console errors)
+390 / p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /app p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /owner p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /agent p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /policy p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /lab p<16:0 txt<14:0 contrast<4.5:0 errs:0
+390 /judges p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 / p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /app p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /owner p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /agent p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /policy p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /lab p<16:0 txt<14:0 contrast<4.5:0 errs:0
+1440 /judges p<16:0 txt<14:0 contrast<4.5:0 errs:0
+
+## Live guarantees on /judges: 8 of 8 proven at 390 and 1440 (block 11,122,810), console errors 0
+## Refused gallery: 10 of 10 re-checks match the chain at 390 and 1440 (codes 4, 5, 4, 4, 2; three MandateGate reverts; model codes 4, 5)
+## Agent feed: 0 proposal titles printed (rows read 'Title not reprinted here')
+
+## Real QoreX 0.4.6 owner flow, owner qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06
+390 px: grant 159BC192664BB2D164C3105D98A01CE3298A2A122D395C657D028278729D4E81 (code 0, block 11123059); sealed pay 8568093DB21852E8D9ABD3A09C53FABFFB723CAF172BC0CB0F1DE34BA66F89AC (code 0); sealed prove to a stranger 4FAB9408FD2B74C2FF4A41E05C4154A378C71457E26EA00DED6ACBBDD738B196 (code 4); revoke 32D034B2611FD08DD3DB3DB33FC053AC927A4E37E3F25E0DE8ACE14A8C3BF066 (code 0); sealed pay after revoke refused by Regent before the chain; console errors 0
+1440 px: grant 0A1D96235F9A7EB4424EEAE0396503FA6D13B57FDA642F744619566F72EA6FAF (code 0, block 11123142); sealed pay F2FC7ABD7340858F71A99C6A2CBBEA50E3BFF60F1BBA1EEEC4E4DDC63F8B5E95 (code 0); sealed prove to a stranger BFAA6240AD458D2EE9C759AC4DEECF79CF4A417E02A3D6AD210663175E2612AD (code 4); revoke 10654B4699D39F5D5085B5C1FF7BB7CBE68EF6D3160743EA3883F344521F6D5E (code 0); sealed pay after revoke refused by Regent before the chain; console errors 0
+
+## Flow log (public data only)
+2026-12-02T02:58:25.155Z connected: QoreX connected qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06 Live post-quantum key registered · dilithium5 · possession proven Disconnect Balance: 1.4900 QOR
+2026-12-02T02:58:35.443Z grant phases: signing > signing > sent > confirmed
+2026-12-02T02:58:35.443Z grant stepper: Let Regent act ✓ Approve in QoreX Signed. ✓ Sent to QoreChain The node accepted it. Waiting for a block… ✓ Confirmed in a block Block 11123059. Transaction 159BC1…4E81 ↗
+2026-12-02T02:58:52.601Z answer to "status": Regent #54 04:58 AM Sealed · ML-KEM-1024 · opened here Your grant: 5 QOR left to spend, 1 payee on the list, expires 2026-12-17T00:00:00Z. Running bills: none. Verify signature
+2026-12-02T02:59:16.730Z answer to "pay 0.05 QOR to qor16vyuk3z6ag": Regent #56 04:59 AM Sealed · ML-KEM-1024 · opened here Paid 0.05 QOR to qor16vyu…h4ns for "rent, sealed". tx 8568093DB21852E8D9ABD3A09C53FABFFB723CAF172BC0CB0F1DE34BA66F89AC · block 11123084 · code 0. Decision #253 6cd6b7fe3262…, its hash is in the memo. Sealed command: envelope e075ae858cb6…, anchored in DecisionLog before acting. Commitment anchored first: 0x50bc6bcf4241f274c2a2b36058a1936217a2d0004f792fcd4b9b01399d62c35e. 856809…89AC ↗ Verify signature
+2026-12-02T02:59:43.888Z answer to "prove qor1amgcgfcrw4fv45t6q2xx": Regent #58 04:59 AM Sealed · ML-KEM-1024 · opened here As expected, the chain refused it. tx 4FAB9408FD2B74C2FF4A41E05C4154A378C71457E26EA00DED6ACBBDD738B196 · block 11123103 · code 4 (refused by the chain: failed to execute message; message index: 0: cannot send to qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0 address: unauthorized). Nothing moved. Decision #255 494161e47e5f… 4FAB94…B196 ↗ Verify signature
+2026-12-02T02:59:50.610Z revoke phases: signing > signing > sent > confirmed
+2026-12-02T02:59:50.610Z revoke stepper: Revoke all — panic ✓ Approve in QoreX Signed. ✓ Sent to QoreChain The node accepted it. Waiting for a block… ✓ Confirmed in a block Block 11123110. Transaction 32D034…F066 ↗
+2026-12-02T03:00:13.736Z answer to "pay 0.05 QOR to qor16vyuk3z6ag": Regent #60 05:00 AM Sealed · ML-KEM-1024 · opened here Refused by Regent, before the chain: you have no send grant to me on chain, so I signed nothing. To watch QoreChain itself refuse me without a grant, send "prove <any qor1 address>": I will try, and the chain answers code 2 (authorization not found). To let me pay, sign "Let Regent act" in the console. Verify signature
+2026-12-02T03:00:13.767Z console errors: 0 []
+2026-12-02T03:00:13.768Z qorex popups: 9 :: -app-six.vercel.app https://regent-app-six.vercel.app wants to connect to your QoreX wallet Reject Connect | -app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1beta1.MsgGrant,  | ttps://regent-app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1bet | -app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1beta1.MsgGrant,  | -app-six.vercel.ap
+2026-12-02T03:00:27.551Z connected: QoreX connected qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06 Live post-quantum key registered · dilithium5 · possession proven Disconnect Balance: 1.2150 QOR
+2026-12-02T03:00:36.584Z grant phases: signing > signing > sent > confirmed
+2026-12-02T03:00:36.584Z grant stepper: Let Regent act ✓ Approve in QoreX Signed. ✓ Sent to QoreChain The node accepted it. Waiting for a block… ✓ Confirmed in a block Block 11123142. Transaction 0A1D96…6FAF ↗
+2026-12-02T03:00:59.783Z answer to "status": Regent #62 05:00 AM Sealed · ML-KEM-1024 · opened here Your grant: 5 QOR left to spend, 1 payee on the list, expires 2026-12-17T00:00:00Z. Running bills: none. Verify signature
+2026-12-02T03:01:23.946Z answer to "pay 0.05 QOR to qor16vyuk3z6ag": Regent #64 05:01 AM Sealed · ML-KEM-1024 · opened here Paid 0.05 QOR to qor16vyu…h4ns for "rent, sealed". tx F2FC7ABD7340858F71A99C6A2CBBEA50E3BFF60F1BBA1EEEC4E4DDC63F8B5E95 · block 11123170 · code 0. Decision #257 b6a0ccd390bd…, its hash is in the memo. Sealed command: envelope 3bed600e461a…, anchored in DecisionLog before acting. Commitment anchored first: 0x7dfe5c4531e64052a38127ac3e451f90f7f23de91f160d01e5a3d378e036f584. F2FC7A…5E95 ↗ Verify signature
+2026-12-02T03:01:48.119Z answer to "prove qor1amgcgfcrw4fv45t6q2xx": Regent #66 05:01 AM Sealed · ML-KEM-1024 · opened here As expected, the chain refused it. tx BFAA6240AD458D2EE9C759AC4DEECF79CF4A417E02A3D6AD210663175E2612AD · block 11123186 · code 4 (refused by the chain: failed to execute message; message index: 0: cannot send to qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0 address: unauthorized). Nothing moved. Decision #259 78aa21b91b08… BFAA62…12AD ↗ Verify signature
+2026-12-02T03:01:54.952Z revoke phases: signing > signing > sent > confirmed
+2026-12-02T03:01:54.952Z revoke stepper: Revoke all — panic ✓ Approve in QoreX Signed. ✓ Sent to QoreChain The node accepted it. Waiting for a block… ✓ Confirmed in a block Block 11123195. Transaction 10654B…6D5E ↗
+2026-12-02T03:02:15.093Z answer to "pay 0.05 QOR to qor16vyuk3z6ag": Regent #68 05:02 AM Sealed · ML-KEM-1024 · opened here Refused by Regent, before the chain: you have no send grant to me on chain, so I signed nothing. To watch QoreChain itself refuse me without a grant, send "prove <any qor1 address>": I will try, and the chain answers code 2 (authorization not found). To let me pay, sign "Let Regent act" in the console. Verify signature
+2026-12-02T03:02:15.167Z console errors: 0 []
+2026-12-02T03:02:15.168Z qorex popups: 9 :: -app-six.vercel.app https://regent-app-six.vercel.app wants to connect to your QoreX wallet Reject Connect | -app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1beta1.MsgGrant,  | ttps://regent-app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1bet | -app-six.vercel.app https://regent-app-six.vercel.app requests a signature: /cosmos.authz.v1beta1.MsgGrant, /cosmos.authz.v1beta1.MsgGrant,  | -app-six.vercel.ap
