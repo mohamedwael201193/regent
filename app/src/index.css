@@ -865,7 +865,7 @@ summary::-webkit-details-marker {
 /* Live guarantees */
 .rg-guar { border: 1px solid rgba(91, 61, 245, 0.28); background: #fff; }
 .rg-guar__head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
-.rg-guar__eyebrow { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--rg-regent); }
+.rg-guar__eyebrow { margin: 0 0 6px; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; color: var(--rg-regent); }
 .rg-guar__title { margin: 0 0 6px; font-size: 24px; font-weight: 800; color: var(--rg-ink); }
 .rg-guar__count { display: inline-block; min-width: 1ch; color: var(--rg-regent); }
 .rg-guar__sub { margin: 0; font-size: 16px; line-height: 1.55; color: #3d434c; max-width: 640px; }
@@ -910,12 +910,12 @@ summary::-webkit-details-marker {
 @media (prefers-reduced-motion: reduce) { .rg-txs, .rg-txs__dot { animation: none !important; } }
 
 /* Overview: one journey */
-.rg-ov__eyebrow { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--rg-regent); }
+.rg-ov__eyebrow { margin: 0 0 8px; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; color: var(--rg-regent); }
 .rg-ov__title { margin: 0 0 8px; font-size: clamp(28px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; color: var(--rg-ink); }
 .rg-ov__lead { margin: 0; font-size: 17px; line-height: 1.6; color: #2f343b; max-width: 640px; }
 .rg-path { padding: 22px; margin-top: 22px; border: 1px solid rgba(91, 61, 245, 0.25); }
 .rg-path__top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-.rg-path__count { margin: 0; font-size: 14px; font-weight: 700; color: var(--rg-ink); }
+.rg-path__count { margin: 0; font-size: 16px; font-weight: 700; color: var(--rg-ink); }
 .rg-path__bar { flex: 1 1 160px; height: 6px; border-radius: 999px; background: rgba(11, 15, 20, 0.08); overflow: hidden; }
 .rg-path__bar span { display: block; height: 100%; background: var(--rg-regent); transition: width 0.6s var(--rg-ease); }
 .rg-path__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
