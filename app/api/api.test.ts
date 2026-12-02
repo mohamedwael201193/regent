@@ -219,6 +219,9 @@ describe('watch pass-through: only four routes', () => {
     expect(allowedWatchRoute('POST', '/model-receipts')).toBe(false);
     expect(allowedWatchRoute('POST', '/inbox')).toBe(true);
     expect(allowedWatchRoute('POST', '/drip')).toBe(true);
+    expect(allowedWatchRoute('POST', '/gate/prepare')).toBe(true);
+    expect(allowedWatchRoute('POST', '/gate/relay')).toBe(true);
+    expect(allowedWatchRoute('GET', '/gate/relay')).toBe(false);
     expect(allowedWatchRoute('GET', '/thread/../../etc')).toBe(false);
     expect(allowedWatchRoute('GET', '/evidence/log/regent-log.jsonl')).toBe(false);
     expect(allowedWatchRoute('POST', '/thread/qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06')).toBe(false);

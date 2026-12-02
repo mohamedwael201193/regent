@@ -12,7 +12,7 @@ const MAX_BODY_BYTES = 64 * 1024;
 /** The routes that may pass. Exported for tests. */
 export function allowedWatchRoute(method: string, path: string): boolean {
   if (method === 'GET') return /^\/thread\/qor1[02-9ac-hj-np-z]{38,58}$/.test(path) || path === '/kem' || path === '/health' || path === '/clients' || path === '/model-receipts';
-  if (method === 'POST') return path === '/inbox' || path === '/drip';
+  if (method === 'POST') return path === '/inbox' || path === '/drip' || path === '/gate/prepare' || path === '/gate/relay';
   return false;
 }
 
@@ -30,6 +30,8 @@ async function readBody(req: any): Promise<string> {
   for await (const c of req) chunks.push(Buffer.from(c));
   return Buffer.concat(chunks).toString('utf8');
 }
+
+export const config = { maxDuration: 60 };
 
 export default async function handler(req: any, res: any): Promise<void> {
   const method = String(req.method ?? 'GET').toUpperCase();
@@ -52,7 +54,8 @@ export default async function handler(req: any, res: any): Promise<void> {
       method,
       headers: method === 'POST' ? { 'content-type': 'application/json' } : undefined,
       body,
-      signal: AbortSignal.timeout(25_000),
+      // A MandateGate relay opens an EVM window and waits for the block: give it longer.
+      signal: AbortSignal.timeout(path === '/gate/relay' ? 55_000 : 25_000),
     });
     const type = up.headers.get('content-type') ?? '';
     if (!type.includes('json')) {
