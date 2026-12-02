@@ -118,6 +118,25 @@ The film scrolls the landing page, then runs the flow on production with a real 
 | Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
 
+## Screens
+
+Screenshots of the live app ([regent-app-six.vercel.app](https://regent-app-six.vercel.app)), taken on 2 Dec 2026 from a fresh headless Chromium at 1440×900 with no key; the 390 px and Judges-page close-ups are from the recorded runs cited below them.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/screens/landing.webp" alt="Regent landing page: give your AI a mandate, not your key, with live numbers read from Diana"><br><sub><b>Landing.</b> "Live on Diana now" numbers are read from the chain on every visit.</sub></td>
+    <td width="50%"><img src="docs/media/screens/owner.webp" alt="Owner console: connect QoreX or a browser key, then let Regent act inside x/authz grants"><br><sub><b>Owner console.</b> Connect QoreX (or a browser key), sign the grants, talk to Regent in sealed commands.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/screens/judges.webp" alt="Judges page: guarantees re-read live from the chain, each with a re-check button"><br><sub><b>Judges.</b> Each guarantee re-read live from the chain, with a Re-check button.</sub></td>
+    <td><img src="media/judges-model-in-loop.png" alt="The model-in-the-loop section on the Judges page"><br><sub><b>Model in the loop.</b> GLM-5.3 Flash in a NEAR AI TEE obeyed; the chain refused (code 4).</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/judges-stolen-classical-key.png" alt="Judges page: a policy change signed with a stolen classical key is refused by MandateGate"><br><sub><b>Stolen classical key.</b> MandateGate refuses a policy change without the owner's ML-DSA-87 signature.</sub></td>
+    <td align="center"><img src="media/owner-pq-limits-390.png" width="260" alt="Owner console at 390 px with QoreX: post-quantum limits in force"><br><sub><b>390 px, QoreX.</b> Post-quantum limits in force (MandateGate change #2).</sub></td>
+  </tr>
+</table>
+
 ## Architecture
 
 Three parties, and only one of them can say no for good: the chain. The owner signs limits once, the agent acts inside them, and QoreChain modules (not Regent's code) refuse anything outside. The detailed diagrams are in [The solution](#the-solution).
