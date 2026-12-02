@@ -166,19 +166,25 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
                 so at rest the card was a black void with one label. The lines
                 are static now; the memo format is real HTML below so it wraps
                 instead of being cut mid-word inside the SVG. */}
-            <svg viewBox="0 0 360 200" width="100%" style={{ maxWidth: 520 }} role="img" aria-label="Grant, then execution, then memo anchor">
-              <path d="M20 40 H340" fill="none" stroke="#5B3DF5" strokeWidth="2" />
-              <path d="M20 105 H340" fill="none" stroke="#0E7A4E" strokeWidth="2" />
-              <path d="M20 170 H340" fill="none" stroke="#B5352D" strokeWidth="2" />
-              <text x="20" y="30" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">1 · owner grants</text>
-              <text x="20" y="95" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">2 · agent acts in the grants</text>
-              <text x="20" y="160" fill="#F6F4EF" fontSize="13" fontFamily="JetBrains Mono, monospace">3 · memo holds the decision hash</text>
-            </svg>
+            {/* HTML rows rather than SVG text: SVG text scaled with its viewBox and fell
+                to 11 px at 390; these labels stay at 15 px at every width. */}
+            <div role="img" aria-label="Grant, then execution, then memo anchor" style={{ maxWidth: 520 }}>
+              {[
+                ['1 · owner grants', '#5B3DF5'],
+                ['2 · agent acts in the grants', '#0E7A4E'],
+                ['3 · memo holds the decision hash', '#B5352D'],
+              ].map(([label, color]) => (
+                <div key={label} style={{ padding: '12px 0 14px' }}>
+                  <div className="rg-mono" style={{ fontSize: 15, color: '#F6F4EF', lineHeight: 1.4 }}>{label}</div>
+                  <div style={{ height: 2, background: color, marginTop: 10, borderRadius: 1 }} />
+                </div>
+              ))}
+            </div>
             <p className="rg-mono" style={{ fontSize: 14, color: '#7d8894', margin: '8px 0 0', overflowWrap: 'anywhere', lineHeight: 1.7 }}>
               Memo format: regent1:&lt;decisionHash&gt; | vote | rate-limit only
             </p>
             <p style={{ color: '#b8c0c8', fontSize: 16, lineHeight: 1.6 }}>
-              No vault and no relayer hold your funds. The chain verifies every signature;
+              No vault holds your funds, and no relayer can move them. The chain verifies every signature;
               the grants cap every action. One small policy contract records the owner's
               post-quantum-signed payee list, and holds nothing.
             </p>
