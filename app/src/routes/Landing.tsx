@@ -312,13 +312,15 @@ export function Landing() {
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
             <p className="rg-mono" style={{ fontSize: 14, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
-              ML-DSA-87 · GRANT-ENFORCED · DIANA TESTNET
+              ML-DSA-87 · ML-KEM-1024 · GRANT-ENFORCED
             </p>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
             <p className="rg-hero-sub" style={{ fontSize: 19, lineHeight: 1.6, color: '#3d434c', maxWidth: 620 }}>
-              Regent is an AI agent with its own post-quantum key. It pays your bills,
-              compounds your staking and votes in governance for you — and cannot do
-              anything your chain-enforced grants do not allow, even if its key is stolen.
+              Regent is an AI agent with its own post-quantum key. It proposes; you hold
+              the signing and the limits, in QoreX or in your browser; the chain enforces
+              them. Talk to it in commands sealed with ML-KEM-1024: before it acts on one,
+              it anchors a commitment to it on chain. It pays your bills and cannot do
+              anything your grants do not allow, even if its key is stolen.
               The seal is built from the real grant and refusal transactions: every cell,
               one byte. Tap or hover a cell to inspect it.
             </p>
