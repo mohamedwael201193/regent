@@ -1,0 +1,95 @@
+{
+ "what": "Owner flow on production with the real QoreX wallet (0.4.6, testnet), sealed commands on, at 1440 px and 390 px. QoreX signed the grants, the revoke and every command (signArbitrary, ML-DSA-87 layer). Each command was sealed in the browser to the agent's ML-KEM-1024 key read from the chain; the agent anchored the commitment in DecisionLog before acting and sealed its answer back.",
+ "recorded": "2026-12-02 02:20-02:25 Cairo (UTC+2)",
+ "site": "https://regent-app-six.vercel.app/owner",
+ "owner": "qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06",
+ "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+ "agentKemKey": {
+  "tx": "52032E20FAB55473849EA419A8D2A9800AA83D06399392C49DD4CBFFA78DB02C",
+  "height": 11115619,
+  "read": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2"
+ },
+ "qorexSetup": [
+  {
+   "step": "QoreX registers the owner's ML-DSA-87 key on its first send (MsgRegisterPQCKeyV2)",
+   "hash": "37B2EB35FE85FC0CAF0F6128DE734885513A01E16EE7DA02EEA6824B6674351A",
+   "code": 0
+  },
+  {
+   "step": "first QoreX send, shield = shielded, pqc_hybrid_verify = verified",
+   "hash": "7045564B519CA7D93845D3AC13F9977D4189A07E5A9C8EA4D834FC18C3E9EDBD",
+   "code": 0
+  }
+ ],
+ "runs": {
+  "1440": [
+   {
+    "step": "Let Regent act: 4 MsgGrant signed in QoreX (shielded, verified)",
+    "hash": "FADFC6D233C5CC8AC5ABE5548D87920AD685A62D4E43031B5FEA4947FFF915A0",
+    "code": 0,
+    "height": 11116578
+   },
+   {
+    "step": "sealed 'pay 0.05 QOR \u2026 for rent, sealed': commitment anchored in DecisionLog first",
+    "evmTx": "0x0f583306d7cee813a5277a97ac2ef4ebff6046c06b7f6af96de08c2ad5f92ac2",
+    "height": 11116611
+   },
+   {
+    "step": "then paid through MsgExec",
+    "hash": "2BA9719A6FFB7EEA82E503E5C2408C0F91C17EEA730605C077EB5CF9EA7E1D1E",
+    "code": 0,
+    "height": 11116612
+   },
+   {
+    "step": "sealed 'prove <stranger>': refused by the chain (allow-list)",
+    "hash": "B33F63D9591240B6C1618571F28245ECCAA3AF3D0EE8AA8E61C86702827D7BA3",
+    "code": 4,
+    "height": 11116628
+   },
+   {
+    "step": "Panic: revoke all, signed in QoreX",
+    "hash": "04A2A2BF62AC7C362AC8268DD2860C1A7579D24AC6AA543BB9E3B11255266C39",
+    "code": 0,
+    "height": 11116635
+   },
+   {
+    "step": "sealed pay after revoke: the agent reads no grant and does not try"
+   }
+  ],
+  "390": [
+   {
+    "step": "Let Regent act, signed in QoreX",
+    "hash": "4A05757B15DBF4A5AEC46B812306877A69B1A97C5DDF8E5E9299E63A0259F1C1",
+    "code": 0,
+    "height": 11116684
+   },
+   {
+    "step": "sealed pay: commitment anchored first",
+    "evmTx": "0x4edd73d50f143fe29405df1efc3b328be31728ffe5e91d6d28ed5a167825b409",
+    "height": 11116704
+   },
+   {
+    "step": "then paid through MsgExec",
+    "hash": "5173B54D801B4CCB23F47DC1A9711C05BF200CC695FBD36DC2035D7C11181BC4",
+    "code": 0,
+    "height": 11116705
+   },
+   {
+    "step": "sealed prove <stranger>: refused by the chain",
+    "hash": "29E133EA856A5F151C047593D83895C30E438557FC59DD4747E8AAF988C73819",
+    "code": 4,
+    "height": 11116720
+   },
+   {
+    "step": "Panic: revoke all, signed in QoreX",
+    "hash": "3E05DB65F60AB8FE13E9E4A298218EDED33F12909D5165E9A4CAEDD0B444759A",
+    "code": 0,
+    "height": 11116726
+   }
+  ]
+ },
+ "logs": [
+  "evidence/tests/2026-12-02-qorex-sealed-1440-prod.txt",
+  "evidence/tests/2026-12-02-qorex-sealed-390-prod.txt"
+ ]
+}
