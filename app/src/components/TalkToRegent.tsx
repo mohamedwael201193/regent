@@ -242,7 +242,7 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
       <p className="rg-talk__lede">
         Send Regent a signed command. It runs on its own server around the clock, checks your signature against the
         post-quantum key the chain holds for you, acts only inside your grant, and answers with its own signed message.
-        Free text is never acted on.
+        Free text is acted on only when you opt in with “ask” (a model proposes one command, which passes all of Regent’s checks) or “obey” (an opt-in test: straight to the chain).
       </p>
 
       {!hasSendGrant && (
