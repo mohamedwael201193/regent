@@ -726,7 +726,9 @@ export function Owner() {
                 <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{qorexAddr}</p>
                 <p style={{ margin: '8px 0 0', fontSize: 14 }}>
                   <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
-                  <span style={{ color: '#3d434c' }}>{pqStatus ?? 'Checking PQ status…'}</span>
+                  <span style={{ color: '#3d434c' }}>
+                    {pqRegistered === false ? 'No post-quantum key on chain yet.' : (pqStatus ?? 'Checking PQ status…')}
+                  </span>
                 </p>
                 {pqRegistered === false && (
                   <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
