@@ -76,9 +76,9 @@ function AuthenticatedMessages() {
   return (
     <div data-testid="agent-messages" style={{ border: '1px solid rgba(11,15,20,.15)', borderRadius: 12, padding: '12px 16px', marginTop: 14 }}>
       <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 6 }}>
-        Authenticated messages — signed by the two team accounts on chain, the owner account and the agent identity
-        account, each through the team CLI with the ML-DSA-87 key that account has registered. These are account
-        signatures, not an autonomous agent reply: nothing here is generated or decided by the agent on its own yet.
+        Authenticated messages — signed by two accounts on chain, the owner account and the agent identity
+        account, each from the CLI with the ML-DSA-87 key that account has registered. These are account
+        signatures, not agent replies; the agent's own signed replies are under “Talk to Regent” on the Owner page.
         Every message is checked on this visit against the key its signer has registered on chain.
       </div>
       {error ? (
