@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag } from '../components/bits';
+import { GATE_OWNER, GATE_TXS, MANDATE_GATE, receiptStatus } from '../lib/mandateGate';
 import { TxLink } from '../components/TxLink';
 import { fetchBackendFeed } from '../lib/backend';
 import { fetchTx } from '../lib/chain';
@@ -9,7 +10,7 @@ import { OwnerMessages } from '../components/OwnerMessages';
 import { LiveGuarantees } from '../components/LiveGuarantees';
 
 interface Recheck {
-  state: 'idle' | 'checking' | 'pass' | 'fail';
+  state: 'idle' | 'checking' | 'pass' | 'fail' | 'error';
   detail: string;
 }
 
@@ -33,12 +34,15 @@ const QOREX_RUN: Array<{ step: string; hash: string; code: number; note?: string
 
 
 /** Attempts that were refused, with the layer that refused each one. Each hash is a mined transaction the chain refused. */
-const REFUSED: Array<{ tried: string; by: string; hash: string; code: number }> = [
-  { tried: 'Pay a stranger who is not on the payee list', by: 'QoreChain x/authz: the send grant’s allow-list', hash: 'DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423', code: 4 },
-  { tried: 'Pay more than the grant has left', by: 'QoreChain x/authz: the send grant’s spend limit', hash: '4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35', code: 5 },
-  { tried: 'Stake with a validator the owner did not allow', by: 'QoreChain x/staking authorization: validator allow-list', hash: '6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05', code: 4 },
+const REFUSED: Array<{ tried: string; by: string; hash: string; code: number; who?: string; evm?: boolean }> = [
+  { tried: 'Pay a stranger who is not on the payee list', by: 'QoreChain x/authz: the send grant’s allow-list', who: 'Earlier agent identity (qor1epntptf4…), 28 Nov', hash: 'DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423', code: 4 },
+  { tried: 'Pay more than the grant has left', by: 'QoreChain x/authz: the send grant’s spend limit', who: 'Earlier agent identity (qor1epntptf4…), 28 Nov', hash: '4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35', code: 5 },
+  { tried: 'Stake with a validator the owner did not allow', by: 'QoreChain x/staking authorization: validator allow-list', who: 'Earlier agent identity (qor1epntptf4…), 28 Nov', hash: '6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05', code: 4 },
   { tried: 'A sealed, owner-signed “prove <stranger>” sent from QoreX', by: 'QoreChain x/authz: the send grant’s allow-list', hash: 'ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B', code: 4 },
   { tried: 'Act for an owner after the owner pressed Panic', by: 'QoreChain x/authz: no grant left to use', hash: '40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489', code: 2 },
+  { tried: 'A stolen classical key: the owner’s own secp256k1 key sends a widened payee list and caps to MandateGate', by: 'MandateGate on chain: pqcVerify finds no valid ML-DSA-87 signature (BadPqcSignature)', hash: '0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333', code: 0, evm: true },
+  { tried: 'Another post-quantum key signs the same widened change', by: 'MandateGate on chain: the signature does not match the owner’s key (BadPqcSignature)', hash: '0xed65c20a763c960460f43c765bd465322a0d33f54cab765f07afe6b1d1acdcaa', code: 0, evm: true },
+  { tried: 'Replay the owner’s valid ML-DSA-87 signed change', by: 'MandateGate on chain: the nonce was already used (BadNonce)', hash: '0x0426acbbbeeabfaa20fe8ca743d3803491e92276344668c08967f7e8791d5e2a', code: 0, evm: true },
 ];
 
 /** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the agent's scoped EVM window and the linked-key lane. */
@@ -79,6 +83,18 @@ export function Judges() {
   // so all three re-checks failed live with "REST 404" even though the
   // explorer proves the transactions exist. Fallback: fetchTx (works once
   // the /api/rest-proxy routing lands, and in local dev against the chain).
+  const recheckEvm = async (hash: string, expect: 'success' | 'reverted') => {
+    setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Reading the receipt from the EVM RPC…' } }));
+    try {
+      const rc = await receiptStatus(hash);
+      if (!rc) throw new Error('no receipt');
+      setChecks((c) => ({ ...c, [hash]: rc.status === expect
+        ? { state: 'pass', detail: `${rc.status === 'success' ? 'succeeded' : 'reverted'} as claimed · block ${rc.block} · read from the chain just now` }
+        : { state: 'fail', detail: `chain says ${rc.status}, claim says ${expect}` } }));
+    } catch {
+      setChecks((c) => ({ ...c, [hash]: { state: 'error', detail: 'Could not reach the EVM RPC right now. Try again.' } }));
+    }
+  };
   const recheck = async (hash: string, expectedCode: number) => {
     setChecks((c) => ({ ...c, [hash]: { state: 'checking', detail: 'Re-verifying the transaction against the chain…' } }));
     // Primary path: ask the chain's REST (through the app's proxy) directly.
@@ -180,9 +196,42 @@ export function Judges() {
         </ol>
       </section>
 
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>What a stolen classical key can do: nothing</h2>
+      <section aria-label="Stolen classical key" className="rg-card" style={{ padding: 20 }}>
+        <p style={{ margin: '0 0 10px', fontSize: 16, lineHeight: 1.6 }}>
+          Three layers, each tested on Diana with a post-quantum-registered owner (<span className="rg-mono">{GATE_OWNER.slice(0, 12)}…</span>):
+        </p>
+        <ol style={{ margin: '0 0 12px', paddingLeft: 22, fontSize: 16, lineHeight: 1.7 }}>
+          <li><b>Cosmos lane.</b> A grant signed with secp256k1 only is refused at broadcast: code 20, “has a registered PQC key and must include the hybrid signature extension”. It never reaches a block, so it has no hash.</li>
+          <li><b>EVM lane.</b> With no window open, a secp256k1 EVM transaction is refused at broadcast: “no open EVM authorisation window; open one … signed with the account’s post-quantum key”.</li>
+          <li><b>Inside an open window,</b> MandateGate (<span className="rg-mono">{MANDATE_GATE.slice(0, 10)}…</span>) changes an owner’s payee list and caps only with that owner’s ML-DSA-87 signature, checked in the contract by the pqcVerify precompile. Regent reads it before every payment and refuses a payee or amount the owner did not sign.</li>
+        </ol>
+        <div style={{ display: 'grid', gap: 8 }}>
+          {GATE_TXS.map((t) => {
+            const check = checks[t.hash];
+            return (
+              <div key={t.hash} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #e5e7eb', paddingTop: 8 }}>
+                <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+                  <p style={{ margin: '0 0 4px', fontSize: 16, lineHeight: 1.5 }}>{t.what}: <b>{t.expect === 'success' ? 'accepted' : `reverted (${t.error})`}</b></p>
+                  <TxLink hash={t.hash} />
+                  {check && check.state !== 'idle' && (
+                    <p role="status" style={{ margin: '6px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                      {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}{check.detail}
+                    </p>
+                  )}
+                </div>
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void recheckEvm(t.hash, t.expect)} disabled={check?.state === 'checking'}>
+                  {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Refused attempts: what was tried, what refused it</h2>
       <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
-        Each attempt below reached the chain, and the chain refused it. Free text, prompt injections and a pay with no grant never reach it: Regent refuses those first, signs nothing and says so in its signed answer.
+        Each attempt below reached the chain, and the chain refused it: a Cosmos transaction with a non-zero code, or an EVM transaction that reverted. Free text, prompt injections and a pay with no grant never reach it: Regent refuses those first, signs nothing and says so in its signed answer.
       </p>
       <div className="rg-refused" style={{ display: 'grid', gap: 10 }}>
         {REFUSED.map((r) => {
@@ -191,11 +240,12 @@ export function Judges() {
             <article key={r.hash} className="rg-card rg-card--refused" style={{ padding: 16 }}>
               <dl style={{ margin: 0, display: 'grid', gap: 6 }}>
                 <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Tried</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.tried}</dd></div>
-                <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Refused by</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.by} · code {r.code}</dd></div>
+                <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Refused by</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.by}{r.evm ? ' · transaction reverted' : ` · code ${r.code}`}</dd></div>
+                {r.who && <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Signed by</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.who}</dd></div>}
               </dl>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
                 <TxLink hash={r.hash} />
-                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void recheck(r.hash, r.code)} disabled={check?.state === 'checking'}>
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void (r.evm ? recheckEvm(r.hash, 'reverted') : recheck(r.hash, r.code))} disabled={check?.state === 'checking'}>
                   {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
                 </button>
               </div>
