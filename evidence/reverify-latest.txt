@@ -1,4 +1,4 @@
-# npm run reverify, 2026-12-02T07:29Z, commit 3b712d5, live testnet
+# npm run reverify, 2026-12-02T07:55Z, commit 1b1c6be, live testnet
 PASS log:chain — log hash chain (3 entries) (head 22d639b9348b3d9a…)
 PASS recorded-proof-ede17615 — recorded-proof-ede17615 code == 0 (code 0)
 PASS recorded-proof-ede17615:hybrid — recorded-proof-ede17615 PQCHybridSignature extension (/qorechain.pqc.v1.PQCHybridSignature)
