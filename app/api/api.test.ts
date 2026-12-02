@@ -208,3 +208,17 @@ describe('health: DecisionLog anchors are not unlogged txs', () => {
     expect(anchoredHash(raw.replace('05b978b827050c1127ecb04e49f95b7bd364aa40', '1111111111111111111111111111111111111111'))).toBeNull();
   });
 });
+
+describe('watch pass-through: only four routes', () => {
+  it('allows the thread, kem, health, inbox and drip routes only', async () => {
+    const { allowedWatchRoute } = await import('./watch');
+    expect(allowedWatchRoute('GET', '/thread/qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06')).toBe(true);
+    expect(allowedWatchRoute('GET', '/kem')).toBe(true);
+    expect(allowedWatchRoute('POST', '/inbox')).toBe(true);
+    expect(allowedWatchRoute('POST', '/drip')).toBe(true);
+    expect(allowedWatchRoute('GET', '/thread/../../etc')).toBe(false);
+    expect(allowedWatchRoute('GET', '/evidence/log/regent-log.jsonl')).toBe(false);
+    expect(allowedWatchRoute('POST', '/thread/qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06')).toBe(false);
+    expect(allowedWatchRoute('DELETE', '/inbox')).toBe(false);
+  });
+});

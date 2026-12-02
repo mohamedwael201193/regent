@@ -33,6 +33,10 @@
       "source": "/api/rest/(.*)"
     },
     {
+      "destination": "/api/watch?path=/$1",
+      "source": "/api/watch/(.*)"
+    },
+    {
       "destination": "/index.html",
       "source": "/((?!api/).*)"
     }
