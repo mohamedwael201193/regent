@@ -9,7 +9,7 @@
 //   node scripts/pq/gate-v2-campaign.mjs [--n 400] [--seed 42] [--out evidence/campaign/gate-v2-latest.json]
 //
 // Nothing is signed or sent. Diana testnet only.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ethers } from 'ethers';
@@ -23,7 +23,15 @@ const RNG_SEED = rng;
 const OUT = arg('--out', join(root, 'evidence', 'campaign', 'gate-v2-latest.json'));
 const RPC = process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
 const run = JSON.parse(readFileSync(join(root, 'evidence', 'runs', '2026-12-02-gate-v2.json'), 'utf8'));
-const abi = JSON.parse(readFileSync(join(root, 'contracts', 'out', 'MandateGateV2.sol', 'MandateGateV2.json'), 'utf8')).abi;
+// The compiled ABI when forge has built it; otherwise the same functions and errors, so CI needs no forge.
+const ART = join(root, 'contracts', 'out', 'MandateGateV2.sol', 'MandateGateV2.json');
+const abi = existsSync(ART) ? JSON.parse(readFileSync(ART, 'utf8')).abi : [
+  'function bind(address owner, bytes pk, bytes sig)',
+  'function rebind(address owner, bytes pk, bytes sig)',
+  'function setPolicy(address owner, uint64 nonce, address[] payees, uint128 perTxUqor, uint128 dailyUqor, bytes pk, bytes sig)',
+  'error AlreadyBound()', 'error NotBound()', 'error WrongKey()', 'error NotRegisteredKey()', 'error KeyNotCurrent()', 'error StillCurrent()',
+  'error BadPqcSignature()', 'error BadNonce(uint64 expected, uint64 got)', 'error TooManyPayees()', 'error PrecompileCallFailed()',
+];
 const iface = new ethers.Interface(abi);
 const provider = new ethers.JsonRpcProvider(RPC, 9800, { staticNetwork: true });
 const rand = () => { rng = (rng * 1664525 + 1013904223) >>> 0; return rng / 2 ** 32; };
