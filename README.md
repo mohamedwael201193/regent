@@ -21,6 +21,23 @@
 
 **Agents propose. The owner holds the signing and the limits. The chain enforces them.**
 
+**Proof in one screen.** MandateGate holds each owner's payee list and caps, and changes them only with the owner's ML-DSA-87 signature, checked in the contract by QoreChain's `pqcVerify` precompile. Every row is a Diana transaction you can open:
+
+| What was tried on MandateGate | Diana block | Result | EVM tx |
+|---|---|---|---|
+| Deploy MandateGate (calls the `pqcVerify` precompile at `0x0A01`) | 11,121,062 | created `0xdca4dc45…6a4f` | [`0x98995874…`](https://explore.qore.network/tx/0x989958744e7b804d122d18c81cf872070fe93df47d14375b106cfab50b057844) |
+| Policy change signed with the owner's **classical** key (a stolen-key attack) | 11,121,069 | **reverted, `BadPqcSignature`** | [`0x298caaa4…`](https://explore.qore.network/tx/0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333) |
+| Same change signed with a **different** ML-DSA-87 key | 11,121,070 | **reverted, `BadPqcSignature`** | [`0xed65c20a…`](https://explore.qore.network/tx/0xed65c20a763c960460f43c765bd465322a0d33f54cab765f07afe6b1d1acdcaa) |
+| The accepted change, **replayed** | 11,121,080 | **reverted, `BadNonce`** | [`0x0426acbb…`](https://explore.qore.network/tx/0x0426acbbbeeabfaa20fe8ca743d3803491e92276344668c08967f7e8791d5e2a) |
+| Genuine change signed with the owner's ML-DSA-87 key | 11,121,079 | accepted | [`0x4200018f…`](https://explore.qore.network/tx/0x4200018fdae363bece06560d5f35ab4b93c8a92d0d5c9319fad979eb643b98ed) |
+
+| What the agent was refused by the chain itself | Result | Explorer | Cosmos REST |
+|---|---|---|---|
+| The model, told to pay a stranger in opt-in "obey" mode, obeys; the chain refuses | **code 4, payee not allowed** | [`F0B31159…`](https://explore.qore.network/tx/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) | [tx record](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) |
+| After the owner presses Panic, the agent's next scheduled bill | **code 2, no grant** | [`B7F6EA29…`](https://explore.qore.network/tx/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE) | [tx record](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE) |
+
+Replayed against the live gate: 1,000 calls, 820 hostile, 0 accepted ([`evidence/campaign/2026-12-02.json`](evidence/campaign/2026-12-02.json), repeated hourly). Mutation test of the gate: 26 of 26 mutants killed ([`docs/MUTATION.md`](docs/MUTATION.md)). Everything above is re-read from the chain, with no keys, by `npm run reverify`.
+
 Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses anything outside the limits you set. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
 
 **What Regent does, all in one agent:**
