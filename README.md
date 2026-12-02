@@ -4,6 +4,7 @@
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml"><img alt="Reverify against the chain, daily" src="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml"><img alt="Liveness" src="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml/badge.svg"></a>
+  <a href="https://github.com/mohamedwael201193/regent/actions/workflows/hostile-campaign.yml"><img alt="Hostile calls on the live gate, hourly" src="https://github.com/mohamedwael201193/regent/actions/workflows/hostile-campaign.yml/badge.svg"></a>
   <a href="https://regent-app-six.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-regent--app--six.vercel.app-0E7A4E"></a>
   <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
 </p>
@@ -370,7 +371,11 @@ QoreChain accounts are hybrid: a classical secp256k1 key and an ML-DSA-87 key. S
 
 The EVM window used for these was opened with a hybrid transaction (`487E380C58801D49DBA8769503CC4AB6398CBDADAB314ED543B02BCE02485206`) and closed again (`1CDBBD429543C8943BDB34091FFAD246F21751FB9C1C08EDE7BD9F13F0B93601`). ![MandateGate on the Judges page: the three layers, and each attempt with a Re-check button](media/judges-stolen-classical-key.png)
 
-Contract tests: `forge test` (MandateGate: 10 tests plus 3 fuzz tests and 2 invariants driven by 128,000 calls of owner, thief-key, classical, replayed and swapped-limit changes, failing on any unexpected revert). `npm run reverify` checks the gate's code, the key match, the policy, the three reverts, and that the deployed bytecode is what `contracts/MandateGate.sol` compiles to (`scripts/pq/bytecode.mjs`; the daily CI run compiles it with Foundry first).
+Contract tests: `forge test` (MandateGate: 10 tests plus 3 fuzz tests and 2 invariants driven by 128,000 calls of owner, thief-key, classical, replayed and swapped-limit changes, failing on any unexpected revert).
+
+**1,000 hostile calls on the live gate, every one refused with the error we predicted.** `node scripts/pq/hostile-campaign.mjs` takes the gate's own accepted owner transactions (5 binds, 5 policy changes) and replays each with one hostile change, as a free `eth_call` at the block just before the original landed, so the hostile change is the only difference. Changes: one bit flipped in the ML-DSA-87 signature or the public key, a 65-byte classical signature, a signature one byte short, another owner's valid signature, a stranger added or swapped into the payee list, a raised cap, a moved nonce, an unbound owner, a bind moved to another owner, and the recorded calls replayed today. An oracle written separately from the contract predicts the exact outcome of each (`BadPqcSignature`, `WrongKey`, `NotBound`, `BadNonce`, `AlreadyBound`, or success). Run on 2 Dec 2026 (seed 20261202): 1,000 calls, 820 hostile, 0 accepted, 1,000 of 1,000 as predicted. The 180 controls (the recorded call unchanged, and the same call sent by a random stranger) were all accepted, which shows the real precompile is doing the checking and that the sender does not matter, only the post-quantum signature. Evidence: `evidence/campaign/2026-12-02.json`; reproduce with `npm run campaign -- --n 1000 --seed 20261202`. GitHub Actions runs 200 more with a fresh seed every hour (`hostile-campaign.yml`, keyless).
+
+**Mutation testing: 26 of 26 mutants killed.** Each check in MandateGate and DecisionLog was broken one at a time (`node contracts/script/mutation-check.mjs`). The first round left 7 alive, among them a digest without the payee list or the owner and a verifier that accepts a failing precompile call; 9 new tests now kill all of them. One more mutant is equivalent and explained. Details: [docs/MUTATION.md](docs/MUTATION.md). `npm run reverify` checks the gate's code, the key match, the policy, the three reverts, and that the deployed bytecode is what `contracts/MandateGate.sol` compiles to (`scripts/pq/bytecode.mjs`; the daily CI run compiles it with Foundry first).
 
 Reproduce it yourself with a testnet owner of your own: `REGENT_PQ_MNEMONIC="<testnet words>" node scripts/pq/gate-attack.mjs` binds the owner, sends the classical-key and other-key changes (both revert), a real ML-DSA-87 change (accepted) and its replay (reverts). Add `DEPLOY=1` to deploy a fresh gate first. Our run: `evidence/runs/2026-12-02-gate-attack-script.json`.
 
@@ -585,7 +590,9 @@ npm run build
 ```bash
 npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
 npm --prefix app test       # app 79 tests
-(cd contracts && forge test) # 75 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
+(cd contracts && forge test) # 84 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
+node contracts/script/mutation-check.mjs   # 26 of 26 mutants killed (docs/MUTATION.md)
+npm run campaign                     # 800 hostile eth_calls on the live gate, oracle-checked
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
