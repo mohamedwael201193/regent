@@ -2,7 +2,16 @@
 
 **Give your AI a mandate, not your key.**
 
-Regent is an AI agent that owns its own post-quantum key and can only do what the chain lets it do. The owner writes a mandate in plain words. Four native `x/authz` grants turn those words into limits that QoreChain itself enforces. Every decision the agent makes is signed with ML-DSA-87, logged, and tied to the transaction that carries it. If the agent's key leaked tomorrow, the chain would still refuse every payment, stake or vote outside the grants.
+**Agents propose. The owner holds the signing and the limits. The chain enforces them.**
+
+Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses everything outside the grants. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
+
+**What Regent does, all in one agent:**
+
+- **Sealed owner commands with a commitment on chain before acting.** The browser seals each command to the agent's ML-KEM-1024 key, read from the chain's KEM registry (`MsgRegisterKEMKey`). The agent opens it in memory, anchors a keyed commitment in DecisionLog, then acts, then seals its answer back. No anchor, no action.
+- **Three chain-enforced lanes, not one.** Owner grants (`x/authz` caps, payee allow-list, expiry), a smart-account spending rule (0.05 QOR per transaction, 0.2 per day) for its linked key, and its own scoped EVM window (blocks, transactions, value, one target), which it renews itself.
+- **A log you can audit from the chain.** Every decision is signed with ML-DSA-87, hash-chained, referenced in the memo of the transaction it caused, and anchored in the DecisionLog contract.
+- **Payees are approved, payments are not.** Adding a payee takes an owner signature on chain. Paying a payee already on the list is autonomous, inside the cap.
 
 Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
@@ -25,15 +34,44 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 
 ---
 
+## Verify in 2 minutes
+
+Copy and paste. Everything below is read from QoreChain testnet `qorechain-diana`, not from us.
+
+```bash
+REST=https://api-testnet.qore.host
+AGENT=qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2
+
+# 1. The agent's ML-KEM-1024 key, published on chain (tx 52032E20…B02C, block 11115619)
+curl -s $REST/qorechain/pqc/v1/kem/$AGENT | head -c 200; echo
+
+# 2. An owner grant signed in QoreX: hybrid signature verified by the chain
+curl -s $REST/cosmos/tx/v1beta1/txs/FADFC6D233C5CC8AC5ABE5548D87920AD685A62D4E43031B5FEA4947FFF915A0 \
+  | grep -o '"type":"pqc_hybrid_verify"[^]]*]' | head -1
+
+# 3. A sealed command: commitment anchored in DecisionLog (block 11116611) BEFORE the payment (block 11116612)
+curl -s -X POST https://evm-testnet.qore.host -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x0f583306d7cee813a5277a97ac2ef4ebff6046c06b7f6af96de08c2ad5f92ac2"]}' | grep -o '"blockNumber":"[^"]*"'   # 0xa9a043 = 11116611
+curl -s $REST/cosmos/tx/v1beta1/txs/2BA9719A6FFB7EEA82E503E5C2408C0F91C17EEA730605C077EB5CF9EA7E1D1E | grep -o '"height":"[0-9]*"' | head -1
+
+# 4. A payment to a stranger, refused by the chain (code 4, allow-list)
+curl -s $REST/cosmos/tx/v1beta1/txs/B33F63D9591240B6C1618571F28245ECCAA3AF3D0EE8AA8E61C86702827D7BA3 | grep -o '"code":[0-9]*' | head -1
+
+# 5. The agent's own scoped EVM window (target: DecisionLog only)
+curl -s $REST/qorechain/pqc/v1/evm_window/$AGENT
+```
+
+Or run every recorded proof at once: `npm ci && npm run reverify`. A five-minute tour is in [JUDGE.md](JUDGE.md).
+
 ## Try it in three minutes
 
 Anyone can run the whole loop on testnet from a phone. Nothing is simulated.
 
-1. Open **/owner** and create a key. The 24 words are encrypted in your browser (PBKDF2 + AES-GCM). No server sees them.
+1. Open **/owner** and press **Connect QoreX** (testnet, diana). QoreX signs everything from here on; the page never holds your key. No QoreX? Create a key in the browser instead: the 24 words are encrypted there (PBKDF2 + AES-GCM) and no server sees them.
 2. Press **Get 1 test QOR**. The agent's drip sends 1 QOR once per new address, so you can pay fees.
-3. Press **Register post-quantum key**. Your ML-DSA-87 key goes on chain with a proof of possession.
+3. Browser key: press **Register post-quantum key** (ML-DSA-87, with a proof of possession). QoreX registers its key by itself with your first transaction from it.
 4. Press **Let Regent act** and sign. Four native `x/authz` grants now hold your limits: payees, cap, validators, expiry.
-5. In **Talk to Regent**, send signed commands: `pay 0.05 QOR to <qor1…> for rent`, `bill 0.01 QOR to <qor1…> every 2 min x 3`, `prove <stranger>`, `status`, `stop`. Each command is a QoreSign message signed with your secp256k1 + ML-DSA-87 keys. The agent verifies it against the key the chain holds for you, acts only inside your grant, and replies with a message signed by its own hybrid key. Every reply links its transaction. A **Verify signature** button re-checks any message against the chain in your browser.
+5. In **Talk to Regent**, send sealed, signed commands ("Seal with ML-KEM-1024" is on by default): `pay 0.05 QOR to <qor1…> for rent`, `bill 0.01 QOR to <qor1…> every 2 min x 3`, `prove <stranger>`, `status`, `stop`. Each command is a QoreSign message signed with your secp256k1 + ML-DSA-87 keys. The agent verifies it against the key the chain holds for you, acts only inside your grant, and replies with a message signed by its own hybrid key. Every reply links its transaction. A **Verify signature** button re-checks any message against the chain in your browser.
 6. Press **Panic: revoke all**. The next scheduled bill is refused by the chain, and the agent stops it and tells you so.
 
 The agent is `regent-watch`, an always-on service: it checks every thread every 15 seconds, runs bills on schedule with no one in the loop, and anchors its signed log on chain. Free text is never acted on. Only five fixed commands parse, and a note that reads like instructions to an AI is flagged and refused (clause S1).
@@ -78,8 +116,57 @@ Post-Quantum AI Agents asks for "an autonomous agent with spending and access li
 | Scoped EVM window, with transaction, value, duration and target limits | The agent's own window (`MsgOpenEVMWindow`): 110 transactions at most, 1.856 QOR value cap, 3,000 blocks, one allowed target, the DecisionLog contract. 87 log anchors ran inside it; a transfer to another address was refused by the node at broadcast (`the window does not list 0xf418…d039 as an allowed recipient`) | open `E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0` (block 11107132); anchors in `evidence/decision-log.json`. Since 2 Dec the agent keeps this up by itself: every ~10 min its window keeper re-opens the scoped window when it runs out (first self-opened window `B9DAC63CFDFA9B20D9105CDC32B392C594E14F4D9C5C6C0A944771C580BF3AA6`) and anchors the log entries not yet on chain. Live record: `https://api-testnet.qore.host/qorechain/pqc/v1/evm_window/qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2` |
 | Transaction, value, duration and target limits on spending | Native `x/authz` grants from each owner: `SendAuthorization` with a spend cap and an allow-list of payees, an expiry on every grant | grant `60389A42…`; payment to a stranger refused (code 4) `D5207CCC…` |
 | Smart-account spending rules | The owner is an abstract account with a rule of 0.05 QOR per transaction and 0.2 QOR per day; the agent's linked key pays through `MsgExecuteCosmos` | inside the rule `63253F03…EE1FA7`; 0.06 QOR refused, `per-tx limit 50000uqor exceeded` `53B728F1…C358F7` |
-| Authenticated messaging | Owners sign commands in the browser with QoreSign (secp256k1 + ML-DSA-87). The agent checks each one against the owner's key on chain before acting and signs every reply with its own ML-DSA-87 key; anyone can press Verify | live threads at https://regent-watch.onrender.com/clients; the owner's key registration `D08F7DB1…` |
+| Authenticated messaging | Owners sign commands with QoreSign (secp256k1 + ML-DSA-87), in QoreX (`signArbitrary`) or in the browser, and seal them with ML-KEM-1024 to the agent's key on chain (see "Sealed commands" below). The agent checks each one against the owner's key on chain before acting and signs every reply with its own ML-DSA-87 key; anyone can press Verify | live threads at https://regent-watch.onrender.com/clients; the owner's key registration `D08F7DB1…` |
 | Post-quantum transactions | Grants, payments, revokes and refusals are hybrid secp256k1 + ML-DSA-87 transactions | `qore pq status` reports `tier: pqc`, `verified: true` (`evidence/pq-status/2026-12-01.txt`) |
+
+## Sealed commands: who sees what
+
+A sealed command is confidential in transit and at rest, but **the agent has to read it to act on it**, so the plaintext exists inside the agent process for as long as it takes to act. Regent does not hide that; it bounds it and makes every action provable against what the owner sealed.
+
+| Where | What it sees |
+|---|---|
+| Owner's browser | The plaintext command (it wrote it), and the agent's answer after opening it with the owner's reply key |
+| Network, `regent-watch` request logs, the stored thread file | Ciphertext only: the ML-KEM-1024 envelope and the signed row whose body is `sealed ml-kem-1024 <sha256 of the envelope>` |
+| Public thread (`/thread/<owner>`) | Who, when, sequence and that it was sealed. Never the text |
+| Agent process | The plaintext, in memory, while it parses and acts. It is not written to disk or to logs: the thread stores the envelope, the decision log stores payee and amount (which the transaction shows anyway) plus the commitment, not the note or the command text |
+| Chain | Before the agent acts: the decision hash in DecisionLog, and that decision carries `envelopeSha256` and `commandHmac`. Then the transaction, which shows payee and amount like any transfer |
+
+- **The commitment.** `commandHmac = HMAC-SHA256(contentKey, "regent-cmd-v1|" + command)`, keyed with the envelope's content key. The owner (who can open their own envelope) can recompute it and check that the anchored decision is the command they sealed, without the agent republishing anything. Nobody else can test guesses of a short command against it.
+- **No anchor, no action.** For a sealed command the agent anchors every pending log entry up to that decision through its scoped EVM window and only then sends the transaction. If the anchor fails, nothing is sent and the outcome is logged. Recorded on production: anchor `0x0f5833…2ac2` at block 11116611, payment `2BA9719A…1D1E` at block 11116612.
+- **If the agent host is compromised,** the attacker can read commands in flight and can act as the agent. It still cannot pay a payee that is not on the owner's grant, spend more than the grant's remaining cap, act after the expiry or after a revoke, or call anything but DecisionLog through the window. Those checks are done by the chain, not by the agent.
+- **The construction (KEM only, no X25519).** Content key `K` (32 random bytes) encrypts the command with AES-256-GCM. For each recipient (agent, and the owner so they can re-read it), `(ct, ss) = ML-KEM-1024.Encaps(pk)` and `wrapKey = HKDF-SHA256(ikm = ss, salt = SHA-256(ct), info = "regent-seal-v1|" + role + "|" + aad)`. `aad = "regent-sealed-v1|<thread>|<seq>|<from>|<to>"` binds the envelope to its row, so it cannot be replayed into another one. Code: `packages/lab/sealed.mjs`, browser copy `app/src/lib/sealed.ts`, interop tests in `app/src/lib/sealed.test.ts`.
+- **ML-DSA-87 gives authorship, not confidentiality.** The owner's signature proves who sent the row and covers the envelope hash; ML-KEM-1024 gives the confidentiality.
+- **Where each signature is checked.** The owner's command signature is verified **off chain** by the agent service, against the ML-DSA-87 key the chain holds for the owner. The chain verifies the hybrid signature of **every transaction** (`pqc_hybrid_verify`) and enforces the `MsgGrant` limits itself. No contract verifies the command signature.
+- **Keys.** The agent's ML-KEM key is derived from its own wallet key (HKDF, label `regent-agent-kem-v1`) and published with `MsgRegisterKEMKey` (tx `52032E20…B02C`). With a browser key the owner's reply key is derived the same way; with QoreX, which holds no KEM key, the browser keeps one ML-KEM key per address, so sealed answers open on that device.
+- **Bytes.** An ML-DSA-87 signature is 4,627 bytes; a sealed command's envelope is about 6.7 KB (two 1,568-byte KEM ciphertexts and the owner's 1,568-byte reply key, base64). The agent's inbox accepts rows up to 40 KB.
+
+## Approve payees, not payments
+
+Asking the owner to approve every payment does not scale and trains them to click yes. Regent asks for the decision once, where it matters:
+
+- **Adding a payee needs an owner signature on chain.** The payee list is the `allow_list` of the `SendAuthorization` grant. To add one, the owner edits the list on /owner and signs a new grant. Regent has no way to add one.
+- **Paying a payee already on the list is autonomous,** inside the grant's remaining cap and before its expiry.
+- **There is no delay** between adding a payee and its first use; we do not claim one.
+
+**The injection that survives every limit:** a fake invoice for a normal amount to a payee that is already on the list. Whether an invoice is genuine is an off-chain fact; no contract can check it. Regent's fixed grammar means free text never becomes a payment, but an owner who signs `pay 0.05 QOR to <listed payee>` for a fake invoice will be obeyed. The worst case is bounded by construction: the grant's remaining cap, to listed payees only, until expiry or revoke.
+
+**Refusals are uniform.** Anything Regent does not act on, whether it failed to parse or read like instructions to an AI, gets the same answer in the thread. The reason is written only to the signed decision log, so the thread cannot be used as an oracle to tune an injection. The 1 QOR soft limit and the injection check are advisory; the chain limits are the real guard.
+
+## Threat model and failure cases
+
+| Case | What happens | Proof |
+|---|---|---|
+| Agent key leaks | The thief is the agent: bounded by the grants (payees, cap, expiry), the smart-account rule and the window scope. The owner revokes in one transaction | refusals with codes 4, 2 and the spending rule above |
+| Agent host compromised | Sealed commands in flight are readable. Spending is still bounded as above | see "Sealed commands" |
+| Owner revokes | The grant is gone from the revoke's block. Measured with a dev owner and the dev agent: revoke at block 11116608, the agent's next `MsgExec` (block 11116611) refused with code 2, `failed to get grant` | `evidence/runs/2026-12-02-revocation-window.json` (`A5A07035…`, `EBAEF56B…`) |
+| What stays usable after a revoke | Only the agent's own scoped EVM window, which can call nothing but DecisionLog with the agent's own fee float | live window record above |
+| Window expires or runs out | The node refuses the EVM transaction at broadcast: `the EVM authorisation window … does not admit this transaction (remaining: 0 blocks …): EVM authorisation window exhausted` | `evidence/runs/2026-12-02-window-expiry.json` |
+| Window keeper offline | Anchors lag behind the log. Sealed commands are then not acted on (no anchor, no action): fails closed | `packages/mcp/src/clients.ts` |
+| Always-on host down | Nothing is paid, bills wait. Grants and revokes still work from the wallet | |
+| Model or MCP client misbehaves | The model never holds a key. Regent's MCP server holds only the agent's grantee key and signs only after the policy engine passes; the owner's key is never in it. The read-only endpoint `/api/mcp` serves QoreChain's own MCP server, which never signs, holds no key and never broadcasts | `packages/mcp/src/server.ts` |
+| Drip abused | 1 test QOR once per new address, 40 a day | `ops/render/client-api.mjs` |
+
+**Not everything is post-quantum:** EVM window calls and DecisionLog anchors are secp256k1-signed EVM transactions (the window that admits them is opened with a hybrid-signed transaction), and the smart account's linked key is secp256k1.
 
 ## The problem
 
@@ -295,7 +382,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 - **One always-on host.** The agent runs as one Render service with one persistent disk. If it is down, bills wait and nothing is paid. Nothing unsafe can happen either, because every limit lives in the grants, not in the host.
 - **The hard limits are the chain's; two soft ones are Regent's.** The allow-list, the spend cap, the expiry and the linked key's spending rule are enforced by QoreChain. The 1 QOR per-command soft limit and the prompt-injection check are Regent's own policy, so it asks first. If they failed, the chain limits would still hold.
 - **A fixed command grammar in the owner thread.** Owner messages are matched against five commands (pay, bill, prove, stop, status). Free text never becomes a payment. Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
-- **The browser key is an in-app testnet wallet.** QoreX refuses authz-grant, window and authenticator messages from websites, so /owner makes its own hybrid key, encrypted in the browser with your passphrase. Testnet only.
+- **Two owner signers.** QoreX 0.4.6 signs the grants (after its own "tap again to approve" warning), the revoke and the commands; recorded on production in `evidence/runs/2026-12-02-qorex-sealed-prod.json`. The browser key is the fallback: an in-app testnet wallet encrypted with your passphrase. The team owner's smart-account rule and link were set up with a script key, not QoreX. Testnet only.
 - **Not everything is post-quantum.** EVM window calls and DecisionLog anchors are EVM transactions signed with secp256k1. The key linked to the smart account is secp256k1, because that is what the module links. Grants, payments, revokes and thread messages carry the ML-DSA-87 layer (see `qore pq status` above).
 - **The drip is bounded.** 1 test QOR once per address, at most 40 a day. If it runs dry, use the official faucet.
 
