@@ -1,0 +1,44 @@
+{
+ "what": "Scoped EVM window budget and expiry, recorded: the agent opens a 15-block, 2-tx window scoped to DecisionLog, one call inside it succeeds, the same call after expiry is refused.",
+ "agent": "qor1a9h30lgadwjm5cq2tx8r69rkgu4a7wpkegupy3",
+ "steps": [
+  {
+   "step": "open a 15-block, 2-tx window scoped to DecisionLog",
+   "hash": "39D3AE5992CA837251F0B59770D4A04C34D1525F0CDAA7138F04CBC3FF8A40DD",
+   "code": 0,
+   "height": 11116630
+  },
+  {
+   "step": "window record",
+   "live": true,
+   "remainingBlocks": "12",
+   "remainingTxs": "2"
+  },
+  {
+   "step": "call inside the window",
+   "hash": "0x937ff5757c6cc527c8c11e9d6b6883ef60a06f60841090709c6c62bcb2619cc5",
+   "status": "success",
+   "height": 11116635
+  },
+  {
+   "step": "window expired",
+   "live": false
+  },
+  {
+   "step": "same call after expiry",
+   "refused": true,
+   "error": "Missing or invalid parameters. Double check you have provided the correct parameters."
+  },
+  {
+   "step": "same call after expiry, raw eth_sendRawTransaction answer",
+   "windowLive": false,
+   "rpcError": {
+    "code": -32000,
+    "message": "failed to broadcast transaction: the EVM authorisation window for qor1a9h30lgadwjm5cq2tx8r69rkgu4a7wpkegupy3 does not admit this transaction (remaining: 0 blocks, 1 transactions, 13499999999993250 uqor; this transaction needs 6750 uqor): EVM authorisation window exhausted: EVM authorisation window exhausted [cosmossdk.io/errors@v1.0.2/errors.go:77]"
+   },
+   "accepted": false,
+   "hash": null
+  }
+ ],
+ "recorded": "2026-12-02T00:22:36.157Z"
+}

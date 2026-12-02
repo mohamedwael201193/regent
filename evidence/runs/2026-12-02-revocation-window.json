@@ -1,0 +1,35 @@
+{
+ "what": "Revocation window, measured: blocks from MsgRevoke landing to the first refused agent MsgExec (dev owner and dev agent, Diana testnet).",
+ "owner": "qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc",
+ "agent": "qor1a9h30lgadwjm5cq2tx8r69rkgu4a7wpkegupy3",
+ "steps": [
+  {
+   "step": "owner grants the agent 0.1 QOR to Rent",
+   "hash": "41EE7230BAD942DB1C5CFBBA3254520F2D7281D3B9532AD1D4BE6D2DB28A0717",
+   "code": 0,
+   "height": 11116604
+  },
+  {
+   "step": "agent pays 0.01 QOR under the grant",
+   "hash": "18C1E7CBB0EB86F5AEAA4BFC978B659A9F069CD0A0B12F5A70411C5E80CE73FE",
+   "code": 0,
+   "height": 11116606
+  },
+  {
+   "step": "owner revokes the grant",
+   "hash": "A5A07035FC116C01215253D1A5718AD90BA06DEE0DAC64415C6598F05223A11B",
+   "code": 0,
+   "height": 11116608
+  },
+  {
+   "step": "agent tries the same payment right after",
+   "hash": "EBAEF56BDFB490D89D6EC669672DBAFCD39E4A8F4C4C8ACDF7B9D57EE440A801",
+   "code": 2,
+   "height": 11116611,
+   "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc, grantee: qor1a9h30lgadwjm5cq2tx"
+  }
+ ],
+ "blocksFromRevokeToRefusal": 3,
+ "note": "The agent sent its next MsgExec as soon as the revoke was included. The chain refused it (authz: grant not found). Nothing the grant covered stayed spendable after the revoke block.",
+ "recorded": "2026-12-02T00:21:43.567Z"
+}
