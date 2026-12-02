@@ -1,14 +1,18 @@
 // Mutation testing for the two deployed contracts (MandateGate, DecisionLog).
 // Each mutation is one exact-string replacement; the Foundry suite must fail on it.
-// The file is always restored, also on Ctrl-C.  node contracts/script/mutation-check.mjs [ids...]
+// The file is always restored, also on Ctrl-C.  node contracts/script/mutation-check.mjs [--set v2] [ids...]
+// --set v2 reads contracts/script/mutations-v2.json and writes contracts/mutations-v2-results.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const all = JSON.parse(readFileSync(join(root, 'contracts/script/mutations.json'), 'utf8'));
-const only = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const set = argv.includes('--set') ? argv[argv.indexOf('--set') + 1] : '';
+const suffix = set ? `-${set}` : '';
+const all = JSON.parse(readFileSync(join(root, `contracts/script/mutations${suffix}.json`), 'utf8'));
+const only = argv.filter((a, i) => a !== '--set' && argv[i - 1] !== '--set');
 const list = only.length ? all.filter((m) => only.includes(m.id)) : all;
 let restore = null;
 process.on('SIGINT', () => { if (restore) restore(); process.exit(130); });
@@ -34,6 +38,6 @@ for (const m of list) {
 const killed = results.filter((r) => r.status === 'killed').length;
 const counted = results.filter((r) => r.status === 'killed' || r.status === 'survived').length;
 const summary = { ranAt: new Date().toISOString(), killed, survived: counted - killed, notCounted: results.length - counted, results };
-writeFileSync(join(root, 'contracts/mutations-results.json'), JSON.stringify(summary, null, 1) + '\n');
+writeFileSync(join(root, `contracts/mutations${suffix}-results.json`), JSON.stringify(summary, null, 1) + '\n');
 console.log(`\n${killed} of ${counted} mutants killed`);
 process.exit(counted - killed ? 1 : 0);
