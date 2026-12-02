@@ -1,4 +1,4 @@
-# npm run reverify, 2026-12-02T02:02Z, commit d796bdf, live testnet
+# npm run reverify, 2026-12-02T02:44Z, commit 56ee324, live testnet
 PASS log:chain — log hash chain (3 entries) (head 22d639b9348b3d9a…)
 PASS recorded-proof-ede17615 — recorded-proof-ede17615 code == 0 (code 0)
 PASS recorded-proof-ede17615:hybrid — recorded-proof-ede17615 PQCHybridSignature extension (/qorechain.pqc.v1.PQCHybridSignature)
@@ -73,9 +73,15 @@ PASS recorded-proof-05efbf51:hybrid — recorded-proof-05efbf51 PQCHybridSignatu
 PASS recorded-proof-05efbf51:pqc-verify — recorded-proof-05efbf51 pqc_hybrid_verify=verified event (verified)
 PASS campaign — campaign sample (0/0 rows, 0 leaks) (0 rows total)
 PASS run:2026-12-01-public-flow.json — public run 2026-12-01-public-flow.json (10 txs match code and execution verdict)
+PASS run:2026-12-02-mandate-gate.json — public run 2026-12-02-mandate-gate.json (8 txs match code and execution verdict)
+PASS run:2026-12-02-model-in-loop.json — public run 2026-12-02-model-in-loop.json (3 txs match code and execution verdict)
 PASS run:2026-12-02-prod-1440-and-agent-window.json — public run 2026-12-02-prod-1440-and-agent-window.json (5 txs match code and execution verdict)
 PASS run:2026-12-02-qorex-sealed-prod.json — public run 2026-12-02-qorex-sealed-prod.json (12 txs match code and execution verdict)
 PASS run:2026-12-02-revocation-window.json — public run 2026-12-02-revocation-window.json (4 txs match code and execution verdict)
 PASS run:2026-12-02-window-expiry.json — public run 2026-12-02-window-expiry.json (2 txs match code and execution verdict)
+PASS gate:code — MandateGate deployed at 0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f (4769 bytes)
+PASS gate:key — MandateGate binds the owner to the ML-DSA-87 key x/pqc holds for it (keccak e9bfdfc6e7bd…)
+PASS gate:policy — MandateGate policy accepted with the owner's ML-DSA-87 signature (nonce 1, 50000 uqor per payment)
+PASS gate:refused — MandateGate refusals on chain (3 reverted: classical signature, other PQ key, replay)
 PASS spend — spend ledger total 0 QOR <= cap 600 (total 0)
-reverify: OK (79 checks)
+reverify: OK (85 checks)
