@@ -67,7 +67,7 @@ Or run every recorded proof at once: `npm ci && npm run reverify`. A five-minute
 
 Anyone can run the whole loop on testnet from a phone. Nothing is simulated.
 
-1. Open **/owner** and press **Connect QoreX** (testnet, diana). QoreX signs everything from here on; the page never holds your key. No QoreX? Create a key in the browser instead: the 24 words are encrypted there (PBKDF2 + AES-GCM) and no server sees them.
+1. Open **/owner** and press **Connect QoreX** (testnet, diana). QoreX signs everything from here on; the page never holds your wallet key. No QoreX? Create a key in the browser instead: the 24 words are encrypted there (PBKDF2 + AES-GCM) and no server sees them.
 2. Press **Get 1 test QOR**. The agent's drip sends 1 QOR once per new address, so you can pay fees.
 3. Browser key: press **Register post-quantum key** (ML-DSA-87, with a proof of possession). QoreX registers its key by itself with your first transaction from it.
 4. Press **Let Regent act** and sign. Four native `x/authz` grants now hold your limits: payees, cap, validators, expiry.
@@ -342,7 +342,7 @@ Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `
 | `x/staking`, `x/distribution` | Allow-listed delegation, reward claim and restake in one `MsgExec` when rewards beat the fee by the policy ratio |
 | Cross-VM parameters | Read live to analyse proposals that touch the bridge |
 | QoreChain kit credit | The agent tool endpoint is the official QoreChain MCP server, [`@qorechain/mcp`](https://www.npmjs.com/package/@qorechain/mcp) 0.1.1 (Apache-2.0), used unmodified and served read-only at `/api/mcp`. |
-| QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87. `@qorechain/evm` is used by the MCP package. The chain's read tools are also served read-only by the official `@qorechain/mcp` 0.1.1 server at `/api/mcp` (it never signs, holds a key or broadcasts) |
+| QoreChain SDK | `@qorechain/sdk` `EthNativeSigner` signs and broadcasts. `@qorechain/pqc` provides ML-DSA-87 and ML-KEM-1024. `@qorechain/evm` is used by the MCP package. The chain's read tools are also served read-only by the official `@qorechain/mcp` 0.1.1 server at `/api/mcp` (it never signs, holds a key or broadcasts) |
 | Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,667 gas used, and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
 | Memos | The 256-character memo carries the decision hash for actions and the head hash for anchors, so the explorer alone links an action to its reasoning |
 
