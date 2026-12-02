@@ -1,3 +1,4 @@
+import { isChunkLoadError, isNetworkError, RELOAD_TO_VERIFY } from '../lib/chunkError';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TxLink } from './TxLink';
 import { vaultUnlockedMnemonic } from '../lib/vault';
@@ -215,7 +216,11 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
         [row.seq]: `Valid. Both signatures match ${row.from === agent ? "the agent's" : 'your'} keys on chain (ML-DSA-87, possession ${out.possessionProven ? 'proven' : 'not proven'}).`,
       }));
     } catch (e) {
-      setVerdicts((v) => ({ ...v, [row.seq]: `Not valid: ${e instanceof Error ? e.message : String(e)}` }));
+      const msg = e instanceof Error ? e.message : String(e);
+      setVerdicts((v) => ({
+        ...v,
+        [row.seq]: isChunkLoadError(e) ? RELOAD_TO_VERIFY : isNetworkError(e) ? `Could not check right now (the chain did not answer: ${msg}). Nothing was judged; try again.` : `Not valid: ${msg}`,
+      }));
     }
   };
 

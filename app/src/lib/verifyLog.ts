@@ -1,3 +1,4 @@
+import { isChunkLoadError, RELOAD_TO_VERIFY } from './chunkError';
 /** In-browser ML-DSA log verification (plan §4, verifyLog.ts).
  *  Per entry: recompute sha256(canonicalJSON(entry minus hash,sig)), check the
  *  hash chain (prev), verify the ML-DSA-87 signature over
@@ -95,7 +96,7 @@ export async function verifyEntry(
       ? { status: 'verified', detail: 'hash, chain link and ML-DSA-87 signature all check out' }
       : { status: 'sig-invalid', detail: 'ML-DSA-87 signature does not verify against the agent key' };
   } catch (err) {
-    return { status: 'sig-unavailable', detail: `verifier failed to load: ${err instanceof Error ? err.message : String(err)}` };
+    return { status: 'sig-unavailable', detail: isChunkLoadError(err) ? RELOAD_TO_VERIFY : `verifier failed to load: ${err instanceof Error ? err.message : String(err)}` };
   }
 }
 

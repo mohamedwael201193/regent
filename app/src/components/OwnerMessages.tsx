@@ -1,3 +1,4 @@
+import { isChunkLoadError, RELOAD_TO_VERIFY } from '../lib/chunkError';
 import { useEffect, useState } from 'react';
 import { fetchEvmWindow, pqcVerify } from '@qorechain/sdk';
 import { fetchRegisteredKey } from '../lib/chain';
@@ -27,7 +28,7 @@ export function OwnerMessages() {
       const ok = pqcVerify(unb64(key), bytes(data), unb64(m.signature));
       setRes((r) => ({ ...r, [i]: ok ? 'Valid: signed by the ML-DSA-87 key registered for identity 2\'s owner.' : 'Refused: the signature does not match this text.' }));
     } catch (e) {
-      setRes((r) => ({ ...r, [i]: `Could not check: ${(e as Error).message}` }));
+      setRes((r) => ({ ...r, [i]: isChunkLoadError(e) ? RELOAD_TO_VERIFY : `Could not check: ${(e as Error).message}` }));
     }
   };
   const readWindow = async () => {
