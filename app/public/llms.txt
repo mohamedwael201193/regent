@@ -28,6 +28,7 @@
 - QoreX run at 390 px on production: sealed pay code 0 56E342C49AA3FEEE5407E7FA02152A994B2ACDC582BD0EA04E35EA69CD4931D9; prove to a stranger code 4 ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B; after revoke, prove code 2 40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489. After a revoke a sealed pay is refused by Regent before the chain, and the reply says which layer refused.
 
 ## Live endpoints
+- [Live stats from the chain](https://regent-app-six.vercel.app/api/stats): payments paid and refused by code, owners, DecisionLog anchors, hybrid-signature share, read at request time
 - [App health](https://regent-app-six.vercel.app/api/health)
 - [Official @qorechain/mcp server](https://regent-app-six.vercel.app/api/mcp)
 - [Agent service health](https://regent-watch.onrender.com/health)
@@ -41,6 +42,6 @@
 - MandateGate contract: 0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f
 
 ## Source
-- [Repository](https://github.com/mohamedwael201193/regent): README has the proof tables; `npm run reverify` re-checks them against the chain with no keys (88 checks; daily in CI).
+- [Repository](https://github.com/mohamedwael201193/regent): README has the proof tables; `npm run reverify` re-checks them against the chain with no keys (90 checks, both contracts' bytecode against source; daily in CI).
 - [Guide for judges](https://github.com/mohamedwael201193/regent/blob/main/JUDGE.md): five-minute path through the app, the Judges page and the reverify script.
 - [Film, 2:59](https://github.com/mohamedwael201193/regent/blob/main/docs/media/regent-film.mp4): a real QoreX wallet runs Regent on testnet: mandate, a sealed payment, a refusal above the cap, a refusal by the chain (code 4), a model in NEAR AI's TEE, then the explorer and the Judges page.
