@@ -282,6 +282,23 @@ async function main() {
       rows.length === c.calls && hostileIn === 0 && c.hostileAccepted === 0 && mism === 0 && c.violations === 0 && kinds.has('KeyNotCurrent') && kinds.has('NotRegisteredKey'));
   }
 
+  // --- Mutation results (offline): every listed mutant was run, none survived, and each one still applies to
+  //     the current source (its target text occurs exactly once), so the result is about this code ---
+  for (const [id, list, res] of [['mutation:v1', 'mutations.json', 'mutations-results.json'], ['mutation:v2', 'mutations-v2.json', 'mutations-v2-results.json']]) {
+    const lp = join(root, 'contracts', 'script', list), rp = join(root, 'contracts', res);
+    if (!existsSync(lp) || !existsSync(rp)) continue;
+    const muts = JSON.parse(readFileSync(lp, 'utf8'));
+    const out = JSON.parse(readFileSync(rp, 'utf8'));
+    const byId = new Map(out.results.map((r) => [r.id, r]));
+    const missing = muts.filter((m) => !byId.has(m.id)).map((m) => m.id);
+    const alive = out.results.filter((r) => r.status === 'survived' || r.status === 'not-applied' || r.status === 'compile-error').map((r) => r.id);
+    const stale = muts.filter((m) => readFileSync(join(root, m.file), 'utf8').split(m.from).length !== 2).map((m) => m.id);
+    const equiv = out.results.filter((r) => r.status === 'equivalent').length;
+    check(id, `${list}: ${out.killed} of ${muts.length - equiv} mutants killed${equiv ? ` (+${equiv} equivalent)` : ''}, all still apply to the source`,
+      missing.length === 0 && alive.length === 0 && stale.length === 0 && out.killed === muts.length - equiv,
+      [missing.length && `missing ${missing}`, alive.length && `alive ${alive}`, stale.length && `stale ${stale}`].filter(Boolean).join('; '));
+  }
+
   // --- MandateGateV2: binding follows the x/pqc registry (pqcKeyStatus 0x0A02), through a real key rotation ---
   const v2Run = join(root, 'evidence', 'runs', '2026-12-02-gate-v2.json');
   if (existsSync(v2Run) && !opt.offlineOnly) {
