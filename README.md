@@ -584,7 +584,7 @@ npm run build
 
 ```bash
 npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
-npm --prefix app test       # app 77 tests
+npm --prefix app test       # app 79 tests
 (cd contracts && forge test) # 75 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
 npm run typecheck
 npm run secret-scan
