@@ -1,3 +1,4 @@
+import { useLiveNumbers } from '../lib/liveNumbers';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
@@ -189,6 +190,7 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
 
 export function Landing() {
   const { data, reverifiedAt } = useSnapshot();
+  const liveNums = useLiveNumbers();
   const claims = data?.claims ?? [];
   const storyRef = useRef<HTMLElement>(null);
   const shatterGridRef = useRef<HTMLDivElement>(null);
@@ -339,10 +341,10 @@ export function Landing() {
               </Magnetic>
             </div>
             <p className="rg-mono" style={{ fontSize: 14, color: '#3a3f47', marginTop: 22, background: '#F6F4EF', border: '1px solid rgba(11,15,20,.18)', borderRadius: 10, padding: '8px 12px', display: 'inline-block', lineHeight: 1.6 }}>
-              <Tag kind="RECORDED" title="Recorded proofs from 29 Nov 2026, re-checked against the chain" />{' '}
-              29 Nov 2026
-              {reverifiedAt ? ` · re-checked against the chain ${new Date(reverifiedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : ''} · Diana
-              testnet · chain qorechain-diana · test QOR has no value
+              <Tag kind="LIVE" title="Read from the chain when this page opened" />{' '}
+              {liveNums.height ? `Diana testnet at block ${liveNums.height.toLocaleString('en-US')}` : 'Diana testnet'}
+              {liveNums.grantOwners !== null ? ` · ${liveNums.grantOwners} owner${liveNums.grantOwners === 1 ? '' : 's'} with a live grant` : ''}
+              {liveNums.health ? ` · health ${liveNums.health.checks.filter((c) => c.ok).length} of ${liveNums.health.checks.length}` : ''} · testnet · chain qorechain-diana · test QOR has no value
             </p>
           </div>
           <div className="rg-hero-art">
