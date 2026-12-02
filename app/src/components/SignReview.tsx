@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export interface ReviewRow {
   key: string;
@@ -14,6 +14,7 @@ export function SignReview({
   rawPayload,
   confirmLabel,
   busyLabel,
+  progress,
   busy: busyProp,
   onConfirm,
   onCancel,
@@ -24,6 +25,8 @@ export function SignReview({
   confirmLabel: string;
   /** Shown on the confirm button while the work runs, e.g. "Signing… 4 s". */
   busyLabel?: string;
+  /** Live progress of the transaction, shown while busy. */
+  progress?: ReactNode;
   /** Parent-owned busy state. When given, the sheet shows it, so a slow
    *  signing run reads as progress instead of looking like a dead button;
    *  when omitted the sheet keeps its own click-guard. */
@@ -89,11 +92,11 @@ export function SignReview({
             {rawPayload}
           </pre>
         </details>
-        {busy && (
+        {busy && (progress ?? (
           <p role="status" style={{ margin: '14px 0 0', color: '#3d434c', fontSize: 14 }}>
-            Signing in this browser, then sending to the chain. The result appears here when the chain answers.
+            Signing, then sending to the chain. The result appears here when the chain answers.
           </p>
-        )}
+        ))}
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button className="rg-btn rg-btn--ghost" style={{ flex: 1 }} onClick={onCancel} disabled={busy}>
             Cancel

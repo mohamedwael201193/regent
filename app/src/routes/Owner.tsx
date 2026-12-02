@@ -1,3 +1,5 @@
+import { TxStepper } from '../components/TxStepper';
+import { waitForInclusion, type TxProgress } from '../lib/txProgress';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GrantCard } from '../components/GrantCard';
 import { SignReview, type ReviewRow } from '../components/SignReview';
@@ -84,6 +86,9 @@ export function Owner() {
   // sheet's confirm button so a slow run reads as progress.
   const [busySecs, setBusySecs] = useState(0);
   const [busy, setBusy] = useState(false);
+  // Live progress of the owner transaction in flight (or the last one).
+  const [txp, setTxp] = useState<TxProgress | null>(null);
+  const txLabel = useRef('Owner transaction');
   // Which key operation is running, if any — the SDK chunk load and the
   // 600k-iteration PBKDF2 both take seconds with no feedback otherwise.
   const [keyBusy, setKeyBusy] = useState<string | null>(null);
@@ -421,6 +426,28 @@ export function Owner() {
 
   const signAndBroadcast = useCallback(
     async (messages: EncodeObject[], memo: string, gasLimit: string, feeUqor: string): Promise<BroadcastOutcome> => {
+      const signer: TxProgress['signer'] = qorexAddr && qorex ? 'qorex' : 'browser';
+      const label = txLabel.current;
+      setTxp({ label, signer, phase: 'signing' });
+      let out: BroadcastOutcome;
+      try {
+        out = await signAndBroadcastRaw(messages, memo, gasLimit, feeUqor, (hash) => setTxp((p) => (p ? { ...p, phase: 'sent', hash } : p)));
+      } catch (e) {
+        setTxp({ label, signer, phase: 'failed', error: e instanceof Error ? e.message : String(e) });
+        throw e;
+      }
+      setTxp((p) => ({ ...(p ?? { label, signer }), phase: 'sent', hash: out.hash }));
+      const tx = out.hash ? await waitForInclusion(out.hash) : null;
+      if (!tx) setTxp({ label, signer, phase: 'failed', hash: out.hash, error: 'The chain has not shown this transaction in a block yet. Nothing is assumed: open the link to check.' });
+      else setTxp({ label, signer, phase: tx.code === 0 ? 'confirmed' : 'refused', hash: out.hash, height: tx.height, code: tx.code, hybrid: tx.hybridVerified });
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [qorex, qorexAddr],
+  );
+
+  const signAndBroadcastRaw = useCallback(
+    async (messages: EncodeObject[], memo: string, gasLimit: string, feeUqor: string, onSent: (hash: string) => void): Promise<BroadcastOutcome> => {
       if (qorexAddr && qorex) return qorexSignAndBroadcast(qorex, messages, memo, gasLimit);
       const mnemonic = vaultUnlockedMnemonic();
       if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
@@ -428,6 +455,7 @@ export function Owner() {
       const account = await sdk.deriveUnifiedAccount(mnemonic, 0);
       const signer = buildOwnerSigner(sdk, account, messages, { rest: `${window.location.origin}/api/rest` });
       const { accountNumber, sequence } = await fetchAccountInfo(signer.address);
+      ProxyBroadcaster.onSent = onSent;
       const result = await signer.signAndBroadcast(ProxyBroadcaster as never, {
         chainId: CHAIN_ID,
         accountNumber,
@@ -435,7 +463,7 @@ export function Owner() {
         messages: messages as never,
         fee: { amount: [{ denom: 'uqor', amount: feeUqor }], gas: gasLimit },
         memo,
-      });
+      }).finally(() => { ProxyBroadcaster.onSent = undefined; });
       return {
         hash: (result as { transactionHash: string }).transactionHash,
         code: (result as { code: number }).code,
@@ -811,6 +839,7 @@ export function Owner() {
             {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setAwaitingDrip(true)} />}
           </div>
         )}
+        {!busy && txp && outcomeWhere === 'key' && <TxStepper p={txp} />}
         {outcome && outcomeWhere === 'key' && (
           <div className="rg-card" style={{ padding: 20, marginTop: 12 }} role="status">
             {outcome.error ? (
@@ -951,6 +980,7 @@ export function Owner() {
           <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
           <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
         </div>
+        {!busy && txp && outcomeWhere === 'mandate' && <TxStepper p={txp} />}
         {outcome && outcomeWhere === 'mandate' && (
           <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
             {outcome.error ? (
@@ -1077,8 +1107,9 @@ export function Owner() {
           rawPayload={review.raw}
           confirmLabel={review.confirmLabel}
           busy={busy}
-          busyLabel={`Signing… ${busySecs}s`}
-          onConfirm={() => void review.run()}
+          busyLabel={txp?.phase === 'sent' ? `Waiting for a block… ${busySecs}s` : qorexAddr ? `Approve in QoreX… ${busySecs}s` : `Signing… ${busySecs}s`}
+          progress={busy && txp ? <TxStepper p={txp} /> : null}
+          onConfirm={() => { txLabel.current = review.title; void review.run(); }}
           onCancel={() => setReview(null)}
         />
       )}
