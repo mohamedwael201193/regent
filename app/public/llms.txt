@@ -14,6 +14,10 @@
 - A jailbroken or compromised agent still cannot pay an unlisted payee, exceed the grant's remaining cap, or act after expiry or revoke: the chain enforces those. It can misuse what the grant allows (e.g. a fake invoice to a listed payee at a normal amount), bounded by cap, payee list and expiry.
 - The owner's command signature is verified off chain by the agent against the owner's on-chain ML-DSA-87 key; the chain verifies every transaction's hybrid signature and enforces the grants.
 
+## Live guarantees and refusals (2 Dec 2026)
+- Judges page: 7 of 7 guarantees read live from chain (agent PQ key, agent KEM key, payee lists, no widening power, EVM window scope, smart-account rule, DecisionLog anchors). A failed read is unknown, never proven.
+- QoreX run at 390 px on production: sealed pay code 0 56E342C49AA3FEEE5407E7FA02152A994B2ACDC582BD0EA04E35EA69CD4931D9; prove to a stranger code 4 ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B; after revoke, prove code 2 40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489. After a revoke a sealed pay is refused by Regent before the chain, and the reply says which layer refused.
+
 ## Live endpoints
 - [App health](https://regent-app-six.vercel.app/api/health)
 - [Official @qorechain/mcp server](https://regent-app-six.vercel.app/api/mcp)
