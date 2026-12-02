@@ -1,0 +1,54 @@
+{
+ "gate": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+ "owner": "qor1s7zxkw5tj6nmkdpe0gfv0jkt7z7apfly45dl0u",
+ "ownerEvm": "0x87846b3A8B96a7bb34397A12C7cAcbF0BDd0a7E4",
+ "recorded": "2026-12-02T07:01:37.935Z",
+ "allAsExpected": true,
+ "steps": [
+  {
+   "step": "open a 4-tx EVM window scoped to MandateGate",
+   "hash": "B86FBD68BB167E63BC757B4452C99CC9D6F91F8D2BD43A7608ED38F3A9A86081",
+   "code": 0
+  },
+  {
+   "step": "the owner's own secp256k1 key signs a widened policy (stranger payee, 1,000,000 QOR caps)",
+   "hash": "0x7b6ebbe8fdd6970bd4dfb437f610b1a19e24141b8efde83e54f6396f36867224",
+   "status": "reverted",
+   "block": 11133053,
+   "expected": "reverted",
+   "refusedWith": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "step": "a different ML-DSA-87 key signs the widened policy, sent with the owner's public key",
+   "hash": "0x4eca8f8e1076ff46e06cbce07c709198aed1916f82c41c983c6af8060b4f6e3f",
+   "status": "reverted",
+   "block": 11133054,
+   "expected": "reverted",
+   "refusedWith": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "step": "the owner's ML-DSA-87 signature: 1 payee, 0.05 QOR a payment, 0.2 QOR a day",
+   "hash": "0x8fcfcbf11246e7d88b4d7ecb5792b34979c8a846f7aa25b6f8d3c787e1819277",
+   "status": "success",
+   "block": 11133055,
+   "expected": "success",
+   "ok": true
+  },
+  {
+   "step": "the same signed change sent again (replay)",
+   "hash": "0x448878edddcbace89cfbadbcaead688d6ca4a3fdba17b5fce8e8221f4cdd3186",
+   "status": "reverted",
+   "block": 11133056,
+   "expected": "reverted",
+   "refusedWith": "BadNonce",
+   "ok": true
+  },
+  {
+   "step": "close the EVM window",
+   "hash": "84C35C25167F1A8E3BE8B3A1FDAF8F1FB144F60E52415942E8359DC05C4F28B4",
+   "code": 0
+  }
+ ]
+}
