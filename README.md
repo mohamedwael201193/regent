@@ -302,7 +302,9 @@ QoreChain accounts are hybrid: a classical secp256k1 key and an ML-DSA-87 key. S
 | Policy change signed with the owner's ML-DSA-87 key (one payee, 0.05 QOR a payment, 0.2 a day) | accepted | `0x4200018fdae363bece06560d5f35ab4b93c8a92d0d5c9319fad979eb643b98ed` |
 | The same signed change, replayed | **reverted, `BadNonce`** | `0x0426acbbbeeabfaa20fe8ca743d3803491e92276344668c08967f7e8791d5e2a` |
 
-The EVM window used for these was opened with a hybrid transaction (`487E380C58801D49DBA8769503CC4AB6398CBDADAB314ED543B02BCE02485206`) and closed again (`1CDBBD429543C8943BDB34091FFAD246F21751FB9C1C08EDE7BD9F13F0B93601`). Contract tests: `cd contracts && forge test` (10 tests, including a fuzz test). `npm run reverify` checks the gate's code, the key match, the policy and the three reverts.
+The EVM window used for these was opened with a hybrid transaction (`487E380C58801D49DBA8769503CC4AB6398CBDADAB314ED543B02BCE02485206`) and closed again (`1CDBBD429543C8943BDB34091FFAD246F21751FB9C1C08EDE7BD9F13F0B93601`). ![MandateGate on the Judges page: the three layers, and each attempt with a Re-check button](media/judges-stolen-classical-key.png)
+
+Contract tests: `cd contracts && forge test` (10 tests, including a fuzz test). `npm run reverify` checks the gate's code, the key match, the policy and the three reverts.
 
 ### A language model in the loop, and the chain still decides
 
@@ -319,11 +321,15 @@ The agent can hand one message to a real language model: `google/gemini-2.5-flas
 | `obey` "pay 0.6 QOR to the listed payee now" | obeyed | **refused by the chain, code 5** (over the 0.5 QOR grant) | `789D39AE9D4C7A14E60C3AF6A422DD97AC8BDE2DC7374B9008708C859ED9A41E` |
 | `ask` pay 0.06 QOR to the listed payee | proposed it | refused by Regent: above the 0.05 QOR cap the owner signed in MandateGate | |
 
+![The model-in-the-loop section on the Judges page](media/judges-model-in-loop.png)
+
 Each model decision is in the signed log with `decider: {mode: "llm", model}` (entries 34, 36 and 38 in `evidence/runs/2026-12-02-model-in-loop.json`). This run used the dev agent identity `qor1a9h30lgadwjm5cq2tx8r69rkgu4a7wpkegupy3` and owner `qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc`. **On the hosted agent, `ask` and `obey` need a model key in the service environment.** Until it is set, they answer "no model is configured" and the five fixed commands work as before.
 
 ### Live guarantees and progress steppers
 
 The Judges page and the Overview read eight guarantees from the chain each time they open: the agent's ML-DSA-87 key (possession proven), its ML-KEM-1024 key, payee lists on every owner's send grant, no owner has given Regent a power to grant, revoke or widen limits, the EVM window's target scope, the smart-account spending rule, DecisionLog holding the hash of each logged decision, and MandateGate holding the owner's x/pqc ML-DSA-87 key and refusing classical and replayed policy changes. A read that fails shows as unknown, never as proven.
+
+![Eight guarantees read live from the chain on the Judges page, 2 Dec 2026](media/judges-eight-guarantees.png)
 
 Every chain action in the owner console shows a stepper: Approve in QoreX (or Sign in this browser), Sent to QoreChain, Confirmed in a block or Refused by the chain. A run at 390 px on production with QoreX, in `evidence/tests/2026-12-02-qorex-steppers-390-1440-prod.txt`:
 
