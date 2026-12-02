@@ -19,6 +19,7 @@ import { fetchOwnGrants, type OwnGrant } from '../lib/ownGrants';
 import type { LogEntry } from '../lib/verifyLog';
 import { safeText } from '../lib/sanitize';
 import { DripButton, TalkToRegent } from '../components/TalkToRegent';
+import { qorexConnect, qorexSignAndBroadcast, shieldText, waitForQorex, type QoreXNative } from '../lib/qorex';
 
 const AGENT_ADDRESS = LIVE_AGENT;
 const CHAIN_ID = 'qorechain-diana';
@@ -28,6 +29,8 @@ interface BroadcastOutcome {
   code: number;
   rawLog?: string;
   error?: string;
+  /** QoreX only: its `shield` reading, reported as it came. */
+  shield?: string;
 }
 
 export function Owner() {
@@ -35,6 +38,10 @@ export function Owner() {
   const [hasVault, setHasVault] = useState(false);
   const [meta, setMeta] = useState<{ address: string; createdAt: string } | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  // QoreX path: the wallet signs; the page never holds a key.
+  const [qorex, setQorex] = useState<QoreXNative | undefined>(undefined);
+  const [qorexAddr, setQorexAddr] = useState('');
+  const [qorexBusy, setQorexBusy] = useState(false);
   const [address, setAddress] = useState('');
   const [pqStatus, setPqStatus] = useState<string | null>(null);
   const [pqRegistered, setPqRegistered] = useState<boolean | null>(null);
@@ -118,8 +125,9 @@ export function Owner() {
   const showOwn = isOtherOwner && !!ownGrants && ownGrants.length > 0;
   const grants = showOwn ? ownGrants : (data?.grants ?? []);
   const hasSendGrant = !!address && (isOtherOwner ? !!ownGrants?.some((g) => g.kind === 'send') : grants.some((g) => g.kind === 'send'));
+  const canSign = unlocked || !!qorexAddr;
   const journey = [
-    { label: 'Key', detail: address ? 'in this browser' : 'create or restore', done: !!address },
+    { label: 'Key', detail: qorexAddr ? 'QoreX connected' : address ? 'in this browser' : 'QoreX or a browser key', done: !!address },
     { label: 'Test QOR', detail: ownBalance === null ? '—' : `${ownBalance.toFixed(2)} QOR`, done: (ownBalance ?? 0) > 0 },
     { label: 'Post-quantum key', detail: pqRegistered ? 'on chain' : 'register once', done: pqRegistered === true },
     { label: 'Mandate', detail: hasSendGrant ? 'granted on chain' : 'Let Regent act', done: hasSendGrant },
@@ -357,6 +365,52 @@ export function Owner() {
   };
 
   useEffect(() => {
+    let live = true;
+    void waitForQorex(3000).then((n) => live && setQorex(n));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const handleQorexConnect = async () => {
+    setError('');
+    const n = qorex ?? (await waitForQorex(500));
+    if (!n) {
+      setError('QoreX was not found in this browser. Install the QoreX extension, switch it to testnet (diana), then reload, or use a browser key below.');
+      return;
+    }
+    setQorexBusy(true);
+    try {
+      const addr = await qorexConnect(n);
+      if (unlocked) {
+        vaultLock();
+        setUnlocked(false);
+      }
+      setQorex(n);
+      setQorexAddr(addr);
+      setAddress(addr);
+      setNotice('QoreX connected. It signs every grant, revoke and command; this page never holds your key.');
+    } catch (e) {
+      setError(`QoreX did not connect: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setQorexBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (qorexAddr && outcome?.hash) {
+      const id = window.setTimeout(() => setPqRefresh((n) => n + 1), 5000);
+      return () => window.clearTimeout(id);
+    }
+  }, [qorexAddr, outcome]);
+
+  const handleQorexDisconnect = () => {
+    setQorexAddr('');
+    setAddress('');
+    setNotice('QoreX disconnected from this page.');
+  };
+
+  useEffect(() => {
     if (!busy) {
       setBusySecs(0);
       return;
@@ -367,6 +421,7 @@ export function Owner() {
 
   const signAndBroadcast = useCallback(
     async (messages: EncodeObject[], memo: string, gasLimit: string, feeUqor: string): Promise<BroadcastOutcome> => {
+      if (qorexAddr && qorex) return qorexSignAndBroadcast(qorex, messages, memo, gasLimit);
       const mnemonic = vaultUnlockedMnemonic();
       if (!mnemonic) throw new Error('The key is locked. Unlock it first.');
       const sdk = await import('@qorechain/sdk');
@@ -387,7 +442,7 @@ export function Owner() {
         rawLog: (result as { rawLog?: string }).rawLog,
       };
     },
-    [],
+    [qorex, qorexAddr],
   );
 
   const payeesRef = useRef<HTMLTextAreaElement>(null);
@@ -459,12 +514,12 @@ export function Owner() {
 
   const openGrantReview = async () => {
     setOutcomeWhere('mandate');
-    if (!unlocked) {
-      setError('Unlock your key first — the grant is signed in this browser.');
+    if (!canSign) {
+      setError('Connect QoreX or unlock your key first — the grant is signed before anything is sent.');
       showMandateMsg('Unlock your key first — the grant is signed in this browser. No key is unlocked, so nothing was signed or sent.');
       return;
     }
-    if (pqRegistered === false) {
+    if (pqRegistered === false && !qorexAddr) {
       setError('Register your post-quantum key first (button in “Your key”). The chain refuses every owner transaction until it is registered.');
       showMandateMsg('Register your post-quantum key first. Nothing was signed or sent.');
       return;
@@ -539,8 +594,8 @@ export function Owner() {
 
   const openPanicReview = () => {
     setOutcomeWhere('mandate');
-    if (!unlocked) {
-      setError('Unlock your key first.');
+    if (!canSign) {
+      setError('Connect QoreX or unlock your key first.');
       showMandateMsg('Unlock your key first — revoking is signed in this browser. No key is unlocked, so nothing was revoked.');
       return;
     }
@@ -575,7 +630,7 @@ export function Owner() {
 
   const approveEscalation = (entry: LogEntry) => {
     setOutcomeWhere('mandate');
-    if (!unlocked) {
+    if (!canSign) {
       setError('Unlock your key first — the approval is signed in this browser.');
       showEscalationMsg('Unlock your key first — the approval is signed in this browser. Nothing was signed or sent.');
       return;
@@ -638,13 +693,62 @@ export function Owner() {
       {/* 1 · Key panel */}
       <section aria-label="Key panel" style={{ marginTop: 28 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Your key</h2>
-        {!hasVault && (
+        {!qorexAddr && !unlocked && (
+          <div className="rg-card rg-qorex" style={{ padding: 20, marginTop: 12 }}>
+            <div className="rg-qorex__head">
+              <span className="rg-qorex__mark" aria-hidden="true">Q</span>
+              <div>
+                <p style={{ margin: 0, fontWeight: 700 }}>Sign with QoreX</p>
+                <p style={{ margin: '4px 0 0', fontSize: 14, color: '#4b5563' }}>
+                  {qorex
+                    ? 'QoreX found. It signs every grant and command with secp256k1 + ML-DSA-87; this page never sees your key.'
+                    : 'Use the QoreX wallet (testnet, diana) so this page never holds your key. Or keep a key in this browser below.'}
+                </p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+              <button className="rg-btn rg-btn--primary" onClick={() => void handleQorexConnect()} disabled={qorexBusy} data-testid="qorex-connect">
+                {qorexBusy ? 'Approve in QoreX…' : 'Connect QoreX'}
+              </button>
+              {!qorex && (
+                <a className="rg-btn rg-btn--ghost" href="https://docs.qorechain.io/qorex/" target="_blank" rel="noreferrer">
+                  Get QoreX
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+        {qorexAddr && (
+          <div className="rg-card rg-card--ok" style={{ padding: 20, marginTop: 12 }} data-testid="qorex-panel">
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 700, color: '#5b3df5' }}>QoreX connected</p>
+                <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{qorexAddr}</p>
+                <p style={{ margin: '8px 0 0', fontSize: 14 }}>
+                  <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
+                  <span style={{ color: '#3d434c' }}>{pqStatus ?? 'Checking PQ status…'}</span>
+                </p>
+                {pqRegistered === false && (
+                  <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
+                )}
+              </div>
+              <div>
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={handleQorexDisconnect}>Disconnect</button>
+              </div>
+            </div>
+            <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c' }}>
+              Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
+            </p>
+            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={qorexAddr} onDone={() => setAwaitingDrip(true)} />}
+          </div>
+        )}
+        {!qorexAddr && !hasVault && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
             <button className="rg-btn rg-btn--primary" onClick={handleCreate} disabled={keyBusy !== null}>{keyBusy === 'Loading the signer…' ? keyBusy : 'Create a new key'}</button>
             <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(true)}>Restore from 24 words</button>
           </div>
         )}
-        {hasVault && !unlocked && (
+        {!qorexAddr && hasVault && !unlocked && (
           <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
             <p style={{ margin: '0 0 6px' }}>
               Key stored in this browser{meta ? ` for ${meta.address.slice(0, 12)}…${meta.address.slice(-6)}` : ''}.
@@ -715,6 +819,7 @@ export function Owner() {
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
                 <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
@@ -854,6 +959,7 @@ export function Owner() {
                   Transaction <TxLink hash={outcome.hash} hint />
                 </p>
                 <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
                 {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
               </>
             )}
@@ -890,14 +996,15 @@ export function Owner() {
           <TalkToRegent
             address={address}
             agent={AGENT_ADDRESS}
-            unlocked={unlocked}
+            unlocked={canSign}
+            qorex={qorexAddr ? qorex : undefined}
             pqRegistered={pqRegistered}
             hasSendGrant={hasSendGrant}
             payees={payees.split(',').map((p) => p.trim()).filter(Boolean)}
             onAnswers={setAnswers}
           />
         ) : (
-          <p style={{ color: '#4b5563' }}>Create or unlock a key above to send Regent signed commands.</p>
+          <p style={{ color: '#4b5563' }}>Connect QoreX or unlock a key above to send Regent signed commands.</p>
         )}
       </section>
 

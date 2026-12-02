@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TxLink } from './TxLink';
 import { vaultUnlockedMnemonic } from '../lib/vault';
 import { CHAIN_ID, explainReason, fetchAgentKemKey, fetchThread, hashesIn, looksLikeCommand, nextRowFields, REGENT_WATCH_URL, replyTone, type ThreadRow } from '../lib/clientThread';
+import { qorexOwnerKem, qorexSignMessage, type QoreXNative } from '../lib/qorex';
 import { b64, deriveKemKeypair, open as openSealed, seal, sealAad, sealedBody } from '../lib/sealed';
 
 /** The real payee the console pre-fills (the recorded Rent account). */
@@ -13,7 +14,7 @@ type Stage = 'idle' | 'sealing' | 'signing' | 'delivering' | 'waiting' | 'answer
 
 const SEAL_STAGE = { id: 'sealing' as const, label: "Sealed to Regent's ML-KEM-1024 key, read from the chain" };
 const STAGES: Array<{ id: Exclude<Stage, 'idle' | 'failed'>; label: string }> = [
-  { id: 'signing', label: 'Signed here (secp256k1 + ML-DSA-87)' },
+  { id: 'signing', label: 'Signed (secp256k1 + ML-DSA-87)' },
   { id: 'delivering', label: 'Checked against your key on chain' },
   { id: 'waiting', label: 'Regent is working' },
   { id: 'answered', label: 'Signed answer received' },
@@ -26,11 +27,13 @@ interface Props {
   pqRegistered: boolean | null;
   hasSendGrant: boolean;
   payees: string[];
+  /** When set, QoreX signs the commands instead of the in-browser key. */
+  qorex?: QoreXNative;
   /** Called with the number of signed answers from Regent in the thread. */
   onAnswers?: (n: number) => void;
 }
 
-export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGrant, payees, onAnswers }: Props) {
+export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGrant, payees, qorex, onAnswers }: Props) {
   const [rows, setRows] = useState<ThreadRow[] | null>(null);
   const [readError, setReadError] = useState('');
   const [draft, setDraft] = useState('status');
@@ -62,6 +65,10 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
 
   const getOwnerKem = useCallback(async () => {
     if (ownerKem.current) return ownerKem.current;
+    if (qorex) {
+      ownerKem.current = await qorexOwnerKem(address);
+      return ownerKem.current;
+    }
     const mnemonic = vaultUnlockedMnemonic();
     if (!mnemonic) return null;
     const sdk = await import('@qorechain/sdk');
@@ -70,7 +77,7 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
     const secret = Uint8Array.from((pk.match(/../g) ?? []).map((b) => parseInt(b, 16)));
     ownerKem.current = await deriveKemKeypair(secret, 'regent-owner-kem-v1');
     return ownerKem.current;
-  }, []);
+  }, [qorex, address]);
 
   // Open the sealed rows this owner can read (their own commands, Regent's answers).
   useEffect(() => {
@@ -131,23 +138,21 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
     const text = body.trim();
     if (!text) return;
     if (!unlocked) {
-      setSendError('Unlock your key first. Every command is signed in this browser.');
+      setSendError('Connect QoreX or unlock your key first. Every command is signed before it leaves this browser.');
       return;
     }
     if (pqRegistered === false) {
       setSendError('Register your post-quantum key first. Regent checks every command against the key the chain holds for you.');
       return;
     }
-    const mnemonic = vaultUnlockedMnemonic();
-    if (!mnemonic) {
+    const mnemonic = qorex ? '' : vaultUnlockedMnemonic();
+    if (!qorex && !mnemonic) {
       setSendError('The key locked itself. Unlock it again.');
       return;
     }
     const sealing = sealOn && !!kem;
     setStage(sealing ? 'sealing' : 'signing');
     try {
-      const [sdk, qs] = await Promise.all([import('@qorechain/sdk'), import('@qorechain/qoresign')]);
-      const acc = await sdk.deriveUnifiedAccount(mnemonic, 0);
       const current = await fetchThread(address);
       let rowBody = text;
       let sealed: string | undefined;
@@ -160,14 +165,21 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
         setStage('signing');
       }
       const f = await nextRowFields(current, { owner: address, agent, body: rowBody });
-      const hex = (h: string) => Uint8Array.from((h.replace(/^0x/, '').match(/../g) ?? []).map((b) => parseInt(b, 16)));
-      const signature = qs.signMessage({
-        chainId: CHAIN_ID,
-        signer: address,
-        data: f.text,
-        classicalKey: { type: 'eth_secp256k1', privateKey: hex(acc.privateKey as string), publicKey: hex(acc.publicKey as string) },
-        pqKey: { secretKey: acc.pqc.secretKey },
-      });
+      let signature: unknown;
+      if (qorex) {
+        signature = await qorexSignMessage(qorex, address, f.text);
+      } else {
+        const [sdk, qs] = await Promise.all([import('@qorechain/sdk'), import('@qorechain/qoresign')]);
+        const acc = await sdk.deriveUnifiedAccount(mnemonic!, 0);
+        const hex = (h: string) => Uint8Array.from((h.replace(/^0x/, '').match(/../g) ?? []).map((b) => parseInt(b, 16)));
+        signature = qs.signMessage({
+          chainId: CHAIN_ID,
+          signer: address,
+          data: f.text,
+          classicalKey: { type: 'eth_secp256k1', privateKey: hex(acc.privateKey as string), publicKey: hex(acc.publicKey as string) },
+          pqKey: { secretKey: acc.pqc.secretKey },
+        });
+      }
       if (sealed) setOpened((o) => ({ ...o, [f.seq]: text }));
       setStage('delivering');
       const r = await fetch(`${REGENT_WATCH_URL}/inbox`, {
@@ -282,7 +294,7 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
             spellCheck={false}
           />
           <button type="submit" className="rg-btn rg-btn--primary" disabled={busy || !draft.trim()}>
-            {busy ? (stage === 'sealing' ? 'Sealing…' : 'Signing…') : sealOn && kem ? 'Seal, sign & send' : 'Sign & send'}
+            {busy ? (stage === 'sealing' ? 'Sealing…' : qorex && stage === 'signing' ? 'Approve in QoreX…' : 'Signing…') : sealOn && kem ? 'Seal, sign & send' : 'Sign & send'}
           </button>
         </div>
         {draft.trim() && !looksLikeCommand(draft) && (
