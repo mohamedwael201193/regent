@@ -19,7 +19,7 @@ import { LIVE_AGENT } from '../lib/liveAgent';
 import { readPqAccount } from '../lib/pqStatus';
 import { fetchOwnGrants, type OwnGrant } from '../lib/ownGrants';
 import type { LogEntry } from '../lib/verifyLog';
-import { safeText } from '../lib/sanitize';
+import { displayText, safeText } from '../lib/sanitize';
 import { DripButton, TalkToRegent } from '../components/TalkToRegent';
 import { qorexConnect, qorexSignAndBroadcast, shieldText, waitForQorex, type QoreXNative } from '../lib/qorex';
 
@@ -1102,7 +1102,7 @@ export function Owner() {
         {escalations.filter((e) => !denied.includes(e.id)).map((e) => (
           <div key={e.id} className="rg-card rg-card--warn" style={{ padding: 20, marginTop: 12 }}>
             <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{safeText(e.what)}</p>
-            <p style={{ margin: '0 0 14px', color: '#3d434c', lineHeight: 1.6 }}>{safeText(e.reasoning)}</p>
+            <p style={{ margin: '0 0 14px', color: '#3d434c', lineHeight: 1.6 }}>{safeText(displayText(e.reasoning))}</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button className="rg-btn rg-btn--accent rg-btn--sm" onClick={() => approveEscalation(e)}>Approve — sign the payment</button>
               <button

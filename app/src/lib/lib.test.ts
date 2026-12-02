@@ -264,3 +264,13 @@ describe('live agent and log parsing', () => {
     expect(untilText(null)).toBe('with no expiry');
   });
 });
+
+describe('proposal titles in the feed', () => {
+  it('names a proposal by number and never reprints its title', async () => {
+    const { displayText } = await import('./sanitize');
+    const out = displayText('Proposal #58 entered VOTING_PERIOD. Title: Diana: store Some Team probe v1.2. Flagged for the owner / LLM tick; the rules daemon votes only for auto_categories.');
+    expect(out).toContain('Proposal #58');
+    expect(out).not.toContain('Some Team');
+    expect(out).toContain('Flagged for the owner');
+  });
+});
