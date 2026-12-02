@@ -6,7 +6,7 @@
 // Usage: node scripts/check-api-sync.mjs  (also: npm run check:api-sync)
 import { readFileSync } from 'node:fs';
 
-const FILES = ['health.ts', 'rest-proxy.ts', 'rpc.ts', 'messages.ts', 'watch.ts'];
+const FILES = ['health.ts', 'rest-proxy.ts', 'rpc.ts', 'messages.ts', 'watch.ts', 'stats.ts'];
 let bad = false;
 for (const f of FILES) {
   const a = readFileSync(new URL(`../api/${f}`, import.meta.url), 'utf8');
