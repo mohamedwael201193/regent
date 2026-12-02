@@ -1,0 +1,180 @@
+{
+ "what": "Hostile-call campaign against the live MandateGate: accepted owner calls replayed with one hostile change each, as free eth_calls at the block before the original landed; an independent oracle predicts each exact outcome.",
+ "gate": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+ "chainId": 9800,
+ "rpc": "https://evm-testnet.qore.host",
+ "headAtStart": 11150367,
+ "ranAt": "2026-12-02T14:03:29.947Z",
+ "rngSeed": 20261202,
+ "seeds": [
+  {
+   "hash": "0x8fcfcbf11246e7d88b4d7ecb5792b34979c8a846f7aa25b6f8d3c787e1819277",
+   "fn": "setPolicy",
+   "block": 11133055
+  },
+  {
+   "hash": "0x584b6016cd136a3179f947917b12eb2e4c34a90f449b0e5af06520507785e2b9",
+   "fn": "bind",
+   "block": 11132818
+  },
+  {
+   "hash": "0x74926b91ddf17846a269b806129e4696137f968c7fbed13b36c3fb77925f6196",
+   "fn": "setPolicy",
+   "block": 11132832
+  },
+  {
+   "hash": "0x427415da42bd37e7b8f30e180a58de6beab72e1dc2f015d3026cd78a47ac4ecc",
+   "fn": "bind",
+   "block": 11132395
+  },
+  {
+   "hash": "0xd8dd64d282549dd4a9dac27982aded7e96531873a8cffde171a2734b9745c435",
+   "fn": "setPolicy",
+   "block": 11132403
+  },
+  {
+   "hash": "0xface21820f62c7e95b7dc5f040689c6f81b30bc3e9011b3930bc02e90adaf909",
+   "fn": "bind",
+   "block": 11133946
+  },
+  {
+   "hash": "0x4f07b41ac4c328e19d775637473391b6f00f5f98d0a991c2f220794f6304bb26",
+   "fn": "setPolicy",
+   "block": 11133952
+  },
+  {
+   "hash": "0x02376e58087a030a8ac73f5b9f14ecab2ba58c7a3dbb1c23a9ccef5de1c3b6cc",
+   "fn": "setPolicy",
+   "block": 11134109
+  },
+  {
+   "hash": "0xe5b117113269be80d72b4e79d97b208cf2a704f3db61855e2a7190057e9ff869",
+   "fn": "bind",
+   "block": 11121063
+  },
+  {
+   "hash": "0x4200018fdae363bece06560d5f35ab4b93c8a92d0d5c9319fad979eb643b98ed",
+   "fn": "setPolicy",
+   "block": 11121079
+  }
+ ],
+ "attempts": 1000,
+ "hostile": 820,
+ "hostileAccepted": 0,
+ "controls": 180,
+ "asPredicted": 1000,
+ "violations": [],
+ "byKind": {
+  "bind: a 65-byte classical signature instead": {
+   "expect": "BadPqcSignature",
+   "runs": 40,
+   "asPredicted": 40
+  },
+  "setPolicy: a 65-byte classical signature instead": {
+   "expect": "BadPqcSignature",
+   "runs": 38,
+   "asPredicted": 38
+  },
+  "bind: control: the recorded call, unchanged": {
+   "expect": "success",
+   "runs": 43,
+   "asPredicted": 43
+  },
+  "setPolicy: control: the recorded call, unchanged": {
+   "expect": "success",
+   "runs": 45,
+   "asPredicted": 45
+  },
+  "bind: the recorded bind replayed today": {
+   "expect": "AlreadyBound",
+   "runs": 65,
+   "asPredicted": 65
+  },
+  "setPolicy: one bit flipped in the ML-DSA-87 signature": {
+   "expect": "BadPqcSignature",
+   "runs": 46,
+   "asPredicted": 46
+  },
+  "bind: one bit flipped in the ML-DSA-87 signature": {
+   "expect": "BadPqcSignature",
+   "runs": 48,
+   "asPredicted": 48
+  },
+  "bind: the signature cut short by one byte": {
+   "expect": "BadPqcSignature",
+   "runs": 51,
+   "asPredicted": 51
+  },
+  "setPolicy: a stranger added to the payee list": {
+   "expect": "BadPqcSignature",
+   "runs": 52,
+   "asPredicted": 52
+  },
+  "setPolicy: another owner's valid signature": {
+   "expect": "BadPqcSignature",
+   "runs": 54,
+   "asPredicted": 54
+  },
+  "bind: one bit flipped in the public key": {
+   "expect": "BadPqcSignature",
+   "runs": 58,
+   "asPredicted": 58
+  },
+  "setPolicy: control: same call relayed by a stranger": {
+   "expect": "success",
+   "runs": 47,
+   "asPredicted": 47
+  },
+  "setPolicy: per-payment cap raised": {
+   "expect": "BadPqcSignature",
+   "runs": 44,
+   "asPredicted": 44
+  },
+  "setPolicy: the signature cut short by one byte": {
+   "expect": "BadPqcSignature",
+   "runs": 41,
+   "asPredicted": 41
+  },
+  "setPolicy: the recorded change replayed today": {
+   "expect": "BadNonce",
+   "runs": 47,
+   "asPredicted": 47
+  },
+  "setPolicy: the change aimed at an unbound owner": {
+   "expect": "NotBound",
+   "runs": 42,
+   "asPredicted": 42
+  },
+  "bind: the same key and signature bound to another owner": {
+   "expect": "BadPqcSignature",
+   "runs": 49,
+   "asPredicted": 49
+  },
+  "bind: control: same call relayed by a stranger": {
+   "expect": "success",
+   "runs": 45,
+   "asPredicted": 45
+  },
+  "setPolicy: daily cap raised": {
+   "expect": "BadPqcSignature",
+   "runs": 26,
+   "asPredicted": 26
+  },
+  "setPolicy: nonce moved, signature kept": {
+   "expect": "BadPqcSignature",
+   "runs": 41,
+   "asPredicted": 41
+  },
+  "setPolicy: one bit flipped in the public key": {
+   "expect": "WrongKey",
+   "runs": 42,
+   "asPredicted": 42
+  },
+  "setPolicy: a payee swapped for a stranger": {
+   "expect": "BadPqcSignature",
+   "runs": 36,
+   "asPredicted": 36
+  }
+ },
+ "reproduce": "node scripts/pq/hostile-campaign.mjs --n 1000 --seed 20261202"
+}
