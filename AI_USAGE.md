@@ -4,7 +4,7 @@ Regent is both built with AI agents and an AI agent itself. This file says plain
 
 ## How Regent was built
 
-- AI coding agents wrote most of the code, tests, documentation and diagrams. They worked under the direction of the project owner (DEVMO), who set the scope: testnet only, real data only, strength-only documentation, and no secrets in the repository.
+- AI coding agents wrote most of the code, tests, documentation and diagrams, including the sealed-command protocol, the QoreX signer and the live test scripts that drove the real QoreX extension on production. They worked under the direction of the project owner (DEVMO), who set the scope: testnet only, real data only, strength-only documentation, and no secrets in the repository.
 - Work was split by role. A builder agent made the changes, a separate reviewing agent checked each change before it was published, and a tester agent exercised the live app and listed failures. Only one agent pushed to the repository, and only after a review passed.
 - Every change went in as one reviewed commit authored as DEVMO.
 - The owner stays responsible for the result. The agents' claims are treated as data until checked.
@@ -22,7 +22,9 @@ Regent is both built with AI agents and an AI agent itself. This file says plain
 
 - Regent's runtime agent decides on requests (pay, stake, vote, flag) under a written policy, signs each decision, and acts only through grants the owner put on chain. The chain, not the AI, enforces the limits.
 - Text from requests, proposals and files is treated as untrusted data and cannot change the rules.
-- The two statements signed with the owner key were made by the testnet operator's tooling and restate limits already on chain. They carry no new approval, and the agent does not yet act on owner messages.
+- The team thread (`evidence/messages/thread.jsonl`) holds two statements signed with the owner key by the testnet operator's tooling; they restate limits already on chain and carry no new approval.
+- Any owner can send the always-on agent signed commands (sealed with ML-KEM-1024 by default). Those are parsed by a fixed five-command grammar, not by a language model: free text is never turned into an action, and anything that does not parse gets one uniform refusal.
+- The language model is used through Regent's MCP server (for example from Claude Code). The model never holds a key. The MCP server holds only the agent's grantee key and signs only after the policy engine passes; every model-driven decision lands in the same signed log.
 
 ## Keys
 
