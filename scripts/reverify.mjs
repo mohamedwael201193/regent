@@ -261,6 +261,34 @@ async function main() {
     check('gate:refused', `MandateGate refusals on chain (${refused} reverted: classical signature, other PQ key, replay)`, ok && refused >= 3);
   }
 
+  // --- MandateGateV2: binding follows the x/pqc registry (pqcKeyStatus 0x0A02), through a real key rotation ---
+  const v2Run = join(root, 'evidence', 'runs', '2026-12-02-gate-v2.json');
+  if (existsSync(v2Run) && !opt.offlineOnly) {
+    const g = JSON.parse(readFileSync(v2Run, 'utf8'));
+    const sel = (sig) => keccak256(Buffer.from(sig)).slice(0, 8);
+    const addr = (a) => a.slice(2).toLowerCase().padStart(64, '0');
+    const call = async (data) => ((await evmRpc('eth_call', [{ to: g.gate, data }, 'latest'])) ?? '0x').slice(2);
+    const code = await evmRpc('eth_getCode', [g.gate, 'latest']);
+    check('gate2:code', `MandateGateV2 deployed at ${g.gate}`, typeof code === 'string' && code.length > 2, `${(code?.length ?? 2) / 2 - 1} bytes`);
+    const reg = (await call('0x' + sel('registryKeyHash(address)') + addr(g.owner.evm))).slice(0, 64);
+    const bound = (await call('0x' + sel('mandateOf(address)') + addr(g.owner.evm))).slice(0, 64);
+    const acct = (await get(`/qorechain/pqc/v1/account/${g.owner.cosmos}`))?.account;
+    const rest = acct?.public_key ? keccak256(Buffer.from(acct.public_key, 'base64')) : '';
+    const B = g.keyHashB.slice(2);
+    check('gate2:registry', 'MandateGateV2 reads the rotated key B from pqcKeyStatus, the same key x/pqc REST reports', reg === B && rest === B, `keccak ${B.slice(0, 12)}…`);
+    check('gate2:rebound', 'MandateGateV2 is bound to key B after the rotation (key A was retired)', bound === B);
+    const allows = await call('0x' + sel('allows(address,address,uint128)') + addr(g.owner.evm) + addr(g.payees[0]) + (10000).toString(16).padStart(64, '0'));
+    check('gate2:allows', 'MandateGateV2 allows a payment under the policy key B signed', /1$/.test(allows));
+    const want = { E2: 'NotRegisteredKey', E5: 'KeyNotCurrent', E6: 'WrongKey' };
+    let refused = 0;
+    for (const [id, err] of Object.entries(want)) {
+      const st = g.steps.find((s) => s.id === id);
+      const rc = st ? await evmRpc('eth_getTransactionReceipt', [st.hash]) : null;
+      if (rc && rc.status === '0x0' && st.onChain === err) refused++;
+    }
+    check('gate2:refused', `MandateGateV2 refusals on chain (${refused}/3 reverted: squatter key, retired key after rotation, unbound new key)`, refused === 3);
+  }
+
   // --- MandateGate bytecode: the deployed code is what contracts/MandateGate.sol compiles to ---
   if (!opt.offlineOnly) {
     try {
@@ -269,6 +297,17 @@ async function main() {
       check('gate:bytecode', `MandateGate runtime code equals the ${b.mode === 'compiled' ? 'freshly compiled' : 'recorded compiled'} source (solc ${b.solc ?? '?'}, ${b.bytes ?? 0} bytes)`, b.match, `keccak ${String(b.onchainKeccak).slice(0, 14)}…${b.mode === 'recorded' ? '; run forge build to compile from source' : ''}`);
     } catch (err) {
       check('gate:bytecode', 'MandateGate runtime code equals the compiled source', false, String(err.message ?? err));
+    }
+  }
+
+  // --- MandateGateV2 bytecode: the deployed code is what contracts/MandateGateV2.sol compiles to ---
+  if (!opt.offlineOnly) {
+    try {
+      const { compareGateV2 } = await import('./pq/bytecode.mjs');
+      const b = await compareGateV2({ evm: opt.evm, keccak: keccak256 });
+      check('gate2:bytecode', `MandateGateV2 runtime code equals the ${b.mode === 'compiled' ? 'freshly compiled' : 'recorded compiled'} source (solc ${b.solc ?? '?'}, ${b.bytes ?? 0} bytes)`, b.match, `keccak ${String(b.onchainKeccak).slice(0, 14)}…`);
+    } catch (err) {
+      check('gate2:bytecode', 'MandateGateV2 runtime code equals the compiled source', false, String(err.message ?? err));
     }
   }
 
