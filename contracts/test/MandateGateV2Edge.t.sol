@@ -188,4 +188,15 @@ contract MandateGateV2EdgeTest is Test {
         registry.setRaw(owner, true, 1, short, true);
         assertEq(gate.registryKeyHash(owner), bytes32(0));
     }
+
+
+    /// A correctly signed policy with a skipped nonce is refused; nonces must go up by exactly one.
+    function test_policyWithSkippedNonceIsRefused() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        address[] memory p = _payees(1);
+        bytes memory s = _policySig(pkA, 2, p, 1_000, 4_000);
+        vm.expectRevert(abi.encodeWithSelector(MandateGateV2.BadNonce.selector, uint64(1), uint64(2)));
+        gate.setPolicy(owner, 2, p, 1_000, 4_000, pkA, s);
+        assertEq(_nonce(), 0);
+    }
 }
