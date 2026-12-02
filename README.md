@@ -580,6 +580,33 @@ The current mapping, with transactions, is the table "Track requirements, one by
 
 ## Why NEAR AI Cloud
 
+<p>
+  <a href="https://near.ai">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/near-ai/near-ai-primary-white-color.svg">
+      <img alt="NEAR AI" src="docs/media/near-ai/near-ai-primary-color.svg" height="44">
+    </picture>
+  </a>
+</p>
+
+Logo: NEAR AI's own, unaltered ([source](docs/media/near-ai/SOURCE.md)).
+
+### NEAR AI in Regent, at a glance
+
+Regent uses one language model: `z-ai/glm-5.3-flash` on [NEAR AI Cloud](https://near.ai), a Confidential TEE model (the fallback is `Qwen/Qwen3.6-35B-A3B-FP8`, also on NEAR AI Cloud). It runs only when the owner types `ask …` or `obey …`. Nothing else in Regent calls a model.
+
+```
+owner text ──► GLM-5.3 Flash in a TEE on NEAR AI Cloud ──► ONE proposed command ──► Regent's checks ──► QoreChain decides
+              (prompt encrypted to the model's attested key)   (signed reply, receipt kept)                  (grant, cap, expiry)
+```
+
+**How each reply is checked.** Regent calls the model through NEAR AI's own SDK (`@nearai/inference-sdk` 0.3.0, `packages/mcp/src/model.ts`). For the two default models the SDK encrypts the prompt on Regent's host to the model's attested public key (`e2ee`, on unless `REGENT_MODEL_E2EE=0`). After every answer Regent calls `verifyResponse(completion.id)`. That fetches the signature NEAR AI's TEE made over the reply and checks it against the hardware attestation of the signing key. Regent keeps the result as a public **receipt**: completion id, model, signature kind, signing algorithm and address, the signed text, the signature, and the attestation's TCB status. The receipt is appended to `model-receipts.jsonl`, written into the reasoning of the signed decision log, served at [`/model-receipts`](https://regent-watch.onrender.com/model-receipts), and shown on the Judges page with a link that re-checks it in NEAR AI's own [Verification Center](https://docs.near.ai/cloud/verification/verification-center). A reply whose check fails or times out (20 seconds) is marked `not verified`, with the reason, in the log. Regent does not hide that case. A receipt proves which model signed the reply and that it was not altered. It does not prove that the reply is right, and that is why the next step exists.
+
+**Why the model only proposes.** The model has no key and no tool. It sees at most 1,000 characters the owner sent, at temperature 0, and must answer with one JSON command from a fixed grammar (`pay`, `bill`, `prove`, `status`, `stop`). What it says is parsed again by Regent (`parseCommand`); anything that is not a valid command is logged as a flag and not acted on. A valid command is then signed by the agent's own key, and **QoreChain** accepts it only inside the owner's `x/authz` grant: listed payee, spend cap, expiry. The model can be wrong, fooled by the text, or even told to obey it. In the opt-in `obey` mode Regent skips its own checks on purpose, and the chain still refuses what is outside the grant. Both refusals are on chain: [code 4 (payee not allowed)](https://explore.qore.network/tx/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) and [code 5 (over the cap)](https://explore.qore.network/tx/DE44DF99346DB6FA15B308DAC9DD4BEE2481A436F09B828D278D18221C0BA59F).
+
+### Why we chose it
+
+
 Regent sends a model only what the owner opts into (`ask` and `obey`), and even that text describes payments. We wanted a model host that cannot read it, and that proves which model answered. NEAR AI Cloud does both behind an ordinary API. Every claim below links to NEAR AI's documentation or its live API, checked on 2 Dec 2026; what we measured ourselves is marked as ours.
 
 | What NEAR AI Cloud offers | What it means for Regent | Source |
