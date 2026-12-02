@@ -91,4 +91,15 @@ contract MandateGateV2EdgeTest is Test {
         _policy(pkA, 2, 70_000);
         assertEq(_nonce(), 2);
     }
+
+    function test_allowsBoundaries() public {
+        assertFalse(gate.allows(owner, payee, 1)); // not bound
+        gate.bind(owner, pkA, _bindSig(pkA));
+        assertFalse(gate.allows(owner, payee, 1)); // bound, no policy yet
+        _policy(pkA, 1, 50_000);
+        assertTrue(gate.allows(owner, payee, 50_000)); // exactly the cap
+        assertFalse(gate.allows(owner, payee, 50_001)); // one over
+        assertFalse(gate.allows(owner, address(0xD00D), 1)); // not on the list
+        assertFalse(gate.allows(address(0xB0B), payee, 1)); // another owner
+    }
 }
