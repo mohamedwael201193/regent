@@ -144,6 +144,16 @@ export function createClientApi(home) {
     return send(res, 200, { ok: true, agent: AGENT, clients: list });
   }
 
+  // Public receipts for the model's answers: the signature NEAR AI's TEE made and the hardware evidence it was checked against.
+  // They hold hashes and the signer, never the owner's text.
+  function getModelReceipts(res) {
+    const p = join(home, 'model-receipts.jsonl');
+    const rows = existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter((l) => l.trim()).slice(-30) : [];
+    const receipts = [];
+    for (const l of rows) { try { receipts.push(JSON.parse(l)); } catch { /* skip a torn line */ } }
+    return send(res, 200, { ok: true, count: receipts.length, receipts: receipts.reverse(), models: { primary: process.env.REGENT_MODEL ?? 'z-ai/glm-5.3-flash', fallback: process.env.REGENT_MODEL_FALLBACK ?? 'Qwen/Qwen3.6-35B-A3B-FP8' }, keyConfigured: !!process.env.NEAR_AI_API_KEY });
+  }
+
   let dripAcct = null;
   async function postDrip(req, res) {
     const mnemonic = process.env.REGENT_DRIP_MNEMONIC;
@@ -208,6 +218,7 @@ export function createClientApi(home) {
       if (path === '/inbox' && req.method === 'POST') return await postInbox(req, res), true;
       if (path === '/drip' && req.method === 'POST') return await postDrip(req, res), true;
       if (path === '/clients' && req.method === 'GET') return getClients(res), true;
+      if (path === '/model-receipts' && req.method === 'GET') return getModelReceipts(res), true;
       if (path === '/kem' && req.method === 'GET') return await getKem(res), true;
       if (path.startsWith('/thread/') && req.method === 'GET') return await getThread(res, path.slice(8)), true;
     } catch (e) {
