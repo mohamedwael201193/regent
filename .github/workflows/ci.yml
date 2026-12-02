@@ -20,7 +20,7 @@ jobs:
       - run: npm test
       - run: node scripts/reverify.mjs --offline-only
   contracts:
-    # 106 Foundry tests: ProxyPolicy, MandateGate (fuzz, invariants, mutation-derived), MandateGateV2, DecisionLog.
+    # 109 Foundry tests: ProxyPolicy, MandateGate (fuzz, invariants, mutation-derived), MandateGateV2, DecisionLog.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
