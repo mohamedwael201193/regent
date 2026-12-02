@@ -25,7 +25,7 @@ export const GUARANTEE_TITLES: Record<GuaranteeId, string> = {
   agentKey: 'Regent signs with an ML-DSA-87 key the chain holds, with proof of possession.',
   agentKem: 'Regent’s ML-KEM-1024 key for sealed commands is on chain.',
   payeeLists: 'Every payment grant to Regent, from every owner, has a payee list, a cap and an expiry.',
-  noWidening: 'Regent holds no power to grant, revoke or widen anything.',
+  noWidening: 'No owner has given Regent a power to grant, revoke or widen limits.',
   windowScope: 'Regent’s EVM window can reach only DecisionLog.',
   smartRule: 'The owner’s smart account caps Regent’s linked key at 0.05 QOR a transaction, 0.2 a day.',
   anchored: 'The newest decision anchored in DecisionLog equals the agent’s signed log.',
