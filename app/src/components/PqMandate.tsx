@@ -10,7 +10,7 @@ import { qorexSignMessage, type QoreXNative } from '../lib/qorex';
  * then sign a payee list, a per-payment cap and a daily cap with that key. The contract checks
  * each signature with the pqcVerify precompile; Regent's host only relays (it pays the gas and
  * cannot change a byte without breaking the signature). Regent then refuses any payment outside
- * these limits, and refuses everything if it cannot read them (fail closed).
+ * these limits, and pays nothing if it cannot read them (fail closed).
  */
 interface Props {
   address: string;
