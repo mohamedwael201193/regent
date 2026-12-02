@@ -280,6 +280,20 @@ The same mechanism was exercised with an earlier owner and agent pair. These tra
 
 First identity addresses: owner `qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle`, agent `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`.
 
+### Live guarantees and progress steppers
+
+The Judges page and the Overview read seven guarantees from the chain each time they open: the agent's ML-DSA-87 key (possession proven), its ML-KEM-1024 key, payee lists on every owner's send grant, no owner has given Regent a power to grant, revoke or widen limits, the EVM window's target scope, the smart-account spending rule, and DecisionLog holding the hash of each logged decision. A read that fails shows as unknown, never as proven. On 2 Dec 2026: 7 of 7 proven.
+
+Every chain action in the owner console shows a stepper: Approve in QoreX (or Sign in this browser), Sent to QoreChain, Confirmed in a block or Refused by the chain. A run at 390 px on production with QoreX, in `evidence/tests/2026-12-02-qorex-steppers-390-1440-prod.txt`:
+
+| Step | Result | Hash |
+|---|---|---|
+| Sealed pay 0.05 QOR to a listed payee | code 0 | `56E342C49AA3FEEE5407E7FA02152A994B2ACDC582BD0EA04E35EA69CD4931D9` |
+| Sealed prove to a stranger | **refused, code 4** | `ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B` |
+| After the revoke, sealed prove: the chain finds no grant | **refused, code 2** | `40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489` |
+
+After a revoke, a sealed pay is refused by Regent before the chain (it says so and signs nothing); `prove` shows the chain's own code 2.
+
 ### Re-check it all with one command
 
 ```bash
@@ -322,7 +336,7 @@ npm run reverify
   - scoped EVM window opened (3 txs, 400 blocks), block 11095758: `1A0C8CF52A5CCA763067157605764C4DCB739F6F32346E51709C25B0683B3EBA`
   - EVM transaction that ran inside that window, block 11095761: `9FE035268C0022D812BC40322241A48616578412D3BEDE01B6CBA9BA3F482043`
   - window closed, block 11095768: `D21E1AB4CEA58ABF2D4060B0DFF82F0640021CDD8A714D905F4CC3375CB26975`
-- `/api/health` runs six live checks: REST reachable with the right chain id, four grants valid for more than 48 hours, agent float above 1 QOR, last anchor under 8 hours old, log head under 12 hours old, and no unlogged agent transaction. At the time of writing (30 Nov 2026, checked against the live endpoint) all six pass.
+- `/api/health` runs six live checks: REST reachable with the right chain id, four grants valid for more than 48 hours, agent float above 1 QOR, last anchor under 8 hours old, log head under 12 hours old, and no unlogged agent transaction (DecisionLog anchors of logged hashes and window renewals are matched, not ignored). On 2 Dec 2026 all six pass.
 - The Lab page walks through five attacks as dry runs that show the verdict the grant rules give. The refusals the chain actually returned are the mined transactions in the proof tables above.
 
 ### A real decision, read from the log
