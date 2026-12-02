@@ -64,6 +64,31 @@ function canonical(v) {
   if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
   return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
 }
+// keccak256 (Ethereum), built-ins only: used to compare MandateGate's bound key hash with x/pqc.
+function keccak256(buf) {
+  const RC = ['0x1','0x8082','0x800000000000808a','0x8000000080008000','0x808b','0x80000001','0x8000000080008081','0x8000000000008009','0x8a','0x88','0x80008009','0x8000000a','0x8000808b','0x800000000000008b','0x8000000000008089','0x8000000000008003','0x8000000000008002','0x8000000000000080','0x800a','0x800000008000000a','0x8000000080008081','0x8000000000008080','0x80000001','0x8000000080008008'].map(BigInt);
+  const R = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+  const M = (1n << 64n) - 1n;
+  const rot = (x, n) => (n === 0 ? x : ((x << BigInt(n)) | (x >> BigInt(64 - n))) & M);
+  const rate = 136;
+  const padded = Buffer.alloc(Math.ceil((buf.length + 1) / rate) * rate);
+  buf.copy(padded); padded[buf.length] ^= 0x01; padded[padded.length - 1] ^= 0x80;
+  const st = new Array(25).fill(0n);
+  for (let off = 0; off < padded.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) st[i] ^= padded.readBigUInt64LE(off + i * 8);
+    for (let r = 0; r < 24; r++) {
+      const C = [0, 1, 2, 3, 4].map((x) => st[x] ^ st[x + 5] ^ st[x + 10] ^ st[x + 15] ^ st[x + 20]);
+      for (let x = 0; x < 5; x++) { const D = C[(x + 4) % 5] ^ rot(C[(x + 1) % 5], 1); for (let y = 0; y < 25; y += 5) st[x + y] ^= D; }
+      const B = new Array(25);
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rot(st[x + 5 * y], R[x + 5 * y]);
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) st[x + 5 * y] = B[x + 5 * y] ^ (~B[(x + 1) % 5 + 5 * y] & M & B[(x + 2) % 5 + 5 * y]);
+      st[0] ^= RC[r];
+    }
+  }
+  const out = Buffer.alloc(32);
+  for (let i = 0; i < 4; i++) out.writeBigUInt64LE(st[i], i * 8);
+  return out.toString('hex');
+}
 const sha256hex = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
 // pqcVerify(bytes,bytes,bytes) selector, verified by the plan's authoring
 // check (28 Nov 2026): good message -> ...01, one flipped bit -> ...00.
@@ -238,6 +263,28 @@ async function main() {
       }
       check(`run:${f}`, `public run ${f} (${n} txs match code and execution verdict)`, bad.length === 0 && n > 0, bad.length ? `mismatch ${bad.join(',')}` : '');
     }
+  }
+
+  // --- MandateGate: the owner's policy changes only with its ML-DSA-87 key ---
+  const gateRun = join(root, 'evidence', 'runs', '2026-12-02-mandate-gate.json');
+  if (existsSync(gateRun) && !opt.offlineOnly) {
+    const g = JSON.parse(readFileSync(gateRun, 'utf8'));
+    const code = await evmRpc('eth_getCode', [g.gate, 'latest']);
+    check('gate:code', `MandateGate deployed at ${g.gate}`, typeof code === 'string' && code.length > 2, `${(code?.length ?? 2) / 2 - 1} bytes`);
+    // mandateOf(address) selector 0x3304fb83
+    const ret = (await evmRpc('eth_call', [{ to: g.gate, data: '0x3304fb83' + g.ownerEvm.slice(2).toLowerCase().padStart(64, '0') }, 'latest'])).slice(2);
+    const word = (i) => ret.slice(i * 64, i * 64 + 64);
+    const pkHash = word(0), nonce = BigInt('0x' + word(1)), perTx = BigInt('0x' + word(2));
+    const acct = (await get(`/qorechain/pqc/v1/account/${g.owner}`))?.account;
+    const regHash = acct?.public_key ? keccak256(Buffer.from(acct.public_key, 'base64')) : '';
+    check('gate:key', 'MandateGate binds the owner to the ML-DSA-87 key x/pqc holds for it', pkHash === regHash && regHash.length === 64, `keccak ${pkHash.slice(0, 12)}…`);
+    check('gate:policy', `MandateGate policy accepted with the owner's ML-DSA-87 signature (nonce ${nonce}, ${perTx} uqor per payment)`, nonce >= 1n && String(perTx) === g.mandateNow.perTxUqor);
+    let refused = 0, ok = true;
+    for (const st of g.steps.filter((x) => x.refusedWith)) {
+      const rc = await evmRpc('eth_getTransactionReceipt', [st.hash]);
+      if (rc && rc.status === '0x0') refused++; else ok = false;
+    }
+    check('gate:refused', `MandateGate refusals on chain (${refused} reverted: classical signature, other PQ key, replay)`, ok && refused >= 3);
   }
 
   // --- Spend ledger sums ---

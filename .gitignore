@@ -10,3 +10,5 @@ dist
 coverage
 .vercel
 test-results
+contracts/out/
+contracts/cache/
