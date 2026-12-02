@@ -2,6 +2,8 @@
 
 Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, and you need no keys of ours.
 
+0. **Ten seconds: what is live right now.** https://regent-app-six.vercel.app/api/stats returns payments the chain paid and refused (by code), owners with a live grant, DecisionLog anchors and the hybrid-signature share, computed from the chain when you call it. The landing page shows the same numbers under "Live on Diana now".
+
 1. **Watch the film (2:59).** [docs/media/regent-film.mp4](docs/media/regent-film.mp4) runs a real QoreX wallet on production: connect, grant the mandate, post-quantum limits, a sealed payment inside them, a refusal above the cap, a refusal by the chain (code 4), a payment proposed by a model in NEAR AI's TEE, then the explorer and the Judges page. Waits are sped up and marked on screen. Captions: [docs/media/regent-film.srt](docs/media/regent-film.srt). The earlier recording (2:17, browser key) is [media/regent-demo.mp4](media/regent-demo.mp4).
 2. **Run it yourself (about 3 minutes).** Open https://regent-app-six.vercel.app/owner on a phone or desktop.
    - Create a key and press **Get 1 test QOR**.
@@ -13,7 +15,7 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
 4. **Re-check from a terminal (no keys):**
    ```bash
    git clone https://github.com/mohamedwael201193/regent && cd regent && npm ci
-   npm run reverify                                   # 88 checks against the chain
+   npm run reverify                                   # 90 checks against the chain, both contracts' bytecode included
    npx @qorechain/qore-cli pq status EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4
    ```
 5. **Where the limits live.** The grants (allow-list, cap, expiry) are native `x/authz`. The linked key's spending rule is in the abstract-account module; it caps amounts, not payees (`63253F03…EE1FA7` paid 0.02 QOR inside the rule to an address the grant lane refuses). The agent's code cannot raise either. See "QoreChain integration" and "Honest limits" in the README.
