@@ -181,6 +181,25 @@ sequenceDiagram
     R-->>O: reply signed with the agent's hybrid key, sealed back
 ```
 
+## QoreChain features used
+
+Every row is something the chain itself checks. REST links return the raw Cosmos record (`code`, `height`, events); EVM links open the explorer (switch its header to Testnet).
+
+| QoreChain feature | What Regent does with it | Code | One proof on Diana |
+|---|---|---|---|
+| Hybrid ML-DSA-87 accounts (x/pqc, `pqc_hybrid_verify`) | Owner and agent sign every transaction after key registration with secp256k1 + ML-DSA-87, and consensus verifies both | [`packages/core/src/tx.ts`](packages/core/src/tx.ts), [`api/stats.ts`](api/stats.ts) | Four grants, hybrid-signed: [`C5BC5F49…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/C5BC5F494EF023B6D82E8044F1701B3285159BB59E19854A57A7F09AB731E014) |
+| `pqcVerify` precompile `0x0A01` | MandateGate accepts a policy change only with the owner's ML-DSA-87 signature | [`contracts/MandateGate.sol`](contracts/MandateGate.sol) | Classical-key change reverted, `BadPqcSignature`: [`0x298caaa4…`](https://explore.qore.network/tx/0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333) |
+| `pqcKeyStatus` precompile `0x0A02` | MandateGateV2 binds only the owner's registered, possession-proven key and refuses a retired one | [`contracts/MandateGateV2.sol`](contracts/MandateGateV2.sol) | Retired key reverted, `KeyNotCurrent`: [`0x4e2d7200…`](https://explore.qore.network/tx/0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c) |
+| `MsgRotatePQCKey` | A real key rotation A → B; MandateGateV2 follows the registry | [`scripts/pq/gate-v2-rotation.mjs`](scripts/pq/gate-v2-rotation.mjs) | Rotation, code 0: [`D0CB3B64…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9) |
+| ML-KEM-1024 key registry (`MsgRegisterKEMKey`) | The agent publishes its KEM key; owners seal every command to it | [`packages/mcp/src/context.ts`](packages/mcp/src/context.ts), [`packages/lab/sealed.mjs`](packages/lab/sealed.mjs) | Agent KEM key, code 0: [`52032E20…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/52032E20FAB55473849EA419A8D2A9800AA83D06399392C49DD4CBFFA78DB02C) |
+| Native `x/authz` (`MsgGrant`, `MsgExec`, `MsgRevoke`) | The mandate: payee allow-list, spend cap, validators, expiry. The chain refuses anything outside (code 4, 5, 2) | [`packages/core/src/grants.ts`](packages/core/src/grants.ts) | Model obeyed "pay a stranger", chain refused, code 4: [`F0B31159…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) |
+| Abstract-account spending rule (`MsgExecuteCosmos`) | A linked agent key pays inside 0.05 QOR a transaction and 0.2 QOR a day | [`packages/mcp/src/context.ts`](packages/mcp/src/context.ts) | Over the rule, execution refused: [`53B728F1…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7) |
+| Scoped EVM window (`MsgOpenEVMWindow`) | The agent's own window: one target (DecisionLog), capped transactions, value and blocks | [`packages/mcp/src/context.ts`](packages/mcp/src/context.ts) | Window opened: [`E1E335ED…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0) |
+| EVM contract (DecisionLog) | A keyed commitment of each sealed command is anchored before the agent acts | [`contracts/DecisionLog.sol`](contracts/DecisionLog.sol) | Anchor in block 11,116,611, payment in 11,116,612: [`0x0f583306…`](https://explore.qore.network/tx/0x0f583306d7cee813a5277a97ac2ef4ebff6046c06b7f6af96de08c2ad5f92ac2) |
+| QoreChain kits | `@qorechain/sdk` signs and broadcasts, `@qorechain/pqc` gives ML-DSA-87 and ML-KEM-1024, `@qorechain/mcp` is served read-only at `/api/mcp` | [`package.json`](package.json) | [What we used](#what-we-used) |
+
+Message-level detail (gas, memos, `x/gov`, `x/staking`) is in [QoreChain integration](#qorechain-integration).
+
 ## Contents
 
 - [Live right now](#live-right-now)
