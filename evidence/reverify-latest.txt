@@ -1,4 +1,4 @@
-# npm run reverify, 2026-12-02T13:35Z, commit c21ad4f, live testnet
+# npm run reverify, 2026-12-02T16:17Z, commit 4dcf012, live testnet
 PASS log:chain — log hash chain (3 entries) (head 22d639b9348b3d9a…)
 PASS recorded-proof-ede17615 — recorded-proof-ede17615 code == 0 (code 0)
 PASS recorded-proof-ede17615:hybrid — recorded-proof-ede17615 PQCHybridSignature extension (/qorechain.pqc.v1.PQCHybridSignature)
@@ -76,6 +76,7 @@ PASS run:2026-12-02-afternoon-bills.json — public run 2026-12-02-afternoon-bil
 PASS run:2026-12-02-gate-attack-script.json — public run 2026-12-02-gate-attack-script.json (6 txs match code and execution verdict)
 PASS run:2026-12-02-gate-every-owner.json — public run 2026-12-02-gate-every-owner.json (12 txs match code and execution verdict)
 PASS run:2026-12-02-gate-qorex-prod.json — public run 2026-12-02-gate-qorex-prod.json (9 txs match code and execution verdict)
+PASS run:2026-12-02-gate-v2.json — public run 2026-12-02-gate-v2.json (13 txs match code and execution verdict)
 PASS run:2026-12-02-mandate-gate.json — public run 2026-12-02-mandate-gate.json (8 txs match code and execution verdict)
 PASS run:2026-12-02-model-hosted.json — public run 2026-12-02-model-hosted.json (7 txs match code and execution verdict)
 PASS run:2026-12-02-model-in-loop.json — public run 2026-12-02-model-in-loop.json (3 txs match code and execution verdict)
@@ -87,6 +88,16 @@ PASS gate:code — MandateGate deployed at 0xdca4dc458f27cc4ca332ff7bdc5e6f80089
 PASS gate:key — MandateGate binds the owner to the ML-DSA-87 key x/pqc holds for it (keccak e9bfdfc6e7bd…)
 PASS gate:policy — MandateGate policy accepted with the owner's ML-DSA-87 signature (nonce 1, 50000 uqor per payment)
 PASS gate:refused — MandateGate refusals on chain (3 reverted: classical signature, other PQ key, replay)
+PASS campaign:v1 — MandateGate campaign: 1000 calls, 820 hostile, 0 accepted, all as predicted
+PASS campaign:v2 — MandateGateV2 campaign: 1000 calls re-counted from its rows, 0 hostile accepted, 0 oracle mismatches, KeyNotCurrent seen 35×
+PASS mutation:v1 — mutations.json: 26 of 26 mutants killed (+1 equivalent), all still apply to the source
+PASS mutation:v2 — mutations-v2.json: 19 of 19 mutants killed, all still apply to the source
+PASS gate2:code — MandateGateV2 deployed at 0xE71c801586b3a95a4de9D3eF4B0663686d4017eB (5906 bytes)
+PASS gate2:registry — MandateGateV2 reads the rotated key B from pqcKeyStatus, the same key x/pqc REST reports (keccak 19be1e0a205a…)
+PASS gate2:rebound — MandateGateV2 is bound to key B after the rotation (key A was retired)
+PASS gate2:allows — MandateGateV2 allows a payment under the policy key B signed
+PASS gate2:refused — MandateGateV2 refusals on chain (3/3 reverted: squatter key, retired key after rotation, unbound new key)
 PASS gate:bytecode — MandateGate runtime code equals the freshly compiled source (solc 0.8.24+commit.e11b9ed9, 4769 bytes) (keccak 0x62067a7f78fd…)
+PASS gate2:bytecode — MandateGateV2 runtime code equals the freshly compiled source (solc 0.8.24+commit.e11b9ed9, 5906 bytes) (keccak 0x0c7568138cea…)
 PASS log:bytecode — DecisionLog runtime code equals the freshly compiled source (solc 0.8.24+commit.e11b9ed9, 897 bytes) (keccak 0x977f2373c5d2…)
-reverify: OK (90 checks)
+reverify: OK (101 checks)
