@@ -24,12 +24,17 @@ async function rpcCall(method: string, params: unknown[]): Promise<unknown> {
 }
 
 /** Satisfies the SDK EthBroadcaster interface via /api/rpc. */
-export const ProxyBroadcaster = {
+export const ProxyBroadcaster: {
+  /** Called with the hash as soon as the node accepts the signed tx, before it is in a block. */
+  onSent?: (hash: string) => void;
+  broadcastTx(tx: Uint8Array, _timeoutMs?: number, _pollIntervalMs?: number): Promise<ProxyBroadcastResult>;
+} = {
   async broadcastTx(tx: Uint8Array, _timeoutMs?: number, _pollIntervalMs?: number): Promise<ProxyBroadcastResult> {
     const b64 = btoa(String.fromCharCode(...tx));
     const result = (await rpcCall('broadcast_tx_sync', [b64])) as { hash?: string; code?: number; log?: string };
     const hash = result.hash ?? '';
     if (!hash) throw new Error('Broadcast returned no hash');
+    ProxyBroadcaster.onSent?.(hash);
     // Poll the tx until it is indexed (up to ~20 s).
     for (let i = 0; i < 10; i++) {
       await new Promise((r) => setTimeout(r, 2000));
