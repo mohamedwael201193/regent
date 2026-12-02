@@ -1,4 +1,4 @@
-# npm run reverify, 2026-12-02T07:55Z, commit 1b1c6be, live testnet
+# npm run reverify, 2026-12-02T13:35Z, commit c21ad4f, live testnet
 PASS log:chain — log hash chain (3 entries) (head 22d639b9348b3d9a…)
 PASS recorded-proof-ede17615 — recorded-proof-ede17615 code == 0 (code 0)
 PASS recorded-proof-ede17615:hybrid — recorded-proof-ede17615 PQCHybridSignature extension (/qorechain.pqc.v1.PQCHybridSignature)
@@ -72,6 +72,7 @@ PASS recorded-proof-05efbf51 — recorded-proof-05efbf51 code == 0 (code 0)
 PASS recorded-proof-05efbf51:hybrid — recorded-proof-05efbf51 PQCHybridSignature extension (/qorechain.pqc.v1.PQCHybridSignature)
 PASS recorded-proof-05efbf51:pqc-verify — recorded-proof-05efbf51 pqc_hybrid_verify=verified event (verified)
 PASS run:2026-12-01-public-flow.json — public run 2026-12-01-public-flow.json (10 txs match code and execution verdict)
+PASS run:2026-12-02-afternoon-bills.json — public run 2026-12-02-afternoon-bills.json (10 txs match code and execution verdict)
 PASS run:2026-12-02-gate-attack-script.json — public run 2026-12-02-gate-attack-script.json (6 txs match code and execution verdict)
 PASS run:2026-12-02-gate-every-owner.json — public run 2026-12-02-gate-every-owner.json (12 txs match code and execution verdict)
 PASS run:2026-12-02-gate-qorex-prod.json — public run 2026-12-02-gate-qorex-prod.json (9 txs match code and execution verdict)
@@ -87,4 +88,5 @@ PASS gate:key — MandateGate binds the owner to the ML-DSA-87 key x/pqc holds f
 PASS gate:policy — MandateGate policy accepted with the owner's ML-DSA-87 signature (nonce 1, 50000 uqor per payment)
 PASS gate:refused — MandateGate refusals on chain (3 reverted: classical signature, other PQ key, replay)
 PASS gate:bytecode — MandateGate runtime code equals the freshly compiled source (solc 0.8.24+commit.e11b9ed9, 4769 bytes) (keccak 0x62067a7f78fd…)
-reverify: OK (88 checks)
+PASS log:bytecode — DecisionLog runtime code equals the freshly compiled source (solc 0.8.24+commit.e11b9ed9, 897 bytes) (keccak 0x977f2373c5d2…)
+reverify: OK (90 checks)
