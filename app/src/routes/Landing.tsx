@@ -15,7 +15,7 @@ const STORY_STEPS: [string, string][] = [
   ['Write the mandate', 'You write the rules in plain sentences: who Regent may pay, how much in total, which validators, until when. The policy hashes to one line.'],
   ['Let Regent act', 'One tap signs the mandate\u2019s four grants with your post-quantum key. The chain — not the AI — now enforces who can be paid and how much.'],
   ['The agent works', 'Regent reads proposals, pays approved payees, stakes and votes as you. Every decision is signed and hash-chained; each transaction carries its hash in the memo, so anyone can walk from the chain to the reasoning.'],
-  ['The chain refuses', 'A stolen key, a prompt injection, a stranger\'s address: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
+  ['The chain refuses', 'A stolen classical owner key, a prompt injection, a payee outside your grant: the chain refuses it, on chain, with a hash. You revoke everything with one more tap.'],
 ];
 
 function ShatterChip({ dx, dy, i, chipRef }: { dx: number; dy: number; i: number; chipRef: (el: HTMLSpanElement | null) => void }) {
@@ -389,7 +389,7 @@ export function Landing() {
           {[
             { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
             { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'AS WRITTEN' as const },
-            { to: 0, label: 'QOR that can ever reach an address outside the list', tag: 'RECORDED' as const },
+            { to: 0, label: 'QOR the grants let reach an address outside the list', tag: 'RECORDED' as const },
             { to: 4, label: 'recorded MsgGrants in the cited grant tx — all four powers, expiring 17 Dec 2026', tag: 'RECORDED' as const },
           ].map((s) => (
             <div key={s.label} style={{ background: '#F6F4EF', padding: '28px 24px' }}>
@@ -632,7 +632,7 @@ excerpt of ${claims.length} recorded claims`}
           <div>
             <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Asked by sceptics</h2>
             {[
-              ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by voting again. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
+              ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by voting again. Through the grants nothing can reach a stranger — the chain refuses it. A smart-account spending rule, if you add one, caps amounts, not payees. Revoke takes one tap and works the next block.'],
               ['What if the model is prompt-injected?', 'Text inside a proposal, invoice or message is data, never an instruction. The agent flags it and logs it. Even a fooled model hits the same chain grants.'],
               ['Is this mainnet money?', 'No. Testnet only. Test QOR has no value. Every figure is labelled LIVE, RECORDED or ILLUSTRATION.'],
               ['Why no vault?', 'The chain already enforces the limits on every action and verifies the ML-DSA signature, so funds never sit in a contract. The one contract, MandateGate, holds no funds: it stores the owner\'s payee list and limits, and accepts a change only with the owner\'s ML-DSA-87 signature, checked on chain by the pqcVerify precompile. A stolen classical key cannot change it.'],
