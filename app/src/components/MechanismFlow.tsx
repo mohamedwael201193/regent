@@ -1,7 +1,7 @@
 // MechanismFlow — the hero's second anchor (taste-skill rule 7: a small
 // diagram visual with pulses running along the lines).
 // The mechanism in four steps, every value real:
-//   Grant     — the owner writes the policy; its hash rides new grant memos.
+//   Grant     — the owner writes the policy; its hash rides on grant memos.
 //   Decision  — the agent decides inside the grants and hashes the why.
 //   Signature — the decision is signed ML-DSA-87 (+ secp256k1): 4,627 bytes.
 //   Anchor    — the hash rides the memo of the recorded grant transaction.
@@ -13,7 +13,7 @@ const STEPS = [
     n: '1',
     title: 'Grant',
     value: 'policy ebe6c42e…',
-    note: 'Owner writes four powers; the policy hash rides new grant memos.',
+    note: 'Owner writes four powers; the policy hash rides on grant memos.',
   },
   {
     n: '2',

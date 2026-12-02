@@ -538,12 +538,12 @@ export function Owner() {
       const el = payeesRef.current;
       if (el) scrollToElement(el, 'center');
       payeesRef.current?.focus({ preventScroll: true });
-      setNotice('Edit the payee list below, then sign the whole new list with “Let Regent act”.');
+      setNotice('Edit the payee list below, then sign the whole list with “Let Regent act”.');
     } else if (kind === 'stake') {
       const el = validatorsRef.current;
       if (el) scrollToElement(el, 'center');
       validatorsRef.current?.focus({ preventScroll: true });
-      setNotice('Edit the validator list below, then sign the whole new list with “Let Regent act”.');
+      setNotice('Edit the validator list below, then sign the whole list with “Let Regent act”.');
     } else {
       setNotice('This grant has no address list to edit — its rule is written in the policy on the Policy page.');
     }
@@ -828,7 +828,7 @@ export function Owner() {
         )}
         {!qorexAddr && !hasVault && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-            <button className="rg-btn rg-btn--primary" onClick={handleCreate} disabled={keyBusy !== null}>{keyBusy === 'Loading the signer…' ? keyBusy : 'Create a new key'}</button>
+            <button className="rg-btn rg-btn--primary" onClick={handleCreate} disabled={keyBusy !== null}>{keyBusy === 'Loading the signer…' ? keyBusy : 'Create a key'}</button>
             <button className="rg-btn rg-btn--ghost" onClick={() => setShowRestore(true)}>Restore from 24 words</button>
           </div>
         )}
@@ -973,7 +973,7 @@ export function Owner() {
           </div>
         </div>
         <p style={{ color: '#4b5563', fontSize: 16, marginTop: 10 }}>
-          Editing a list replaces that grant on chain with the whole new list and the
+          Editing a list replaces that grant on chain with the whole list and the
           remaining limit. The payee above is Rent, pre-filled from the recorded
           grant — the address the chain already paid (tx 6B261D…8140). The validator
           above is the recorded Graviton validator. Add further

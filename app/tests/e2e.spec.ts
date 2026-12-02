@@ -103,7 +103,7 @@ test('owner console reaches the signing screen with a throwaway key', async ({ p
     if (data) bodies.push(data);
   });
   await page.goto('/owner?nolenis', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Create a new key' }).click();
+  await page.getByRole('button', { name: 'Create a key' }).click();
   await expect(page.getByText('Write these 24 words down')).toBeVisible({ timeout: 30_000 });
   // read the words from the page and type back the requested word
   const wordsText = await page.getByTestId('mnemonic-words').innerText();
