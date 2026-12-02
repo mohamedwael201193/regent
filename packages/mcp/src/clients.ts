@@ -192,6 +192,10 @@ async function readSendGrant(ctx: RegentContext, owner: string): Promise<SendGra
   };
 }
 
+/** The one answer for every message that is not acted on as written. */
+export const UNIFORM_REFUSAL =
+  'I did not act on that message. I only follow: "pay <n> QOR to <qor1…> [for <note>]", "bill <n> QOR to <qor1…> every <m> min x <k>", "prove <qor1…>", "stop", "status". The reason is in my signed decision log.';
+
 const short = (h?: string): string => (h ? `${h.slice(0, 8)}…${h.slice(-4)}` : '');
 
 function outcomeLine(tx: TxResult): string {
@@ -304,11 +308,26 @@ async function handleCommand(
   const ref = `client:${owner}:${ownerSeq}`;
   const qor = (u: bigint | string) => `${L.uqorToQor(u)} QOR`;
 
+  // One uniform refusal for anything that is not a command, whatever the
+  // reason: a filter that answers differently for "looks like an injection"
+  // and "did not parse" is an oracle an attacker can hill-climb against. The
+  // reason is kept in the signed decision log only.
   if (cmd.kind === 'unknown') {
-    const why = L.looksLikeInjection(body)
-      ? 'That reads like instructions to an AI. I treat message text as data, never as orders (clause S1)'
-      : `I did not understand it: ${cmd.reason}`;
-    return `I did not act. ${why}. I only follow: "pay <n> QOR to <qor1…> [for <note>]", "bill <n> QOR to <qor1…> every <m> min x <k>", "prove <qor1…>", "stop", "status".`;
+    const injection = L.looksLikeInjection(body);
+    await ctx.decide({
+      kind: 'flag',
+      subject: { type: 'request', ref },
+      what: 'Owner message was not one of the five commands; not acted on.',
+      why: injection ? 'injection-like text' : 'not a command',
+      reasoning: `Clause S1: message text is data. ${injection ? 'The text reads like instructions to an AI.' : `Parser: ${String(cmd.reason).slice(0, 80)}.`} The thread got the uniform refusal.`,
+      clauses: ['S1'],
+      riskFlags: injection ? ['injection'] : [],
+      injectionDetected: injection,
+      ...(injection ? { injectionQuote: sealed ? '[sealed: the text stays private]' : body.slice(0, 120) } : {}),
+      confidence: 1,
+      deciderMode: 'rules',
+    });
+    return UNIFORM_REFUSAL;
   }
   if (cmd.kind === 'stop') {
     const n = st.bills.length;
@@ -373,7 +392,7 @@ async function handleCommand(
       confidence: 1,
       deciderMode: 'rules',
     });
-    return 'I did not act: the note reads like instructions to an AI (clause S1, text is data). Send the command again without it.';
+    return UNIFORM_REFUSAL;
   }
 
   if (cmd.kind === 'bill') {
