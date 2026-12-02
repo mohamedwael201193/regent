@@ -371,7 +371,7 @@ export function TalkToRegent({ address, agent, unlocked, pqRegistered, hasSendGr
 }
 
 /** One-time 1 test QOR from the agent's drip, so a new owner can pay fees. */
-export function DripButton({ address, onDone }: { address: string; onDone: () => void }) {
+export function DripButton({ address, onDone, next }: { address: string; onDone: () => void; next?: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
   const [tx, setTx] = useState('');
@@ -391,7 +391,7 @@ export function DripButton({ address, onDone }: { address: string; onDone: () =>
       }
       setTx(j.tx ?? '');
       setState('done');
-      setMsg('1 test QOR arrived. Next: register your post-quantum key.');
+      setMsg(`1 test QOR sent.${next ? ` ${next}` : ''}`);
       onDone();
     } catch (e) {
       setState('error');
