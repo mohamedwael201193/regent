@@ -323,7 +323,7 @@ Each model decision is in the signed log with `decider: {mode: "llm", model}` (e
 
 ### Live guarantees and progress steppers
 
-The Judges page and the Overview read seven guarantees from the chain each time they open: the agent's ML-DSA-87 key (possession proven), its ML-KEM-1024 key, payee lists on every owner's send grant, no owner has given Regent a power to grant, revoke or widen limits, the EVM window's target scope, the smart-account spending rule, and DecisionLog holding the hash of each logged decision. A read that fails shows as unknown, never as proven. On 2 Dec 2026: 7 of 7 proven.
+The Judges page and the Overview read eight guarantees from the chain each time they open: the agent's ML-DSA-87 key (possession proven), its ML-KEM-1024 key, payee lists on every owner's send grant, no owner has given Regent a power to grant, revoke or widen limits, the EVM window's target scope, the smart-account spending rule, DecisionLog holding the hash of each logged decision, and MandateGate holding the owner's x/pqc ML-DSA-87 key and refusing classical and replayed policy changes. A read that fails shows as unknown, never as proven.
 
 Every chain action in the owner console shows a stepper: Approve in QoreX (or Sign in this browser), Sent to QoreChain, Confirmed in a block or Refused by the chain. A run at 390 px on production with QoreX, in `evidence/tests/2026-12-02-qorex-steppers-390-1440-prod.txt`:
 
@@ -419,7 +419,9 @@ The current mapping, with transactions, is the table "Track requirements, one by
 | Layer | Tools |
 |---|---|
 | Chain | QoreChain testnet `qorechain-diana`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` |
-| Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3 |
+| Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3; the `pqcVerify` precompile (`0x0A01`) inside MandateGate |
+| Contracts | Solidity 0.8, Foundry: DecisionLog and MandateGate |
+| Language model (opt-in, `ask` and `obey`) | NEAR AI Cloud, OpenAI-compatible: `google/gemini-2.5-flash`, fallback `deepseek/deepseek-v3.2` |
 | SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/mcp` 0.1.1, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
 | Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
 | Core | TypeScript, Node 20, hash-chained log, canonical JSON, deterministic signing |
@@ -436,7 +438,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 
 - **One always-on host.** The agent runs as one Render service with one persistent disk. If it is down, bills wait and nothing is paid. Nothing unsafe can happen either, because every limit lives in the grants, not in the host.
 - **The hard limits are the chain's; two soft ones are Regent's.** The allow-list, the spend cap, the expiry and the linked key's spending rule are enforced by QoreChain. The 1 QOR per-command soft limit and the prompt-injection check are Regent's own policy, so it asks first. If they failed, the chain limits would still hold.
-- **A fixed command grammar in the owner thread.** Owner messages are matched against five commands (pay, bill, prove, stop, status). Free text never becomes a payment. Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
+- **A fixed command grammar in the owner thread, plus an opt-in model.** Owner messages are matched against five commands (pay, bill, prove, stop, status). A message that starts with `ask` or `obey` goes to a language model, which may propose one of those commands; nothing else is sent to a model. The hosted agent needs a model key in its environment for these two. Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
 - **Two owner signers.** QoreX 0.4.6 signs the grants (after its own "tap again to approve" warning), the revoke and the commands; recorded on production in `evidence/runs/2026-12-02-qorex-sealed-prod.json`. The browser key is the fallback: an in-app testnet wallet encrypted with your passphrase. The team owner's smart-account rule and link were set up with a script key, not QoreX. Testnet only.
 - **Not everything is post-quantum.** EVM window calls and DecisionLog anchors are EVM transactions signed with secp256k1. The key linked to the smart account is secp256k1, because that is what the module links. Grants, payments, revokes and thread messages carry the ML-DSA-87 layer (see `qore pq status` above).
 - **The drip is bounded.** 1 test QOR once per address, at most 40 a day. If it runs dry, use the official faucet.
@@ -455,8 +457,9 @@ npm run build
 ### Test
 
 ```bash
-npm test                    # core 103 tests, MCP 41 tests (Node 22)
-npm --prefix app test       # app 54 tests
+npm test                    # core 103 tests, MCP 50 tests (Node 22)
+npm --prefix app test       # app 73 tests
+(cd contracts && forge test) # MandateGate, 10 tests
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
@@ -493,6 +496,7 @@ Point any MCP client at `node packages/mcp/dist/cli.js serve`. Keystores and pas
 | `packages/core` | Policy parser, grant builders, signer, decision and log, rules engine, anti-injection |
 | `packages/mcp` | MCP server, CLI, watcher, detector, anchoring, log publisher |
 | `packages/lab` | Attack drills |
+| `contracts` | DecisionLog and MandateGate (owner policy changes accepted only with the owner's ML-DSA-87 signature), Foundry tests |
 | `app` | The web app: Landing, Overview, Owner, Policy, Agent, Lab, Judges |
 | `api` | Vercel functions: health, REST proxy, RPC proxy |
 | `services/monitor-api` | Read-only proof feed |
