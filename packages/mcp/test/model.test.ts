@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MODEL_FALLBACK, MODEL_PRIMARY, modelExtras, parseProposal, receiptNote, receiptUrl, systemPrompt, type ModelReceipt } from '../src/model.js';
+import { MODEL_FALLBACK, MODEL_PRIMARY, modelExtras, parseProposal, receiptNote, receiptUrl, supportsE2ee, systemPrompt, type ModelReceipt } from '../src/model.js';
 
 describe('model proposals', () => {
   it('reads a command from a JSON answer, even inside a code fence', () => {
@@ -30,6 +30,11 @@ describe('model proposals', () => {
     const j = JSON.parse(Buffer.from(u.split('#receipt=')[1]!, 'base64url').toString());
     expect(j).toMatchObject({ completionId: 'chatcmpl-1', signatureKind: 'provider_tee', signingAlgo: 'ed25519', signedText: 'm:aa:bb' });
     expect(receiptUrl({ ...R, verified: false })).toBeNull();
+  });
+  it('E2EE is on for the two NEAR-hosted TEE models only', () => {
+    expect(supportsE2ee('z-ai/glm-5.3-flash')).toBe(true);
+    expect(supportsE2ee('Qwen/Qwen3.6-35B-A3B-FP8')).toBe(true);
+    expect(supportsE2ee('google/gemini-2.5-flash')).toBe(false);
   });
   it('the signed log note says what was and was not verified', () => {
     expect(receiptNote(R)).toMatch(/provider_tee signature verified/);

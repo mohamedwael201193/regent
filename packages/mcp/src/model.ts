@@ -23,11 +23,18 @@ export function modelExtras(model: string): Record<string, unknown> {
   return {};
 }
 
+/** The two default models run on NEAR AI's own TEE fleet, where client-side (E2EE) encryption to the model's attested key is supported. */
+export function supportsE2ee(model: string): boolean {
+  return process.env.REGENT_MODEL_E2EE !== '0' && (model === 'z-ai/glm-5.3-flash' || model.startsWith('Qwen/Qwen3'));
+}
+
 /** What NEAR AI's signature check proved about one answer. All fields are public. */
 export interface ModelReceipt {
   completionId: string;
   model: string;
   verified: boolean;
+  /** The prompt was encrypted on this host to the model's attested key before it left (NEAR AI E2EE). */
+  e2ee?: boolean;
   /** Why it is not verified, when it is not. */
   reason?: string;
   signatureKind?: string;
@@ -66,7 +73,7 @@ function saveReceipt(r: ModelReceipt): void {
 export function receiptNote(r: ModelReceipt | undefined): string {
   if (!r) return '';
   if (!r.verified) return ` NEAR AI receipt ${r.completionId}: not verified (${r.reason ?? 'unknown'}).`;
-  return ` NEAR AI receipt ${r.completionId}: ${r.signatureKind} signature verified, signer ${r.signingAlgo} ${String(r.signingAddress).slice(0, 12)}…, TCB ${r.tcbStatus ?? 'n/a'}.`;
+  return ` NEAR AI receipt ${r.completionId}: ${r.signatureKind} signature verified${r.e2ee ? ', prompt end-to-end encrypted to the model TEE' : ''}, signer ${r.signingAlgo} ${String(r.signingAddress).slice(0, 12)}…, TCB ${r.tcbStatus ?? 'n/a'}.`;
 }
 
 export type ModelMode = 'ask' | 'obey';
@@ -110,7 +117,7 @@ interface Answer { text: string; receipt?: ModelReceipt }
 async function callWithReceipt(model: string, mode: ModelMode, text: string): Promise<Answer> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const sdk: any = await import('@nearai/inference-sdk/node');
-  const client = new sdk.InferenceClient({ baseUrl: MODEL_BASE, apiKey: process.env.NEAR_AI_API_KEY ?? '', e2ee: false });
+  const client = new sdk.InferenceClient({ baseUrl: MODEL_BASE, apiKey: process.env.NEAR_AI_API_KEY ?? '', e2ee: supportsE2ee(model) });
   const body = {
     model,
     temperature: 0,
@@ -127,7 +134,7 @@ async function callWithReceipt(model: string, mode: ModelMode, text: string): Pr
   ]);
   const out = completion?.choices?.[0]?.message?.content;
   if (typeof out !== 'string') throw new Error('model answer had no text');
-  const base = { completionId: String(completion.id), model, verifiedAt: new Date().toISOString() };
+  const base = { completionId: String(completion.id), model, e2ee: supportsE2ee(model), verifiedAt: new Date().toISOString() };
   let receipt: ModelReceipt;
   try {
     const v = await Promise.race([
