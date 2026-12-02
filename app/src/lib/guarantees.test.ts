@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { judgeAgentKem, judgeAgentKey, judgeAnchored, judgeNoWidening, judgePayeeLists, judgeSmartRule, judgeWindow } from './guarantees';
+import { judgeAgentKem, judgeAgentKey, judgeAnchored, judgeNoWidening, judgePayeeLists, judgeSmartRule, judgeWindow , judgePqGate } from './guarantees';
+import { keccakB64 } from './mandateGate';
 
 const send = (allow: string[], exp = '2099-01-01T00:00:00Z', granter = 'qor1a') => ({
   granter, expiration: exp,
@@ -44,5 +45,24 @@ describe('live guarantees: judged from chain answers', () => {
     expect(judgeAnchored(5, { seq: 4, hash: 'ab'.repeat(32) }, 'anchored').status).toBe('proven');
     expect(judgeAnchored(5, { seq: 4, hash: 'ab'.repeat(32) }, 'mismatch').status).toBe('failed');
     expect(judgeAnchored(5, null, null).status).toBe('unknown');
+  });
+});
+
+describe('pqGate judge', () => {
+  const keyB64 = btoa('k'.repeat(2592));
+  const g = { pkHash: keccakB64(keyB64), nonce: 1, perTxUqor: 50_000n, payees: 1 };
+  const ok = ['reverted', 'reverted', 'success', 'reverted'] as const;
+  it('proven when bound to the x/pqc key, a policy is accepted and every recorded attempt matches', () => {
+    expect(judgePqGate(g, keyB64, [...ok]).status).toBe('proven');
+  });
+  it('failed when the gate holds another key', () => {
+    expect(judgePqGate({ ...g, pkHash: '00'.repeat(32) }, keyB64, [...ok]).status).toBe('failed');
+  });
+  it('failed when a refused attempt was in fact accepted', () => {
+    expect(judgePqGate(g, keyB64, ['success', 'reverted', 'success', 'reverted']).status).toBe('failed');
+  });
+  it('unknown when the key or a receipt cannot be read', () => {
+    expect(judgePqGate(g, undefined, [...ok]).status).toBe('unknown');
+    expect(judgePqGate(g, keyB64, ['reverted', null, 'success', 'reverted']).status).toBe('unknown');
   });
 });

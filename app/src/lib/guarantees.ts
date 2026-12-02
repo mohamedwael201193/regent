@@ -8,8 +8,9 @@
  */
 import { DECISION_LOG_ADDRESS, readAnchors } from './decisionLog';
 import { LIVE_AGENT, RECORDED_OWNER } from './liveAgent';
+import { GATE_OWNER, GATE_TXS, MANDATE_GATE, keccakB64, readGate, receiptStatus, type GateState } from './mandateGate';
 
-export type GuaranteeId = 'agentKey' | 'agentKem' | 'payeeLists' | 'noWidening' | 'windowScope' | 'smartRule' | 'anchored';
+export type GuaranteeId = 'agentKey' | 'agentKem' | 'payeeLists' | 'noWidening' | 'windowScope' | 'smartRule' | 'anchored' | 'pqGate';
 export type GuaranteeStatus = 'proven' | 'failed' | 'unknown';
 export interface Guarantee {
   id: GuaranteeId;
@@ -19,7 +20,7 @@ export interface Guarantee {
   source: string;
 }
 
-export const GUARANTEE_IDS: GuaranteeId[] = ['agentKey', 'agentKem', 'payeeLists', 'noWidening', 'windowScope', 'smartRule', 'anchored'];
+export const GUARANTEE_IDS: GuaranteeId[] = ['agentKey', 'agentKem', 'payeeLists', 'noWidening', 'windowScope', 'smartRule', 'anchored', 'pqGate'];
 
 export const GUARANTEE_TITLES: Record<GuaranteeId, string> = {
   agentKey: 'Regent signs with an ML-DSA-87 key the chain holds, with proof of possession.',
@@ -29,6 +30,7 @@ export const GUARANTEE_TITLES: Record<GuaranteeId, string> = {
   windowScope: 'Regent’s EVM window can reach only DecisionLog.',
   smartRule: 'The owner’s smart account caps Regent’s linked key at 0.05 QOR a transaction, 0.2 a day.',
   anchored: 'The newest decision anchored in DecisionLog equals the agent’s signed log.',
+  pqGate: 'A stolen classical key cannot change an owner’s payee list or limits: MandateGate accepts only the owner’s ML-DSA-87 signature.',
 };
 
 const REST = 'https://api-testnet.qore.host';
@@ -122,6 +124,17 @@ export function judgeAnchored(count: number, newestLogged: { seq: number; hash: 
     : r('anchored', 'failed', `Entry ${newestLogged.seq} on chain does not equal the log’s hash.`, src);
 }
 
+export function judgePqGate(g: GateState, registeredKeyB64: string | undefined, statuses: Array<'success' | 'reverted' | null>): Guarantee {
+  const src = `eth_call ${MANDATE_GATE} mandateOf(${GATE_OWNER})`;
+  if (!registeredKeyB64) return r('pqGate', 'unknown', 'The owner’s ML-DSA-87 key could not be read from x/pqc.', src);
+  if (g.pkHash !== keccakB64(registeredKeyB64)) return r('pqGate', 'failed', 'The key MandateGate holds for the owner is not the one x/pqc holds.', src);
+  if (g.nonce < 1) return r('pqGate', 'failed', 'No ML-DSA-87-signed policy has been accepted yet.', src);
+  const mismatch = GATE_TXS.filter((t, i) => statuses[i] !== t.expect);
+  if (mismatch.length) return r('pqGate', statuses.includes(null) ? 'unknown' : 'failed', `${mismatch.length} recorded gate transaction(s) do not match their claimed result.`, src);
+  const refused = GATE_TXS.filter((t) => t.expect === 'reverted').length;
+  return r('pqGate', 'proven', `Bound to the owner’s x/pqc key; policy #${g.nonce} accepted with its ML-DSA-87 signature (${g.payees} payee, ${Number(g.perTxUqor) / 1e6} QOR a payment). ${refused} attempts reverted on chain: a classical signature, another post-quantum key, a replay.`, src);
+}
+
 // ---- reads -----------------------------------------------------------------
 
 async function rest(path: string): Promise<unknown> {
@@ -168,6 +181,18 @@ export async function runGuarantees(logUrl: string | undefined, onResult: (g: Gu
         return judgeAnchored(count, newest, state);
       } catch {
         return unknown('anchored', `DecisionLog ${DECISION_LOG_ADDRESS}`);
+      }
+    })(),
+    (async () => {
+      try {
+        const [g, acct, statuses] = await Promise.all([
+          readGate(),
+          rest(`/qorechain/pqc/v1/account/${GATE_OWNER}`) as Promise<{ account?: { public_key?: string } }>,
+          Promise.all(GATE_TXS.map((t) => receiptStatus(t.hash).then((x) => x?.status ?? null, () => null))),
+        ]);
+        return judgePqGate(g, acct.account?.public_key, statuses);
+      } catch {
+        return unknown('pqGate', `eth_call ${MANDATE_GATE} mandateOf(${GATE_OWNER})`);
       }
     })(),
   ];
