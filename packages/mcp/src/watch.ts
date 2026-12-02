@@ -77,13 +77,13 @@ export async function tickOnce(ctx: RegentContext, state: WatchState): Promise<v
       state.seenProposals.add(p.id);
       state.flaggedAt.set(p.id, now);
       await writeProposalBrief(ctx, p);
-      await notify(`New voting proposal #${p.id}: ${p.title}`, 'Regent proposal');
+      await notify(`New voting proposal #${p.id} needs review.`, 'Regent proposal');
       await ctx.decide({
         kind: 'flag',
         subject: { type: 'proposal', ref: String(p.id) },
         what: `New voting proposal #${p.id} needs review.`,
         why: 'new proposal',
-        reasoning: `Proposal #${p.id} entered VOTING_PERIOD. Title: ${p.title}. Flagged for the owner / LLM tick; the rules daemon votes only for auto_categories.`,
+        reasoning: `Proposal #${p.id} entered VOTING_PERIOD. Its title and summary are third-party chain data, read in the proposal brief, not repeated in the log. Flagged for the owner / LLM tick; the rules daemon votes only for auto_categories.`,
         clauses: ['G3'],
         riskFlags: [],
         injectionDetected: false,
