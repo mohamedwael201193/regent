@@ -39,6 +39,14 @@ async function get(path, tries = 4) {
   }
   throw new Error(`GET ${path} failed after retries`);
 }
+async function evmRpc(method, params) {
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch(opt.evm, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+    if (res.ok) { const j = await res.json(); if (!j.error) return j.result; }
+    await sleep(1000 * 2 ** i);
+  }
+  throw new Error(`EVM ${method} failed after retries`);
+}
 async function evmCall(data) {
   const res = await fetch(opt.evm, {
     method: 'POST',
@@ -208,13 +216,27 @@ async function main() {
     for (const f of readdirSync(runsDir).filter((x) => x.endsWith('.json'))) {
       const run = JSON.parse(readFileSync(join(runsDir, f), 'utf8'));
       let bad = [];
-      for (const st of run.steps ?? []) {
-        const r = (await get(`/cosmos/tx/v1beta1/txs/${st.hash}`))?.tx_response;
-        const failedEv = (r?.events ?? []).some((e) => e.type === 'abstractaccount_execution_failed');
-        if (!r || Number(r.code) !== st.code || (st.executionFailed !== undefined && failedEv !== st.executionFailed)) bad.push(st.hash.slice(0, 8));
+      let n = 0;
+      // Every object in the run file that names a tx (hash, or evmTx for an EVM anchor) is re-read.
+      const steps = [];
+      const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.step === 'string') steps.push(v.evmTx && !v.hash ? { ...v, hash: v.evmTx } : v); else Object.values(v).forEach(walk); } };
+      walk(run);
+      for (const st of steps) {
+        // Read-only steps (a window record, a refused broadcast with no tx) carry no hash: nothing to re-read.
+        if (typeof st.hash !== 'string' || !st.hash) continue;
+        n++;
+        if (st.hash.startsWith('0x')) {
+          const rc = await evmRpc('eth_getTransactionReceipt', [st.hash]);
+          const ok = rc && (st.status === undefined || (rc.status === '0x1') === (st.status === 'success'));
+          if (!ok) bad.push(st.hash.slice(0, 10));
+        } else {
+          const r = (await get(`/cosmos/tx/v1beta1/txs/${st.hash}`))?.tx_response;
+          const failedEv = (r?.events ?? []).some((e) => e.type === 'abstractaccount_execution_failed');
+          if (!r || (st.code !== undefined && Number(r.code) !== st.code) || (st.executionFailed !== undefined && failedEv !== st.executionFailed)) bad.push(st.hash.slice(0, 8));
+        }
         await sleep(400);
       }
-      check(`run:${f}`, `public run ${f} (${(run.steps ?? []).length} txs match code and execution verdict)`, bad.length === 0, bad.length ? `mismatch ${bad.join(',')}` : '');
+      check(`run:${f}`, `public run ${f} (${n} txs match code and execution verdict)`, bad.length === 0 && n > 0, bad.length ? `mismatch ${bad.join(',')}` : '');
     }
   }
 
