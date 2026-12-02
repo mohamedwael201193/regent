@@ -1,4 +1,4 @@
-// fund.mjs — move testnet QOR between team accounts, enforcing the caps in
+// fund.mjs — move testnet QOR between builder test accounts, enforcing the caps in
 // ops/spend-caps.json and appending to evidence/spend.json.
 // Funding SOURCE: this VM holds no seed and no main-wallet key. Accounts are
 // funded from the PUBLIC faucet (100 QOR / 24h / address, sign-in required at

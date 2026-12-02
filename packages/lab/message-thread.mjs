@@ -15,7 +15,7 @@ export const MESSAGE_TITLE = 'Regent message';
 export const MESSAGE_VERSION = '1';
 export const MESSAGE_MAX_BODY = 512;
 
-/** The team pair: the owner account and the agent identity account. */
+/** The builder's pair: the owner account and the agent identity account. */
 export const THREAD_OWNER = 'qor17svwqrwp4ctw2d3mlvmeewwvgye7p5pem802ec';
 export const THREAD_AGENT = 'qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2';
 

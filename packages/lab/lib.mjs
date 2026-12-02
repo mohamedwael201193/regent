@@ -146,7 +146,7 @@ export async function cosmosTx(acc, msgs, { gas, memo, mode = 'hybrid', feeGrant
 }
 
 /**
- * Load a team account: keystore from ~/.regent or ~/.regent-probes, passphrase
+ * Load a builder test account: keystore from ~/.regent or ~/.regent-probes, passphrase
  * from ~/.regent-probes/passphrases.env (0600). Returns { acc, address }.
  * Never prints secrets. The mnemonic lives only in this function's scope.
  */

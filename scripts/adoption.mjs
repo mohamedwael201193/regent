@@ -1,9 +1,9 @@
 // adoption.mjs — count outside activity from CHAIN data only (plan section 6.6).
-// Node built-ins only. Inputs: ops/accounts.json (team list),
+// Node built-ins only. Inputs: ops/accounts.json (project account list),
 // evidence/outside/{payees,attackers}.json (declared candidates).
 // Output: { outsidePayees, outsideAttackers, outsideGranters, naturalVotes, teamListSha256 }.
-// Prints zero honestly when there is nothing. Never counts team accounts,
-// Level-1 anonymous drill attempts, or accounts the team funded.
+// Prints zero honestly when there is nothing. Never counts project accounts,
+// Level-1 anonymous drill attempts, or accounts the builder funded.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,7 +1,7 @@
 // run-live.mjs — run the FUNDED live probes in order (Gate G0 + live proofs).
 // Usage: node packages/lab/run-live.mjs [--only smoke]
 //   --only smoke: PR1/PR6/PR11 smoke (re-run after a chain upgrade/reset).
-// Requires funded team accounts (see scripts/make-probe-accounts.mjs and the
+// Requires funded builder test accounts (see scripts/make-probe-accounts.mjs and the
 // faucet). Each probe records BLOCKED with the shortfall if unfunded.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

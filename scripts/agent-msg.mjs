@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Sign one Regent message with a team account and append it to the evidence
+// Sign one Regent message with a builder test account and append it to the evidence
 // thread (evidence/messages/thread.jsonl).
 //
-// Who signs: the two team accounts on the chain — the owner account and the
-// agent identity account — each through this team CLI, with the key that
+// Who signs: the two builder test accounts on the chain — the owner account and the
+// agent identity account — each through this builder CLI, with the key that
 // account has registered on chain. These are messages signed by those
 // accounts; they are not an autonomous agent reply, and nothing in Regent yet
 // acts on them as an instruction.
@@ -17,7 +17,7 @@
 //
 //   node scripts/agent-msg.mjs --from owner --to agent --body "Hold the vote on 64."
 //
-// The passphrase is read from the team account's local keystore by the lab's
+// The passphrase is read from the builder test account's local keystore by the lab's
 // loadTeamAccount; no key material is printed.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

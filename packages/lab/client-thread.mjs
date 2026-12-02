@@ -1,5 +1,5 @@
 // client-thread.mjs — the owner <-> agent command thread for any owner who
-// grants Regent a mandate (not only the team pair).
+// grants Regent a mandate (not only the builder's own pair).
 //
 // One thread per owner: `regent/client/<owner qor1>`. Every row is a signed
 // "Regent message" (message-thread.mjs format): the owner signs commands in

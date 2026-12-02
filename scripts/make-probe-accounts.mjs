@@ -1,4 +1,4 @@
-// make-probe-accounts.mjs — generate Regent team accounts (probe/owner/agent/drill/camp).
+// make-probe-accounts.mjs — generate Regent builder test accounts (probe/owner/agent/drill/camp).
 // Keystores + mnemonic backups live OUTSIDE the repo (~/.regent, ~/.regent-probes),
 // mode 0600. Passphrases are random per role, stored ONLY in
 // ~/.regent-probes/passphrases.env (0600, never committed, never printed).
@@ -71,6 +71,6 @@ for (const a of accounts) {
   if (!ops.accounts.some((x) => x.address === a.address)) ops.accounts.push(a);
 }
 writeFileSync(opsPath, JSON.stringify(ops, null, 2) + '\n');
-console.log(`ops/accounts.json: ${ops.accounts.length} team addresses`);
+console.log(`ops/accounts.json: ${ops.accounts.length} builder test addresses`);
 console.log('Keystores: ~/.regent/{owner,agent}.keystore.json, ~/.regent-probes/{probe,drill-owner,drill-agent,camp}.keystore.json (0600)');
 console.log('Passphrases: ~/.regent-probes/passphrases.env (0600, never printed)');
