@@ -6,6 +6,7 @@ import { fetchBackendFeed } from '../lib/backend';
 import { fetchTx } from '../lib/chain';
 import { useSnapshot } from '../lib/useSnapshot';
 import { OwnerMessages } from '../components/OwnerMessages';
+import { LiveGuarantees } from '../components/LiveGuarantees';
 
 interface Recheck {
   state: 'idle' | 'checking' | 'pass' | 'fail';
@@ -153,6 +154,8 @@ export function Judges() {
         Everything below is checkable. Each Re-check button asks the chain's REST
         endpoint for that transaction and compares its result code with the claim.
       </p>
+
+      <div style={{ marginTop: 20 }}><LiveGuarantees /></div>
 
       <section aria-label="Run it yourself" className="rg-card rg-card--regent" style={{ padding: 20, marginTop: 20 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>Run it yourself, about three minutes</h2>
