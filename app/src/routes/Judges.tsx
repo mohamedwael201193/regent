@@ -204,7 +204,7 @@ export function Judges() {
         </ol>
       </section>
 
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>What a stolen classical key can do: nothing</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>A stolen classical owner key cannot change the mandate</h2>
       <section aria-label="Stolen classical key" className="rg-card" style={{ padding: 20 }}>
         <p style={{ margin: '0 0 10px', fontSize: 16, lineHeight: 1.6 }}>
           Three layers, each tested on Diana with a post-quantum-registered owner (<span className="rg-mono">{GATE_OWNER.slice(0, 12)}…</span>):
@@ -246,7 +246,7 @@ export function Judges() {
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Refused attempts: what was tried, what refused it</h2>
       <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
-        Each attempt below reached the chain, and the chain refused it: a Cosmos transaction with a non-zero code, or an EVM transaction that reverted. Free text, prompt injections and a pay with no grant never reach it: Regent refuses those first, signs nothing and says so in its signed answer.
+        Each attempt below reached the chain, and the chain refused it: a Cosmos transaction with a non-zero code, or an EVM transaction that reverted. Unparsed free text, prompt injections and a pay with no grant never reach it: Regent refuses those first, signs nothing and says so in its signed answer.
       </p>
       <div className="rg-refused" style={{ display: 'grid', gap: 10 }}>
         {REFUSED.map((r) => {
