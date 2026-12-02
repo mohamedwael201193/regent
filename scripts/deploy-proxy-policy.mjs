@@ -1,6 +1,5 @@
 // deploy-proxy-policy.mjs — deploy ProxyPolicy to Diana (EVM chain id 9800).
-// WRITTEN BUT NOT RUN: deployment is BLOCKED on funding (all team accounts
-// at 0 uqor; faucet claims pending via the coordinator). Do NOT run this
+// WRITTEN BUT NEVER RUN: ProxyPolicy was evaluated and not used (docs/TECH_POINT.md). Do NOT run this
 // until the deployer holds test QOR. It never funds anything itself.
 //
 // Usage (from the repo root, in a TTY — forge prompts for the keystore
@@ -36,8 +35,8 @@
 // On success it writes evidence/runs/P16-proxy.json (recordRun shape, so
 // scripts/build-claims.mjs picks it up) and prints the follow-up steps:
 // register the owner + agent keys, setPolicy, and the first owner-signed
-// anchorLog — the P16 follow-up run. Tech 21 is claimed ONLY after that
-// follow-up run is mined and verified (see docs/TECH_POINT.md).
+// anchorLog — the P16 follow-up run. ProxyPolicy was never deployed
+// (see docs/TECH_POINT.md).
 //
 // Secrets: this script never reads, prints, or logs any mnemonic, keystore
 // content, passphrase, or token. The password file PATH may appear in logs;
@@ -115,7 +114,7 @@ async function main() {
   }
   console.log(`deployer: ${deployer} balance ${balance} wei`);
   if (balance === 0n) {
-    fail(3, 'BLOCKED ON FUNDING: deployer holds 0 wei. Deployment cannot run until the deployer is funded — faucet claims are pending via the coordinator. Nothing was broadcast.');
+    fail(3, 'BLOCKED ON FUNDING: deployer holds 0 wei. Deployment cannot run until the deployer is funded Nothing was broadcast.');
   }
   if (balance < MIN_BALANCE_WEI) {
     fail(3, `BLOCKED ON FUNDING: deployer holds ${balance} wei, below the 0.01 QOR (${MIN_BALANCE_WEI} wei) floor for a deploy with margin. Fund the deployer and re-run. Nothing was broadcast.`);
@@ -162,7 +161,7 @@ async function main() {
     deployTxHash: txHash,
     ownerAddress: env.owner,
     verified: { codeNonEmpty: true, precompile: precompile.toLowerCase(), ownerKeyRegistered, agentRegistered },
-    note: 'Tech 21 is claimed ONLY after the P16 follow-up run: registerOwnerKey + registerAgentKey + setPolicy + first owner-signed anchorLog mined and verified. Code as-shipped is Tech 20 until then (see docs/TECH_POINT.md).',
+    note: 'Live use needs the P16 follow-up run: registerOwnerKey + registerAgentKey + setPolicy + first owner-signed anchorLog mined and verified.',
     at: new Date().toISOString(),
   };
   mkdirSync(join(root, 'evidence', 'runs'), { recursive: true });
