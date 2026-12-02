@@ -653,6 +653,24 @@ All on QoreChain Diana testnet, EVM chain id 9800. No contract holds funds. Each
 
 Build facts (solc `0.8.24+commit.e11b9ed9`, 200 optimizer runs): [`contracts/*.deployed.json`](contracts/). The explorer opens on Mainnet: switch its header to Testnet once.
 
+## Proofs and evidence
+
+Every headline claim, the file that records it, one place to see it live, and the command that re-reads it with no keys. The full claim-by-check map is [docs/PROOFS.md](docs/PROOFS.md); the latest full re-check output is [`evidence/reverify-latest.txt`](evidence/reverify-latest.txt).
+
+| Claim | Recorded in | See it live | Re-check |
+|---|---|---|---|
+| A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4; every model answer has a verified TEE receipt | [`evidence/runs/2026-12-02-model-hosted.json`](evidence/runs/2026-12-02-model-hosted.json) | [`F0B31159…` (REST)](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78), [model receipts](https://regent-app-six.vercel.app/api/watch/model-receipts) | `npm run reverify` (`run:` checks) |
+| A policy change signed with a stolen classical key is refused by MandateGate; so are another ML-DSA-87 key and a replay | [`evidence/runs/2026-12-02-mandate-gate.json`](evidence/runs/2026-12-02-mandate-gate.json) | [`0x298caaa4…`](https://explore.qore.network/tx/0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333) | `gate:refused` |
+| After a real `MsgRotatePQCKey`, MandateGateV2 refuses the retired key and accepts only a rebind to the new one | [`evidence/runs/2026-12-02-gate-v2.json`](evidence/runs/2026-12-02-gate-v2.json) | rotation [`D0CB3B64…` (REST)](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9), refusal [`0x4e2d7200…`](https://explore.qore.network/tx/0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c) | `gate2:*` |
+| A sealed command's commitment is anchored in DecisionLog one block before the payment | [`evidence/runs/2026-12-02-qorex-sealed-prod.json`](evidence/runs/2026-12-02-qorex-sealed-prod.json) | anchor [`0x0f583306…`](https://explore.qore.network/tx/0x0f583306d7cee813a5277a97ac2ef4ebff6046c06b7f6af96de08c2ad5f92ac2) (block 11,116,611), payment [`2BA9719A…` (REST)](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/2BA9719A6FFB7EEA82E503E5C2408C0F91C17EEA730605C077EB5CF9EA7E1D1E) (11,116,612) | `run:2026-12-02-qorex-sealed-prod.json` |
+| After Panic, the agent's next scheduled bill is refused by the chain, code 2 | [`evidence/runs/2026-12-02-afternoon-bills.json`](evidence/runs/2026-12-02-afternoon-bills.json) | [`B7F6EA29…` (REST)](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE) | `run:2026-12-02-afternoon-bills.json` |
+| The smart-account rule refuses an over-limit payment from the agent's linked key | [`evidence/runs/2026-12-01-public-flow.json`](evidence/runs/2026-12-01-public-flow.json) | [`53B728F1…` (REST)](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/53B728F11548173708A30DAD30C4CB2129C97390E6D93AD3021A8EDE1AC358F7) | `run:2026-12-01-public-flow.json` |
+| Every recorded agent action landed with code 0 and a chain-verified ML-DSA-87 signature | [`evidence/claims.json`](evidence/claims.json) (25 transactions) | [`/api/stats`](https://regent-app-six.vercel.app/api/stats) (`pqc_hybrid_verify` count) | `recorded-*` (71 checks) |
+| 0 of 820 hostile calls accepted on MandateGate; 0 of 930 on MandateGateV2 | [`evidence/campaign/`](evidence/campaign/) | [hourly runs](https://github.com/mohamedwael201193/regent/actions/workflows/hostile-campaign.yml) | `campaign:v1`, `campaign:v2` |
+| Every mutant is caught: 26 of 26 (+1 equivalent) and 19 of 19 | [`docs/MUTATION.md`](docs/MUTATION.md) | [mutation runs](https://github.com/mohamedwael201193/regent/actions/workflows/mutation.yml) | `mutation:v1`, `mutation:v2` |
+| The deployed code of all three contracts equals the source | [`contracts/*.deployed.json`](contracts/) | [Deployed contracts](#deployed-contracts) | `gate:bytecode`, `gate2:bytecode`, `log:bytecode` |
+| 110 Foundry tests pass | [`contracts/test/`](contracts/test/) | [CI](https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml) | `forge test` |
+
 ## What Regent does
 
 **For the owner**
