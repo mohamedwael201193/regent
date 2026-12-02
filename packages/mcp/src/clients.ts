@@ -362,13 +362,13 @@ async function handleCommand(
       ...(sealed ? { sealed } : {}),
     });
     if (tx.hash && tx.code !== 0) {
-      return `As expected, the chain refused it. ${outcomeLine(tx)}. Nothing moved. Decision #${seq} ${hash.slice(0, 12)}…`;
+      return `As expected, the chain refused it${grant ? '' : ' (you have no grant to me, so the chain finds no authorization)'}. ${outcomeLine(tx)}. Nothing moved. Decision #${seq} ${hash.slice(0, 12)}…`;
     }
     return `Unexpected: ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…`;
   }
 
   // pay / bill: Regent's own checks before anything is signed.
-  if (!grant) return 'You have no send grant to me on chain, so I will not try. Sign "Let Regent act" in the console first.';
+  if (!grant) return 'Refused by Regent, before the chain: you have no send grant to me on chain, so I signed nothing. To watch QoreChain itself refuse me without a grant, send "prove <any qor1 address>": I will try, and the chain answers code 2 (authorization not found). To let me pay, sign "Let Regent act" in the console.';
   if (cmd.amountUqor > L.SOFT_LIMIT_UQOR) {
     return `I did not pay: ${qor(cmd.amountUqor)} is above my soft limit of ${qor(L.SOFT_LIMIT_UQOR)} per payment (mandate clause PAY1).`;
   }
