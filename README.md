@@ -8,10 +8,11 @@
   <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
 </p>
 <p>
-  <a href="https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info"><img alt="Chain" src="https://img.shields.io/badge/chain-qorechain--diana%20testnet-5B3DF5"></a>
+  <a href="https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info"><img alt="Chain" src="https://img.shields.io/badge/chain-Diana%20testnet%20%C2%B7%20EVM%209800-5B3DF5"></a>
   <img alt="Post-quantum" src="https://img.shields.io/badge/post--quantum-ML--DSA--87%20%C2%B7%20ML--KEM--1024-5B3DF5">
   <a href="#why-near-ai-cloud"><img alt="Model" src="https://img.shields.io/badge/model-NEAR%20AI%20Cloud%2C%20in%20a%20TEE-111827"></a>
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-339933">
+  <a href="https://build.qorechain.io"><img alt="Track: Post-Quantum AI Agents" src="https://img.shields.io/badge/track-Post--Quantum%20AI%20Agents-0B0F14"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
@@ -30,7 +31,7 @@ Regent is an AI agent with its own post-quantum key that can only do what the ch
 
 Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
-![Regent](app/public/cover.png)
+![Regent: give your AI a mandate, not your key. A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4](docs/media/cover.png)
 
 [![Demo film: one real run on QoreChain testnet, 2:17](media/regent-demo-poster.jpg)](media/regent-demo.mp4)
 
