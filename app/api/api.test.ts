@@ -214,6 +214,7 @@ describe('watch pass-through: only four routes', () => {
     const { allowedWatchRoute } = await import('./watch');
     expect(allowedWatchRoute('GET', '/thread/qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06')).toBe(true);
     expect(allowedWatchRoute('GET', '/kem')).toBe(true);
+    expect(allowedWatchRoute('GET', '/clients')).toBe(true);
     expect(allowedWatchRoute('POST', '/inbox')).toBe(true);
     expect(allowedWatchRoute('POST', '/drip')).toBe(true);
     expect(allowedWatchRoute('GET', '/thread/../../etc')).toBe(false);
