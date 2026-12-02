@@ -21,15 +21,18 @@ export interface GateMandate {
   keyMatchesChain: boolean;
 }
 
+/** uqor as a QOR string, e.g. 50000n -> "0.05 QOR". */
+export const qorText = (u: bigint): string => `${(Number(u) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 6 })} QOR`;
+
 export const qorToHex = (q: string): string => toHex(fromBech32(q, 90).data).toLowerCase();
 
 /** Pure: may Regent pay `to` this amount for an owner with this gate mandate, given what it already paid today (UTC)? */
 export function gateVerdict(m: GateMandate | null, to: string, amountUqor: bigint, spentTodayUqor = 0n): { ok: true } | { ok: false; reason: string } {
   if (!m || m.nonce === 0 || !m.keyMatchesChain) return { ok: true }; // no post-quantum mandate: the grant alone governs
   if (!m.payees.includes(qorToHex(to))) return { ok: false, reason: 'not on the payee list you signed with your ML-DSA-87 key in MandateGate' };
-  if (amountUqor > m.perTxUqor) return { ok: false, reason: `above the ${m.perTxUqor} uqor per-payment cap you signed with your ML-DSA-87 key in MandateGate` };
+  if (amountUqor > m.perTxUqor) return { ok: false, reason: `above the ${qorText(m.perTxUqor)} per-payment cap you signed with your ML-DSA-87 key in MandateGate` };
   if (m.dailyUqor > 0n && spentTodayUqor + amountUqor > m.dailyUqor) {
-    return { ok: false, reason: `over the ${m.dailyUqor} uqor daily cap you signed with your ML-DSA-87 key in MandateGate (${spentTodayUqor} uqor already paid today, UTC)` };
+    return { ok: false, reason: `over the ${qorText(m.dailyUqor)} daily cap you signed with your ML-DSA-87 key in MandateGate (${qorText(spentTodayUqor)} already paid today, UTC)` };
   }
   return { ok: true };
 }
