@@ -118,6 +118,69 @@ The film scrolls the landing page, then runs the flow on production with a real 
 | Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
 
+## Architecture
+
+Three parties, and only one of them can say no for good: the chain. The owner signs limits once, the agent acts inside them, and QoreChain modules (not Regent's code) refuse anything outside. The detailed diagrams are in [The solution](#the-solution).
+
+```mermaid
+flowchart LR
+    subgraph OWNER["Owner"]
+        W["QoreX wallet or browser key<br/>secp256k1 + ML-DSA-87"]
+    end
+    subgraph AGENT["Regent agent (regent-watch, always on)"]
+        K["ML-KEM-1024 key<br/>opens sealed commands"]
+        P["Policy checks<br/>soft limits, injection check"]
+        L["Signed decision log<br/>ML-DSA-87, hash-chained"]
+    end
+    N["NEAR AI Cloud<br/>GLM-5.3 Flash in a TEE<br/>signed receipts"]
+    subgraph CHAIN["QoreChain Diana testnet"]
+        A["x/authz grants<br/>payees, cap, expiry"]
+        R["x/pqc registry<br/>ML-DSA-87 and ML-KEM-1024 keys"]
+        G["MandateGate / MandateGateV2<br/>pqcVerify 0x0A01, pqcKeyStatus 0x0A02"]
+        D["DecisionLog<br/>commitment before acting"]
+        S["Smart-account spending rule"]
+    end
+    W -->|"MsgGrant, hybrid-signed"| A
+    W -->|"policy signed with ML-DSA-87"| G
+    W -->|"command signed and sealed"| K
+    K --> P
+    P -->|"ask / obey, opt-in"| N
+    N -->|"proposal + TEE signature"| P
+    P --> L
+    L -->|"anchor, scoped EVM window"| D
+    P -->|"MsgExec, hybrid-signed"| A
+    P -.->|"reads limits"| G
+    G -.->|"current key"| R
+    P -->|"linked key"| S
+```
+
+### One sealed command, end to end
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as Owner (QoreX)
+    participant R as Regent agent
+    participant N as NEAR AI TEE (opt-in)
+    participant D as DecisionLog (EVM)
+    participant Q as QoreChain x/authz
+    O->>R: command signed (secp256k1 + ML-DSA-87), sealed to the agent's ML-KEM-1024 key
+    R->>R: open in memory, check the signature against the owner's key on x/pqc
+    opt ask or obey
+        R->>N: prompt, encrypted to the model's attested key
+        N-->>R: proposal + TEE signature (verifyResponse)
+    end
+    R->>R: Regent's checks and the MandateGate limits (skipped for obey)
+    R->>D: anchor a keyed commitment (no anchor, no action)
+    R->>Q: MsgExec, memo = decision hash
+    alt inside the grant
+        Q-->>R: code 0, paid
+    else payee not listed, over the cap, or no grant
+        Q-->>R: refused: code 4, 5 or 2
+    end
+    R-->>O: reply signed with the agent's hybrid key, sealed back
+```
+
 ## Contents
 
 - [Live right now](#live-right-now)
