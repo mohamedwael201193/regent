@@ -169,4 +169,14 @@ contract MandateGateV2EdgeTest is Test {
         emit Rebound(owner, keccak256(pkA), keccak256(pkB));
         gate.rebind(owner, pkB, s);
     }
+
+    /// A verify precompile that answers with no data is an error, never a silent "valid".
+    function test_shortVerifyAnswerReverts() public {
+        verifier.setReturnShort(true);
+        bytes memory s = _bindSig(pkA);
+        vm.expectRevert(MandateGateV2.PrecompileCallFailed.selector);
+        gate.bind(owner, pkA, s);
+        (bytes32 h,,,,,,) = gate.mandateOf(owner);
+        assertEq(h, bytes32(0));
+    }
 }
