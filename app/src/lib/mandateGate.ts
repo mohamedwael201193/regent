@@ -50,3 +50,31 @@ export function keccakB64(b64: string): string {
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return Array.from(keccak_256(u), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** An owner's full mandate in MandateGate, and whether its binding is to the key x/pqc holds now. */
+export interface OwnerGate {
+  bound: boolean;
+  keyMatchesChain: boolean;
+  nonce: number;
+  perTxUqor: bigint;
+  dailyUqor: bigint;
+  payeesEvm: string[];
+}
+
+/** Pure: decode mandateOf's return data (hex without 0x). */
+export function decodeMandate(ret: string): Omit<OwnerGate, 'keyMatchesChain' | 'bound'> & { pkHash: string } {
+  const w = (i: number) => ret.slice(i * 64, i * 64 + 64);
+  const off = Number(BigInt('0x' + (w(6) || '0'))) / 32;
+  const n = Number(BigInt('0x' + (w(off) || '0')));
+  const payeesEvm = Array.from({ length: n }, (_, i) => '0x' + w(off + 1 + i).slice(24));
+  return { pkHash: w(0), nonce: Number(BigInt('0x' + (w(1) || '0'))), perTxUqor: BigInt('0x' + (w(2) || '0')), dailyUqor: BigInt('0x' + (w(3) || '0')), payeesEvm };
+}
+
+/** Read an owner's mandate. Throws if the gate or the key cannot be read (callers fail closed). */
+export async function readOwnerGate(ownerEvm: string, pqPublicKeyB64: string | null): Promise<OwnerGate> {
+  const ret = String(await rpc('eth_call', [{ to: MANDATE_GATE, data: '0x3304fb83' + ownerEvm.slice(2).toLowerCase().padStart(64, '0') }, 'latest'])).slice(2);
+  if (!ret) throw new Error('MandateGate returned nothing');
+  const d = decodeMandate(ret);
+  const bound = !/^0+$/.test(d.pkHash);
+  return { bound, keyMatchesChain: bound && !!pqPublicKeyB64 && keccakB64(pqPublicKeyB64) === d.pkHash, nonce: d.nonce, perTxUqor: d.perTxUqor, dailyUqor: d.dailyUqor, payeesEvm: d.payeesEvm };
+}
