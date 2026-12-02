@@ -6,7 +6,8 @@
 //
 // Models: both defaults are "Confidential TEE" models that NEAR AI runs on its own
 // GPU fleet (https://docs.near.ai/cloud/models). z-ai/glm-5.3-flash is the cheapest
-// text model of that tier on /v1/models (USD 0.08 in / 0.50 out per million tokens);
+// text model of that tier per ask on /v1/models (USD 0.08 in / 0.50 out per million
+// tokens; about USD 0.000047 for a 215-in / 60-out ask);
 // Qwen/Qwen3.6-35B-A3B-FP8 (0.17 / 1.10) is the fallback.
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
