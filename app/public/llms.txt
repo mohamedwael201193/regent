@@ -1,10 +1,18 @@
 # Regent
 
-> An always-on AI agent with its own post-quantum (ML-DSA-87 + secp256k1) key on QoreChain testnet (qorechain-diana). Owners give it a mandate as native x/authz grants; the chain enforces every limit and refuses everything else. QoreChain "Build Before Q-Day", Post-Quantum AI Agents track. Testnet only. MIT.
+> An always-on AI agent with its own post-quantum (ML-DSA-87 + secp256k1) key on QoreChain testnet (qorechain-diana). Agents propose; owners hold signing and limits (native x/authz grants, signed in the QoreX wallet or a browser key); the chain enforces every limit and refuses everything else. Owner commands are signed with ML-DSA-87 and sealed with ML-KEM-1024 to the agent's key on chain. QoreChain "Build Before Q-Day", Post-Quantum AI Agents track. Testnet only. MIT.
 
 ## Try it
-- [Owner console](https://regent-app-six.vercel.app/owner): create a browser key, get 1 test QOR, register the ML-DSA-87 key, grant the mandate, send signed commands to the agent, revoke.
+- [Owner console](https://regent-app-six.vercel.app/owner): connect QoreX (testnet) or create a browser key, get 1 test QOR, grant the mandate, send sealed signed commands to the agent, revoke.
 - Commands (signed QoreSign messages): `pay <n> QOR to <qor1…> [for <note>]`, `bill <n> QOR to <qor1…> every <m> min x <k>`, `prove <qor1…>`, `stop`, `status`. Free text is never acted on.
+
+## Sealed commands (what the agent sees)
+- Construction: KEM-only ML-KEM-1024 (no X25519). Content key K encrypts the command (AES-256-GCM); per recipient, wrapKey = HKDF-SHA256(ss, salt=SHA-256(kemCt), info="regent-seal-v1|<role>|"+aad), aad binds thread, seq, from, to. The owner's ML-DSA-87 signature covers the envelope hash: authorship, not confidentiality.
+- Agent ML-KEM-1024 key: GET https://regent-watch.onrender.com/kem or https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2 (tx 52032E20FAB55473849EA419A8D2A9800AA83D06399392C49DD4CBFFA78DB02C).
+- Plaintext exists in the owner's browser and in the agent process memory while it acts. Network, logs and the stored thread hold ciphertext only; the public decision log holds payee, amount and the commitment, never the note.
+- Before acting on a sealed command the agent anchors, in DecisionLog, the hash of a signed decision carrying the commitment (envelope SHA-256 and HMAC-SHA256(K, command)). No anchor, no action. Example: anchor 0x0f583306d7cee813a5277a97ac2ef4ebff6046c06b7f6af96de08c2ad5f92ac2 (block 11116611), payment 2BA9719A6FFB7EEA82E503E5C2408C0F91C17EEA730605C077EB5CF9EA7E1D1E (block 11116612).
+- A jailbroken or compromised agent still cannot pay an unlisted payee, exceed the grant's remaining cap, or act after expiry or revoke: the chain enforces those. It can misuse what the grant allows (e.g. a fake invoice to a listed payee at a normal amount), bounded by cap, payee list and expiry.
+- The owner's command signature is verified off chain by the agent against the owner's on-chain ML-DSA-87 key; the chain verifies every transaction's hybrid signature and enforces the grants.
 
 ## Live endpoints
 - [App health](https://regent-app-six.vercel.app/api/health)
