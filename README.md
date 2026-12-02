@@ -430,7 +430,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 | Language model (opt-in, `ask` and `obey`) | NEAR AI Cloud, OpenAI-compatible: `google/gemini-2.5-flash`, fallback `deepseek/deepseek-v3.2` |
 | SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/mcp` 0.1.1, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
 | Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
-| Core | TypeScript, Node 20, hash-chained log, canonical JSON, deterministic signing |
+| Core | TypeScript, Node 22, hash-chained log, canonical JSON, deterministic signing |
 | App | React 18, Vite, React Router, TanStack Query, Framer Motion, Lenis |
 | Backend | Keyless read-only Node service on Render |
 | Agent daemon (identity 3) | `regent watch --rules` on a separate Render service with one disk. It holds only the agent keystore and passphrase, never the owner key. It serves the signed log read-only |
@@ -451,7 +451,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 
 ## Run it
 
-Requirements: Node 20.
+Requirements: Node 22 (see .nvmrc).
 
 ```bash
 git clone <this repository>

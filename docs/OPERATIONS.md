@@ -70,7 +70,7 @@ reports 503 — that is the signal, not a bug.
 ## Always-on host (5.2)
 
 A machine DEVMO owns (mini-PC, home server, personal VPS — not a shared
-hosted function). Node 20+, clone to `/opt/regent` (Linux) or `C:\regent`
+hosted function). Node 22+, clone to `/opt/regent` (Linux) or `C:\regent`
 (Windows), `npm ci && npm run build`. Create the agent keystore on this
 host (or copy the encrypted file); the passphrase lives in a protected env
 file — Linux `/etc/regent/agent.env` (mode 0600, root-owned), Windows user
