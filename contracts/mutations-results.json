@@ -1,0 +1,333 @@
+{
+ "ranAt": "2026-12-02T14:09:30.791Z",
+ "killed": 26,
+ "survived": 0,
+ "notCounted": 1,
+ "results": [
+  {
+   "id": "G00",
+   "file": "contracts/MandateGate.sol",
+   "what": "accept-all verifier",
+   "status": "killed",
+   "failedTests": 24,
+   "killedBy": [
+    "test_bindOnceAndNeedsPossession",
+    "test_signatureForOtherLimitsIsRefused",
+    "test_bindProofForOneOwnerCannotBindAnother",
+    "test_policySignedForOneOwnerCannotChangeAnother",
+    "test_signatureForOnePayeeListCannotInstallAnother"
+   ]
+  },
+  {
+   "id": "G01",
+   "file": "contracts/MandateGate.sol",
+   "what": "bind: AlreadyBound check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_bindOnceAndNeedsPossession",
+    "test_bindOnceAndNeedsPossession"
+   ]
+  },
+  {
+   "id": "G02",
+   "file": "contracts/MandateGate.sol",
+   "what": "bind: signature result ignored",
+   "status": "killed",
+   "failedTests": 18,
+   "killedBy": [
+    "test_bindProofForOneOwnerCannotBindAnother",
+    "test_revertingVerifierMeansRefused",
+    "test_wrongKeyLengthIsRefusedBeforeTheVerifier",
+    "test_wrongSignatureLengthIsRefusedBeforeTheVerifier",
+    "test_bindOnceAndNeedsPossession"
+   ]
+  },
+  {
+   "id": "G03",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: NotBound check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_unboundOwnerIsRefused",
+    "test_unboundOwnerIsRefused"
+   ]
+  },
+  {
+   "id": "G04",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: WrongKey check removed",
+   "status": "killed",
+   "failedTests": 9,
+   "killedBy": [
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_nothingAboveTheSignedCap",
+    "test_otherPqKeyIsRefused"
+   ]
+  },
+  {
+   "id": "G05",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: payee cap removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_tooManyPayees",
+    "test_tooManyPayees"
+   ]
+  },
+  {
+   "id": "G06",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: signature result ignored",
+   "status": "killed",
+   "failedTests": 18,
+   "killedBy": [
+    "test_ownerAsSenderWithClassicalSignatureIsRefused",
+    "test_signatureForOtherLimitsIsRefused",
+    "test_policySignedForOneOwnerCannotChangeAnother",
+    "test_signatureForOnePayeeListCannotInstallAnother",
+    "invariant_mandateEqualsLastOwnerSignedChange"
+   ]
+  },
+  {
+   "id": "G07",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: nonce check removed (replay)",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_replayIsRefused",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_nothingAboveTheSignedCap"
+   ]
+  },
+  {
+   "id": "G08",
+   "file": "contracts/MandateGate.sol",
+   "what": "setPolicy: nonce off by one",
+   "status": "killed",
+   "failedTests": 12,
+   "killedBy": [
+    "test_bindThenPqSignedPolicyIsAccepted",
+    "test_replayIsRefused",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_mandateEqualsLastOwnerSignedChange"
+   ]
+  },
+  {
+   "id": "G09",
+   "file": "contracts/MandateGate.sol",
+   "what": "policy digest drops the payee list",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_signatureForOnePayeeListCannotInstallAnother",
+    "test_signatureForOnePayeeListCannotInstallAnother"
+   ]
+  },
+  {
+   "id": "G10",
+   "file": "contracts/MandateGate.sol",
+   "what": "policy digest drops the per-payment cap",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_signatureForOtherLimitsIsRefused",
+    "test_signatureForOtherLimitsIsRefused"
+   ]
+  },
+  {
+   "id": "G11",
+   "file": "contracts/MandateGate.sol",
+   "what": "policy digest drops the owner",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_policySignedForOneOwnerCannotChangeAnother",
+    "test_policySignedForOneOwnerCannotChangeAnother"
+   ]
+  },
+  {
+   "id": "G12",
+   "file": "contracts/MandateGate.sol",
+   "what": "bind digest drops the owner",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_bindProofForOneOwnerCannotBindAnother",
+    "test_bindProofForOneOwnerCannotBindAnother"
+   ]
+  },
+  {
+   "id": "G13",
+   "file": "contracts/MandateGate.sol",
+   "what": "verifier accepts any key length",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_wrongKeyLengthIsRefusedBeforeTheVerifier",
+    "test_wrongSignatureLengthIsRefusedBeforeTheVerifier",
+    "test_wrongKeyLengthIsRefusedBeforeTheVerifier",
+    "test_wrongSignatureLengthIsRefusedBeforeTheVerifier"
+   ]
+  },
+  {
+   "id": "G14",
+   "file": "contracts/MandateGate.sol",
+   "what": "precompile failure treated as success",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_revertingVerifierMeansRefused",
+    "test_revertingVerifierMeansRefused"
+   ]
+  },
+  {
+   "id": "G15",
+   "file": "contracts/MandateGate.sol",
+   "what": "allows: cap check inverted",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_bindThenPqSignedPolicyIsAccepted",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_nothingAboveTheSignedCap",
+    "invariant_nothingAboveTheSignedCap"
+   ]
+  },
+  {
+   "id": "G16",
+   "file": "contracts/MandateGate.sol",
+   "what": "allows: no policy yet still allows",
+   "status": "equivalent",
+   "failedTests": 0,
+   "killedBy": [],
+   "equivalent": "No reachable state has nonce 0 with a payee: before the first signed policy the list is empty and the cap is 0, so allows() is false either way."
+  },
+  {
+   "id": "G17",
+   "file": "contracts/MandateGate.sol",
+   "what": "allows: any payee allowed",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_bindThenPqSignedPolicyIsAccepted",
+    "test_bindThenPqSignedPolicyIsAccepted"
+   ]
+  },
+  {
+   "id": "G18",
+   "file": "contracts/MandateGate.sol",
+   "what": "old payees kept on change",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_mandateEqualsLastOwnerSignedChange",
+    "invariant_mandateEqualsLastOwnerSignedChange"
+   ]
+  },
+  {
+   "id": "G19",
+   "file": "contracts/MandateGate.sol",
+   "what": "signed-bytes prefix changed",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_signedBytesAreTheQoreSignText",
+    "test_signedBytesAreTheQoreSignText"
+   ]
+  },
+  {
+   "id": "G20",
+   "file": "contracts/MandateGate.sol",
+   "what": "hex encoding of the digest wrong nibble",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_signedBytesAreTheQoreSignText",
+    "test_signedBytesAreTheQoreSignText"
+   ]
+  },
+  {
+   "id": "D01",
+   "file": "contracts/DecisionLog.sol",
+   "what": "empty hash accepted",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_empty_hash_reverts",
+    "test_empty_hash_reverts"
+   ]
+  },
+  {
+   "id": "D02",
+   "file": "contracts/DecisionLog.sol",
+   "what": "sequence check removed",
+   "status": "killed",
+   "failedTests": 9,
+   "killedBy": [
+    "test_wrong_seq_reverts",
+    "test_wrong_seq_reverts"
+   ]
+  },
+  {
+   "id": "D03",
+   "file": "contracts/DecisionLog.sol",
+   "what": "prev-hash chain check removed",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_wrong_prev_reverts",
+    "test_wrong_prev_reverts"
+   ]
+  },
+  {
+   "id": "D04",
+   "file": "contracts/DecisionLog.sol",
+   "what": "head not advanced",
+   "status": "killed",
+   "failedTests": 15,
+   "killedBy": [
+    "test_agents_are_independent",
+    "test_chain_appends",
+    "test_wrong_prev_reverts",
+    "test_agents_are_independent",
+    "test_chain_appends"
+   ]
+  },
+  {
+   "id": "D05",
+   "file": "contracts/DecisionLog.sol",
+   "what": "count not advanced",
+   "status": "killed",
+   "failedTests": 12,
+   "killedBy": [
+    "test_chain_appends",
+    "test_wrong_prev_reverts",
+    "test_chain_appends",
+    "test_wrong_prev_reverts"
+   ]
+  },
+  {
+   "id": "D06",
+   "file": "contracts/DecisionLog.sol",
+   "what": "hash not stored at its sequence",
+   "status": "killed",
+   "failedTests": 9,
+   "killedBy": [
+    "test_chain_appends",
+    "test_chain_appends"
+   ]
+  }
+ ]
+}
