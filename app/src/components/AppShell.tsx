@@ -132,7 +132,7 @@ export function AppShell() {
             <SealMark size={24} />
             <strong style={{ fontSize: 17 }}>Regent</strong>
           </Link>
-          <span className="rg-mono" style={{ fontSize: 11, color: '#4b5563' }}>
+          <span className="rg-mono" style={{ fontSize: 14, color: '#4b5563' }}>
             Diana testnet
           </span>
         </header>
@@ -210,7 +210,7 @@ export function AppShell() {
             {collapsed ? '»' : '« Collapse'}
           </button>
           {!collapsed && (
-            <p className="rg-mono" style={{ fontSize: 11, color: '#4b5563', margin: '12px 8px 0', lineHeight: 1.6 }}>
+            <p className="rg-mono" style={{ fontSize: 14, color: '#4b5563', margin: '12px 8px 0', lineHeight: 1.6 }}>
               Diana testnet
               <br />
               chain qorechain-diana

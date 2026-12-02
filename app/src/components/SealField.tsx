@@ -430,7 +430,7 @@ export function SealField({ className }: { className?: string }) {
             top: Math.max(tip.y - 12, 8),
             background: '#0B0F14',
             color: '#F6F4EF',
-            fontSize: 12,
+            fontSize: 14,
             padding: '4px 8px',
             borderRadius: 6,
             pointerEvents: 'none',

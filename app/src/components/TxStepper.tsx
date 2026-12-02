@@ -9,7 +9,7 @@ export function TxStepper({ p }: { p: TxProgress }) {
     {
       title: p.signer === 'qorex' ? 'Approve in QoreX' : 'Sign in this browser',
       done: at > 0 || (p.phase === 'failed' && !!p.hash),
-      text: p.phase === 'signing' ? (p.signer === 'qorex' ? 'Waiting for your approval in the QoreX window…' : 'Signing with your key (secp256k1 + ML-DSA-87)…') : failedAtSign ? 'Not signed.' : 'Signed.',
+      text: p.phase === 'signing' ? (p.signer === 'qorex' ? 'Waiting for your approval in the QoreX window. If QoreX asks, tap again to approve.' : 'Signing with your key (secp256k1 + ML-DSA-87)…') : failedAtSign ? 'Not signed.' : 'Signed.',
     },
     {
       title: 'Sent to QoreChain',

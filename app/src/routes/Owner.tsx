@@ -612,6 +612,7 @@ export function Owner() {
         { key: 'May claim', value: 'your staking rewards' },
         { key: 'May vote', value: 'in governance as you' },
         { key: 'Until', value: '17 Dec 2026, 00:00 UTC' },
+        ...(qorexAddr ? [{ key: 'In QoreX', value: 'QoreX marks authz grants as risky. Press Approve, then press “Tap again to approve” once more.', highlight: true }] : []),
         { key: 'Memo', value: buildPolicyMemo(policyHashValue).slice(0, 30) + '…' },
       ],
       raw: JSON.stringify(
@@ -770,7 +771,7 @@ export function Owner() {
           <div className="rg-card rg-card--ok" style={{ padding: 20, marginTop: 12 }} data-testid="qorex-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
-                <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 700, color: '#5b3df5' }}>QoreX connected</p>
+                <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#5b3df5' }}>QoreX connected</p>
                 <p className="rg-mono" style={{ margin: 0, overflowWrap: 'anywhere', fontSize: 14 }}>{qorexAddr}</p>
                 <p style={{ margin: '8px 0 0', fontSize: 14 }}>
                   <Tag kind="LIVE" title="Read from /qorechain/pqc/v1/account" />{' '}
@@ -779,7 +780,7 @@ export function Owner() {
                   </span>
                 </p>
                 {pqRegistered === false && (
-                  <p style={{ margin: '6px 0 0', fontSize: 13, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
+                  <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>QoreX registers your ML-DSA-87 key with your first transaction from it.</p>
                 )}
               </div>
               <div>
@@ -803,7 +804,7 @@ export function Owner() {
             <p style={{ margin: '0 0 6px' }}>
               Key stored in this browser{meta ? ` for ${meta.address.slice(0, 12)}…${meta.address.slice(-6)}` : ''}.
             </p>
-            <p style={{ margin: '0 0 14px', color: '#4b5563', fontSize: 14 }}>Unlocked for 15 minutes, then wiped from memory.</p>
+            <p style={{ margin: '0 0 14px', color: '#3d434c', fontSize: 14 }}>Locked. Enter your passphrase to unlock it; it stays in memory for 15 minutes, then it is wiped.</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <input
                 className="rg-input"
@@ -903,7 +904,8 @@ export function Owner() {
           <div className="rg-card" style={{ padding: 20, marginTop: 12 }}>
             <h3 style={{ margin: '0 0 8px' }}>Restore from 24 words</h3>
             <p style={{ color: '#3d434c', margin: '0 0 12px' }}>
-              The same 24 words the CLI owner uses. Restoring here controls the same account.
+              Derives the account the way the Regent CLI and the QoreChain SDK do. A wallet such as QoreX can derive a
+              different address from the same 24 words, so check the address shown here before you fund it.
             </p>
             <textarea
               className="rg-input rg-input--mono"
@@ -1011,9 +1013,9 @@ export function Owner() {
           ) : (
             <>
               <Tag kind="RECORDED" title="Recorded grants from the 29 Nov 2026 snapshot, re-checked against the chain" />{' '}
-              {isOtherOwner
+              <span style={{ marginLeft: 4 }}>{isOtherOwner
                 ? 'Example only: these are the recorded demo owner\u2019s grants, not yours. Your key has none until you sign "Let Regent act".'
-                : '4 of 4 powers on chain — signed with the identity 3 owner key (created and run by the team on the testnet, not by a person), in one hybrid transaction on 30 Nov 2026, expiring 17 Dec 2026.'}
+                : '4 of 4 powers on chain — signed with the identity 3 owner key (created and run by the team on the testnet, not by a person), in one hybrid transaction on 30 Nov 2026, expiring 17 Dec 2026.'}</span>
             </>
           )}
         </p>

@@ -82,15 +82,15 @@ export function MechanismFlow() {
           <div key={s.title} style={{ display: 'contents' }}>
             <div style={{ flex: '1 1 0', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span className="rg-mono" style={{ color: '#5B3DF5', fontWeight: 700, fontSize: 13 }}>
+                <span className="rg-mono" style={{ color: '#5B3DF5', fontWeight: 700, fontSize: 14 }}>
                   {s.n}
                 </span>
                 <strong style={{ fontSize: 15 }}>{s.title}</strong>
               </div>
-              <div className="rg-mono" style={{ fontSize: 12, color: '#0B0F14', marginTop: 6, overflowWrap: 'anywhere' }}>
+              <div className="rg-mono" style={{ fontSize: 14, color: '#0B0F14', marginTop: 6, overflowWrap: 'anywhere' }}>
                 {s.value}
               </div>
-              <p style={{ fontSize: 13, lineHeight: 1.5, color: '#3d434c', margin: '6px 0 0' }}>{s.note}</p>
+              <p style={{ fontSize: 14, lineHeight: 1.5, color: '#3d434c', margin: '6px 0 0' }}>{s.note}</p>
             </div>
             {i < STEPS.length - 1 && (
               <div className="rg-flow-conn-wrap" style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '0 4px' }}>
