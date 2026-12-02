@@ -53,7 +53,7 @@ grant expired 2026-11-29T04:53:34Z and is pruned), verified the same way.
 ## Known sync gap (not corrected here)
 
 `app/public/snapshot.json` is a byte-identical copy of the bundled snapshot
-and is owned by the app team — it still carries the old codes (4, 4, 0).
+and belongs to the app package — it still carries the old codes (4, 4, 0).
 The app owner should apply this same correction there so the two copies stay
 in sync. The live `/feed` reads the bundled copy corrected here.
 

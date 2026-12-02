@@ -152,7 +152,7 @@ async function buildFeed() {
     stats: snapshot.stats ?? {},
     claims,
     verifiedAt: new Date(now).toISOString(),
-    note: 'Claims are the recorded Round-3 probe proofs (28 Nov 2026, team-run). '
+    note: 'Claims are the recorded Round-3 probe proofs (28 Nov 2026, builder-run). '
       + 'verified=true means the tx exists on chain with the recorded result code right now; '
       + 'verified=null means the testnet REST endpoint did not answer, not that the claim failed.',
   };
@@ -257,7 +257,7 @@ const server = createServer(async (req, res) => {
       entries,
       count: entries.length,
       source: entries.length === 0
-        ? 'No live decision-log rows published yet. The log publisher (regent publish-log) has not published evidence/log/regent-log.jsonl; until it does this mirror is honestly empty. Team-run probe decisions are served by /feed.'
+        ? 'No live decision-log rows published yet. The log publisher (regent publish-log) has not published evidence/log/regent-log.jsonl; until it does this mirror is honestly empty. Builder-run probe decisions are served by /feed.'
         : 'Mirror of evidence/log/regent-log.jsonl as published by the log publisher.',
     });
     return;
