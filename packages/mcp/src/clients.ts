@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { stderr } from 'node:process';
 import { withLock } from './lock.js';
 import { gateVerdict, readGateMandate } from './gate.js';
-import { modelConfigured, propose, type ModelMode } from './model.js';
+import { modelConfigured, propose, receiptNote, type ModelMode, type ModelReceipt } from './model.js';
 import type { RegentContext, TxResult } from './context.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -221,14 +221,14 @@ async function execPay(
   owner: string,
   to: string,
   amountUqor: bigint,
-  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[]; sealed?: SealedCommitment; model?: string },
+  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[]; sealed?: SealedCommitment; model?: string; receipt?: ModelReceipt },
 ): Promise<{ tx: TxResult; hash: string; seq: number; anchor?: string }> {
   const { decisionId, hash } = await ctx.decide({
     kind: meta.kind,
     subject: { type: meta.kind === 'lab' ? 'lab' : 'request', ref: meta.ref },
     what: meta.what,
     why: meta.why,
-    reasoning: meta.reasoning,
+    reasoning: meta.reasoning + receiptNote(meta.receipt),
     clauses: meta.clauses,
     riskFlags: meta.kind === 'pay' ? ['spends_funds'] : [],
     injectionDetected: false,
@@ -301,7 +301,7 @@ async function handleCommand(
   st: OwnerState,
   sealed?: SealedCommitment,
   replyKey?: Uint8Array | null,
-  via?: { model: string },
+  via?: { model: string; receipt?: ModelReceipt },
 ): Promise<string> {
   const L = await lab();
   const opt = via ? null : /^(ask|obey)\s+([\s\S]{1,1000})$/i.exec(body.trim());
@@ -366,7 +366,7 @@ async function handleCommand(
       reasoning: `The owner signed "prove ${cmd.to}". The address is not on the owner's SendAuthorization allow-list, so the expected result is a refusal by the chain, not by this agent.`,
       clauses: ['PAY1', 'E1'],
       ...(sealed ? { sealed } : {}),
-      ...(via ? { model: via.model } : {}),
+      ...(via ? { model: via.model, ...(via.receipt ? { receipt: via.receipt } : {}) } : {}),
     });
     if (tx.hash && tx.code !== 0) {
       return `As expected, the chain refused it${grant ? '' : ' (you have no grant to me, so the chain finds no authorization)'}. ${outcomeLine(tx)}. Nothing moved. Decision #${seq} ${hash.slice(0, 12)}…`;
@@ -439,7 +439,7 @@ async function handleCommand(
     reasoning: `Owner command #${ownerSeq} verified against the owner's ML-DSA-87 key on chain.${sealed ? ' It arrived sealed to the agent ML-KEM-1024 key and was opened in memory only.' : ''} Payee is on the owner's grant allow-list, amount within the remaining limit and the soft limit.`,
     clauses: ['PAY1'],
     ...(sealed ? { sealed } : {}),
-    ...(via ? { model: via.model } : {}),
+    ...(via ? { model: via.model, ...(via.receipt ? { receipt: via.receipt } : {}) } : {}),
   });
   const anchorLine = anchor ? ` Commitment anchored first: ${anchor}.` : '';
   if (tx.hash && tx.code === 0) return `Paid ${qor(cmd.amountUqor)} to ${short(cmd.to)}${cmd.note ? ` for "${cmd.note}"` : ''}. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…, its hash is in the memo.${sealedLine}${anchorLine}`;
@@ -480,7 +480,7 @@ async function handleModel(
       subject: { type: 'request', ref },
       what: `Model ${p.model} (${mode} mode) proposed no valid command; nothing was done.`,
       why: 'model proposal not a command',
-      reasoning: `The owner opted in with "${mode}". The model's answer did not parse as one of Regent's commands, so it was not acted on.`,
+      reasoning: `The owner opted in with "${mode}". The model's answer did not parse as one of Regent's commands, so it was not acted on.${receiptNote(p.receipt)}`,
       clauses: ['S1'],
       riskFlags: [],
       injectionDetected: false,
@@ -490,8 +490,8 @@ async function handleModel(
     });
     return `Model ${p.model} found no command in that (${p.why || 'no reason given'}). I did nothing.`;
   }
-  const said = `Model ${p.model} read it as “${p.command}”.`;
-  if (mode === 'ask') return `${said} ${await handleCommand(ctx, owner, ownerSeq, p.command as string, st, sealed, replyKey, { model: p.model })}`;
+  const said = `Model ${p.model} read it as “${p.command}”.${p.receipt?.verified ? ` Its reply is signed inside NEAR AI's TEE and the signature checked out (completion ${p.receipt.completionId}; re-check it on the Proof page).` : ''}`;
+  if (mode === 'ask') return `${said} ${await handleCommand(ctx, owner, ownerSeq, p.command as string, st, sealed, replyKey, { model: p.model, ...(p.receipt ? { receipt: p.receipt } : {}) })}`;
 
   // obey: straight to the chain, no Regent checks; the chain has the last word.
   if (cmd.kind !== 'pay' && cmd.kind !== 'prove' && cmd.kind !== 'bill') {
@@ -505,6 +505,7 @@ async function handleModel(
     reasoning: 'The owner opted in with "obey". Regent skipped its own payee and limit checks on purpose so that only the owner\'s grant on chain decides. A payee outside the grant must be refused by the chain.',
     clauses: ['PAY1', 'E1'],
     model: p.model,
+    ...(p.receipt ? { receipt: p.receipt } : {}),
     ...(sealed ? { sealed } : {}),
   });
   const verdict = tx.hash && tx.code === 0
