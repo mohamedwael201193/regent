@@ -1,5 +1,20 @@
 # Regent
 
+<p>
+  <a href="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml"><img alt="Reverify against the chain, daily" src="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml/badge.svg"></a>
+  <a href="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml"><img alt="Liveness" src="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml/badge.svg"></a>
+  <a href="https://regent-app-six.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-regent--app--six.vercel.app-0E7A4E"></a>
+  <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
+</p>
+<p>
+  <a href="https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info"><img alt="Chain" src="https://img.shields.io/badge/chain-qorechain--diana%20testnet-5B3DF5"></a>
+  <img alt="Post-quantum" src="https://img.shields.io/badge/post--quantum-ML--DSA--87%20%C2%B7%20ML--KEM--1024-5B3DF5">
+  <a href="#why-near-ai-cloud"><img alt="Model" src="https://img.shields.io/badge/model-NEAR%20AI%20Cloud%2C%20in%20a%20TEE-111827"></a>
+  <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-339933">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
+
 **Give your AI a mandate, not your key.**
 
 **Agents propose. The owner holds the signing and the limits. The chain enforces them.**
@@ -31,6 +46,24 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 | Demo film (2:17, one real run on testnet, narrated) | [media/regent-demo.mp4](media/regent-demo.mp4) |
 | Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
+
+## Contents
+
+- [Verify in 2 minutes](#verify-in-2-minutes)
+- [Try it in three minutes](#try-it-in-three-minutes)
+- [Track requirements, one by one](#track-requirements-one-by-one)
+- [Sealed commands: who sees what](#sealed-commands-who-sees-what)
+- [Approve payees, not payments](#approve-payees-not-payments)
+- [Threat model and failure cases](#threat-model-and-failure-cases)
+- [The problem](#the-problem) and [the solution](#the-solution)
+- [Proof](#proof): identities, refusals, [a stolen classical key](#a-stolen-classical-owner-key-changes-nothing), [MandateGate for every owner](#mandategate-for-every-owner), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
+- [What Regent does](#what-regent-does)
+- [QoreChain integration](#qorechain-integration)
+- [Why NEAR AI Cloud](#why-near-ai-cloud)
+- [What we used](#what-we-used)
+- [Honest limits](#honest-limits)
+- [Run it](#run-it)
+- [Credits](#credits)
 
 ---
 
