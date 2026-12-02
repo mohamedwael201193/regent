@@ -368,7 +368,7 @@ export function Agent() {
           Live chain activity — the agent's own transactions, read from Diana on this visit. This is what the chain recorded, not the signed decision log above.
         </div>
         <div style={{ fontSize: 14, color: '#4b5563', marginBottom: 8 }}>
-          Read for agent <code className="rg-mono">qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2</code> — identity 3's testnet agent (the grantee of the identity 3 owner grants above), a team-run testnet key, not the owner address.
+          Read for agent <code className="rg-mono">qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2</code> — identity 3's testnet agent (the grantee of the identity 3 owner grants above). This is the agent's own key, not an owner address.
         </div>
         {chainTxs === undefined
           ? <div style={{ fontSize: 14, color: '#4b5563' }}>Reading the agent's transactions from Diana…</div>
