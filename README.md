@@ -363,6 +363,8 @@ A fresh owner (`qor1s7zxkw5tj6nmkdpe0gfv0jkt7z7apfly45dl0u`) on the hosted agent
 | `pay 0.05 QOR to Rent`, twice | paid | `F196459D9A2AC98E7E243EFA8C2DEA770271376E6E3AF0470B1E0A0A97279668`, `100E6A2C8992E0685E4988370F60503604885C2CD0A6C2ADD0ABC86473BB4A07` |
 | `pay 0.05 QOR to Rent`, a third time | **refused by Regent**: over the 0.12 QOR daily cap (0.1 QOR already paid today, UTC) | |
 
+The same card with the real QoreX wallet extension, on production at 390 and 1440 px (owner `qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06`): QoreX signed the bind (`0xface21820f62c7e95b7dc5f040689c6f81b30bc3e9011b3930bc02e90adaf909`) and limits of 0.05 QOR a payment and 0.1 QOR a day (`0x4f07b41ac4c328e19d775637473391b6f00f5f98d0a991c2f220794f6304bb26`). Regent then refused a sealed `pay 0.06 QOR` and paid 0.05 QOR (`62CFB00248C897634FF9E20B4F7B2FEC078BF934E6AECCF9B4286911B273668A` at 390, `858E46253F80754320CE8BCE78A74956D71ED7B9BCF9898D8E76E6A9D5DE6023` at 1440). A second policy, with a 0.15 QOR daily cap, went on chain from 1440 (`0x02376e58087a030a8ac73f5b9f14ecab2ba58c7a3dbb1c23a9ccef5de1c3b6cc`). Run file: `evidence/runs/2026-12-02-gate-qorex-prod.json`.
+
 Run file: `evidence/runs/2026-12-02-gate-every-owner.json`; the signed thread is public at `/api/watch/thread/qor1s7zx…l0u`. **What the chain does and does not enforce here:** payments go through Cosmos `x/authz`, which an EVM contract cannot veto, so MandateGate's limits are enforced by Regent before it signs, and the chain enforces the grant (payee list, total, expiry) on every payment. A policy change itself is enforced by the contract: only the owner's ML-DSA-87 key can make one.
 
 ### A language model in the loop, and the chain still decides
