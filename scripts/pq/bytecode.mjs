@@ -62,6 +62,40 @@ export async function compareLog({ evm = 'https://evm-testnet.qore.host', addres
   return { mode: 'none', match: false, onchainKeccak: hash(onchain) };
 }
 
+export const GATE_V2 = '0xE71c801586b3a95a4de9D3eF4B0663686d4017eB';
+export const PQC_KEY_STATUS = '0x0000000000000000000000000000000000000a02';
+const V2_ART = `${ROOT}contracts/out/MandateGateV2.sol/MandateGateV2.json`;
+const V2_RECORD = `${ROOT}contracts/MandateGateV2.deployed.json`;
+
+/** MandateGateV2 has two immutables (pqcVerify 0x0A01, pqcKeyStatus 0x0A02); each is filled by its AST id. */
+export async function compareGateV2({ evm = 'https://evm-testnet.qore.host', address = GATE_V2, keccak } = {}) {
+  const hash = (hex) => '0x' + String(keccak(Buffer.from(hex.replace(/^0x/, ''), 'hex'))).replace(/^0x/, '');
+  const onchain = await getCode(evm, address);
+  if (existsSync(V2_ART)) {
+    const a = JSON.parse(readFileSync(V2_ART, 'utf8'));
+    const ids = {};
+    const walk = (n) => { if (!n || typeof n !== 'object') return; if (n.nodeType === 'VariableDeclaration' && n.mutability === 'immutable') ids[n.name] = String(n.id); for (const v of Object.values(n)) walk(v); };
+    walk(a.ast);
+    const refs = a.deployedBytecode.immutableReferences ?? {};
+    if (!ids.pqcVerify || !ids.pqcKeyStatus) {
+      // forge leaves the AST out by default: AST ids follow declaration order, which the source fixes below.
+      const src = readFileSync(`${ROOT}contracts/MandateGateV2.sol`, 'utf8');
+      const order = ['pqcVerify', 'pqcKeyStatus'].sort((x, y) => src.search(new RegExp(`immutable ${x}\\b`)) - src.search(new RegExp(`immutable ${y}\\b`)));
+      const sorted = Object.keys(refs).sort((x, y) => Number(x) - Number(y));
+      if (sorted.length === 2) order.forEach((n, i) => { ids[n] = sorted[i]; });
+    }
+    let code = a.deployedBytecode.object;
+    code = fillImmutables(code, { v: refs[ids.pqcVerify] ?? [] }, PQC_VERIFY.slice(2).padStart(64, '0'));
+    code = fillImmutables(code, { k: refs[ids.pqcKeyStatus] ?? [] }, PQC_KEY_STATUS.slice(2).padStart(64, '0'));
+    return { mode: 'compiled', solc: a.metadata?.compiler?.version ?? null, match: code === onchain, onchainKeccak: hash(onchain), compiledKeccak: hash(code), bytes: (onchain.length - 2) / 2 };
+  }
+  if (existsSync(V2_RECORD)) {
+    const rec = JSON.parse(readFileSync(V2_RECORD, 'utf8'));
+    return { mode: 'recorded', solc: rec.solc, match: rec.runtimeKeccak === hash(onchain), onchainKeccak: hash(onchain), compiledKeccak: rec.runtimeKeccak, bytes: (onchain.length - 2) / 2 };
+  }
+  return { mode: 'none', match: false, onchainKeccak: hash(onchain) };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { keccak_256 } = await import('@noble/hashes/sha3.js');
   const r = await compareGate({ keccak: (b) => Buffer.from(keccak_256(b)).toString('hex') });
@@ -78,5 +112,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(LOG_RECORD, JSON.stringify({ address: DECISION_LOG, chainId: 9800, solc: l.solc, optimizerRuns: 200, constructor: {}, runtimeKeccak: l.compiledKeccak, bytes: l.bytes, how: 'forge build && node scripts/pq/bytecode.mjs' }, null, 1) + '\n');
     console.log('recorded', LOG_RECORD);
   }
-  process.exitCode = r.match && l.match ? 0 : 1;
+  const v2 = await compareGateV2({ keccak: (b) => Buffer.from(keccak_256(b)).toString('hex') });
+  console.log(JSON.stringify(v2));
+  if (process.argv.includes('--write')) {
+    if (v2.mode !== 'compiled' || !v2.match) throw new Error('Refusing to record MandateGateV2: build with forge first and make sure it matches.');
+    writeFileSync(V2_RECORD, JSON.stringify({ address: GATE_V2, chainId: 9800, solc: v2.solc, optimizerRuns: 200, constructor: { pqcVerify: PQC_VERIFY, pqcKeyStatus: PQC_KEY_STATUS }, runtimeKeccak: v2.compiledKeccak, bytes: v2.bytes, how: 'forge build && node scripts/pq/bytecode.mjs' }, null, 1) + '\n');
+    console.log('recorded', V2_RECORD);
+  }
+  process.exitCode = r.match && l.match && v2.match ? 0 : 1;
 }

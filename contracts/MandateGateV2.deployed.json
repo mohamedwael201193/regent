@@ -1,0 +1,13 @@
+{
+ "address": "0xE71c801586b3a95a4de9D3eF4B0663686d4017eB",
+ "chainId": 9800,
+ "solc": "0.8.24+commit.e11b9ed9",
+ "optimizerRuns": 200,
+ "constructor": {
+  "pqcVerify": "0x0000000000000000000000000000000000000a01",
+  "pqcKeyStatus": "0x0000000000000000000000000000000000000a02"
+ },
+ "runtimeKeccak": "0x0c7568138ceab5ec360f8c4653b5fac3629e45da58241f913f1aa2bcdbc3b26d",
+ "bytes": 5906,
+ "how": "forge build && node scripts/pq/bytecode.mjs"
+}
