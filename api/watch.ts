@@ -11,7 +11,7 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 /** The routes that may pass. Exported for tests. */
 export function allowedWatchRoute(method: string, path: string): boolean {
-  if (method === 'GET') return /^\/thread\/qor1[02-9ac-hj-np-z]{38,58}$/.test(path) || path === '/kem' || path === '/health' || path === '/clients';
+  if (method === 'GET') return /^\/thread\/qor1[02-9ac-hj-np-z]{38,58}$/.test(path) || path === '/kem' || path === '/health' || path === '/clients' || path === '/model-receipts';
   if (method === 'POST') return path === '/inbox' || path === '/drip';
   return false;
 }
