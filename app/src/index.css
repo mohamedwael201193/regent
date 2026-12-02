@@ -889,3 +889,22 @@ summary::-webkit-details-marker {
 @keyframes rg-spin { to { transform: rotate(360deg); } }
 @keyframes rg-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rg-guar__row, .rg-guar__mark { animation: none !important; } }
+
+/* Transaction stepper: signed → sent → confirmed */
+.rg-txs { border: 1px solid rgba(91, 61, 245, 0.25); border-radius: 16px; padding: 16px; background: #fbfaff; margin-top: 14px; animation: rg-msg-in 0.35s var(--rg-ease) both; }
+.rg-txs.is-confirmed { border-color: rgba(31, 157, 107, 0.45); background: #f3fbf7; }
+.rg-txs.is-refused, .rg-txs.is-failed { border-color: rgba(214, 69, 61, 0.45); background: #fdf3f2; }
+.rg-txs__label { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; color: var(--rg-regent); }
+.rg-txs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; }
+.rg-txs__step { display: flex; gap: 10px; align-items: flex-start; position: relative; }
+.rg-txs__dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: #ece9fb; color: #3d434c; transition: background-color 0.3s, color 0.3s, transform 0.3s var(--rg-ease); }
+.rg-txs__step.is-active .rg-txs__dot { background: var(--rg-regent); color: #fff; box-shadow: 0 0 0 0 rgba(91, 61, 245, 0.5); animation: rg-ring 1.4s ease-out infinite; }
+.rg-txs__step.is-done .rg-txs__dot { background: var(--rg-ok); color: #fff; animation: rg-pop 0.35s var(--rg-ease); }
+.rg-txs__step.is-bad .rg-txs__dot { background: var(--rg-refused); color: #fff; }
+.rg-txs__title { margin: 2px 0 2px; font-size: 16px; font-weight: 700; color: var(--rg-ink); line-height: 1.35; }
+.rg-txs__text { margin: 0; font-size: 14px; line-height: 1.5; color: #3d434c; overflow-wrap: anywhere; }
+.rg-txs__hash { margin: 12px 0 0; font-size: 14px; color: #3d434c; }
+.rg-txs__err { margin: 8px 0 0; font-size: 14px; color: #a92e26; overflow-wrap: anywhere; }
+@keyframes rg-ring { 0% { box-shadow: 0 0 0 0 rgba(91, 61, 245, 0.45); } 100% { box-shadow: 0 0 0 10px rgba(91, 61, 245, 0); } }
+@media (max-width: 640px) { .rg-txs__list { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rg-txs, .rg-txs__dot { animation: none !important; } }
