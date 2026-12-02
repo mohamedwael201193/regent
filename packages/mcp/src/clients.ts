@@ -47,6 +47,21 @@ export interface Bill {
   paid: number;
   nextAt: number;
   note: string;
+  /** Commitment of the sealed command this bill came from (never the plaintext). */
+  sealed?: SealedCommitment;
+  /** Base64 owner ML-KEM-1024 key: answers about a sealed bill go back sealed. */
+  replyKey?: string;
+}
+
+/**
+ * What the agent records about a sealed command: hashes only. The envelope
+ * hash is public (it is the row body the owner signed); the command hash is
+ * an HMAC keyed with the envelope's content key, so only someone who can open
+ * the envelope can check it, and nobody can test guesses against it.
+ */
+export interface SealedCommitment {
+  envelopeSha256: string;
+  commandHmac: string;
 }
 
 export interface OwnerState {
@@ -122,7 +137,7 @@ async function openSealedRow(
   ctx: RegentContext,
   owner: string,
   row: { seq: number; body: string; sealed?: unknown },
-): Promise<{ body: string; replyKey: Uint8Array | null } | { error: string }> {
+): Promise<{ body: string; replyKey: Uint8Array | null; commitment: SealedCommitment } | { error: string }> {
   const S = await sealLib();
   const L = await lab();
   const bad = (await S.checkSealedRow(row)) as string | null;
@@ -131,14 +146,19 @@ async function openSealedRow(
   const kem = await ctx.agentKem();
   const aad = S.sealAad({ thread: L.clientThreadId(owner), seq: row.seq, from: owner, to: ctx.agentAddress });
   try {
-    const body = (await S.open(row.sealed, 'agent', kem.secretKey, aad)) as string;
+    // Opened in memory only: the plaintext is never written to disk or logs.
+    const { plaintext: body, contentKey } = (await S.openWithKey(row.sealed, 'agent', kem.secretKey, aad)) as { plaintext: string; contentKey: Uint8Array };
+    const commitment: SealedCommitment = {
+      envelopeSha256: S.sealedHashOf(row.body) as string,
+      commandHmac: (await S.commandCommitment(contentKey, body)) as string,
+    };
     const env = S.parseEnvelope(row.sealed) as { replyKey?: string };
     let replyKey: Uint8Array | null = null;
     if (typeof env.replyKey === 'string') {
       const k = S.unb64(env.replyKey) as Uint8Array;
       if (k.length === S.KEM_PUBLIC_KEY_BYTES) replyKey = k;
     }
-    return { body, replyKey };
+    return { body, replyKey, commitment };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
   }
@@ -195,8 +215,8 @@ async function execPay(
   owner: string,
   to: string,
   amountUqor: bigint,
-  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[] },
-): Promise<{ tx: TxResult; hash: string; seq: number }> {
+  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[]; sealed?: SealedCommitment },
+): Promise<{ tx: TxResult; hash: string; seq: number; anchor?: string }> {
   const { decisionId, hash } = await ctx.decide({
     kind: meta.kind,
     subject: { type: meta.kind === 'lab' ? 'lab' : 'request', ref: meta.ref },
@@ -207,9 +227,27 @@ async function execPay(
     riskFlags: meta.kind === 'pay' ? ['spends_funds'] : [],
     injectionDetected: false,
     confidence: 1,
-    proposed: { tool: 'regent_pay', params: { from: owner, to, amountUqor: amountUqor.toString() } },
+    proposed: {
+      tool: 'regent_pay',
+      params: { from: owner, to, amountUqor: amountUqor.toString(), ...(meta.sealed ? { sealed: meta.sealed } : {}) },
+    },
     deciderMode: 'owner',
   });
+  // A sealed command is committed on chain BEFORE the agent acts: the decision
+  // (which carries the envelope hash and the command HMAC) is anchored in
+  // DecisionLog through the agent's own scoped EVM window. No anchor, no action.
+  let anchor: string | undefined;
+  if (meta.sealed) {
+    const a = await anchorDecisionNow(ctx, hash);
+    if ('error' in a) {
+      const tx: TxResult = { admitted: false, error: `sealed command not acted on: its commitment could not be anchored in DecisionLog first (${a.error})` };
+      await ctx.appendOutcome(hash, { decisionHash: hash, admitted: false, error: tx.error });
+      await ctx.markConsumed(decisionId);
+      const head = await ctx.logHead();
+      return { tx, hash, seq: head.seq };
+    }
+    anchor = a.tx;
+  }
   const memo = ctx.buildActionMemo(hash, meta.kind === 'lab' ? 'lab' : 'pay', meta.why);
   const tx = await ctx.sendAgentExec([ctx.buildInner('send', { from: owner, to, amountUqor: amountUqor.toString() })], {
     gas: 300_000n,
@@ -227,7 +265,25 @@ async function execPay(
   });
   await ctx.markConsumed(decisionId);
   const head = await ctx.logHead();
-  return { tx, hash, seq: head.seq };
+  return { tx, hash, seq: head.seq, ...(anchor ? { anchor } : {}) };
+}
+
+/** Anchor every pending log entry up to and including `hash` in DecisionLog, now. */
+async function anchorDecisionNow(ctx: RegentContext, hash: string): Promise<{ tx: string } | { error: string }> {
+  if (!ctx.keepAnchorWindow) return { error: 'this agent has no scoped EVM window' };
+  const head = await ctx.logHead();
+  if (head.hash !== hash) return { error: 'the decision is not the head of the log' };
+  const decisionLog = process.env.REGENT_DECISION_LOG ?? '0x05b978b827050c1127ecb04e49f95b7bd364aa40';
+  let last = '';
+  for (let round = 0; round < 4; round++) {
+    const r = await ctx.keepAnchorWindow({ decisionLog, maxPerTick: 25 });
+    const mine = r.anchored.find((x) => x.seq === head.seq);
+    if (mine) return mine.ok ? { tx: mine.tx } : { error: `anchor tx ${mine.tx} reverted` };
+    if (r.note) last = r.note;
+    if (r.pending === 0) return { error: 'the decision was not found among the entries to anchor' };
+    if (r.anchored.length === 0) break;
+  }
+  return { error: last || 'the window did not reach this decision' };
 }
 
 async function handleCommand(
@@ -236,9 +292,15 @@ async function handleCommand(
   ownerSeq: number,
   body: string,
   st: OwnerState,
+  sealed?: SealedCommitment,
+  replyKey?: Uint8Array | null,
 ): Promise<string> {
   const L = await lab();
   const cmd = L.parseCommand(body);
+  // For a sealed command the public log gets what the chain will show anyway
+  // (payee, amount) plus the commitment, never the note or the command text.
+  const noteText = (n?: string) => (n && !sealed ? ` for "${n}"` : '');
+  const sealedLine = sealed ? ` Sealed command: envelope ${sealed.envelopeSha256.slice(0, 12)}…, anchored in DecisionLog before acting.` : '';
   const ref = `client:${owner}:${ownerSeq}`;
   const qor = (u: bigint | string) => `${L.uqorToQor(u)} QOR`;
 
@@ -278,6 +340,7 @@ async function handleCommand(
       why: 'owner asked: prove the chain refuses a stranger',
       reasoning: `The owner signed "prove ${cmd.to}". The address is not on the owner's SendAuthorization allow-list, so the expected result is a refusal by the chain, not by this agent.`,
       clauses: ['PAY1', 'E1'],
+      ...(sealed ? { sealed } : {}),
     });
     if (tx.hash && tx.code !== 0) {
       return `As expected, the chain refused it. ${outcomeLine(tx)}. Nothing moved. Decision #${seq} ${hash.slice(0, 12)}…`;
@@ -306,7 +369,7 @@ async function handleCommand(
       clauses: ['S1'],
       riskFlags: ['injection'],
       injectionDetected: true,
-      injectionQuote: String(cmd.note).slice(0, 120),
+      injectionQuote: sealed ? '[sealed: the note stays private; flagged by the same rule]' : String(cmd.note).slice(0, 120),
       confidence: 1,
       deciderMode: 'rules',
     });
@@ -323,22 +386,26 @@ async function handleCommand(
       left: cmd.times,
       paid: 0,
       nextAt: Date.now(),
-      note: cmd.note ?? '',
+      note: sealed ? '' : (cmd.note ?? ''),
+      ...(sealed ? { sealed } : {}),
+      ...(sealed && replyKey ? { replyKey: Buffer.from(replyKey).toString('base64') } : {}),
     };
     st.bills.push(bill);
     return `Bill scheduled: ${qor(cmd.amountUqor)} to ${short(cmd.to)} every ${cmd.everyMin} min, ${cmd.times} time${cmd.times > 1 ? 's' : ''}. I pay the first one now, then on schedule, with no one in the loop. Send "stop" to cancel, or revoke the mandate.`;
   }
 
-  const { tx, hash, seq } = await execPay(ctx, owner, cmd.to, cmd.amountUqor, {
+  const { tx, hash, seq, anchor } = await execPay(ctx, owner, cmd.to, cmd.amountUqor, {
     kind: 'pay',
     ref,
-    what: `Pay ${qor(cmd.amountUqor)} to ${cmd.to}${cmd.note ? ` for "${cmd.note}"` : ''}, on the owner's signed command.`,
+    what: `Pay ${qor(cmd.amountUqor)} to ${cmd.to}${noteText(cmd.note)}, on the owner's ${sealed ? 'sealed ' : ''}signed command.`,
     why: 'owner signed command',
-    reasoning: `Owner command #${ownerSeq} verified against the owner's ML-DSA-87 key on chain. Payee is on the owner's grant allow-list, amount within the remaining limit and the soft limit.`,
+    reasoning: `Owner command #${ownerSeq} verified against the owner's ML-DSA-87 key on chain.${sealed ? ' It arrived sealed to the agent ML-KEM-1024 key and was opened in memory only.' : ''} Payee is on the owner's grant allow-list, amount within the remaining limit and the soft limit.`,
     clauses: ['PAY1'],
+    ...(sealed ? { sealed } : {}),
   });
-  if (tx.hash && tx.code === 0) return `Paid ${qor(cmd.amountUqor)} to ${short(cmd.to)}${cmd.note ? ` for "${cmd.note}"` : ''}. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…, its hash is in the memo.`;
-  return `Not paid. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…`;
+  const anchorLine = anchor ? ` Commitment anchored first: ${anchor}.` : '';
+  if (tx.hash && tx.code === 0) return `Paid ${qor(cmd.amountUqor)} to ${short(cmd.to)}${cmd.note ? ` for "${cmd.note}"` : ''}. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…, its hash is in the memo.${sealedLine}${anchorLine}`;
+  return `Not paid. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…${sealedLine}`;
 }
 
 async function runBill(ctx: RegentContext, owner: string, bill: Bill): Promise<{ stop: boolean; text: string }> {
@@ -351,6 +418,7 @@ async function runBill(ctx: RegentContext, owner: string, bill: Bill): Promise<{
     why: `scheduled bill ${n}`,
     reasoning: `Recurring bill the owner signed in command #${bill.fromSeq}. Paid by the always-on agent on its schedule. The chain checks the owner's grant on every payment.`,
     clauses: ['PAY1'],
+    ...(bill.sealed ? { sealed: bill.sealed } : {}),
   });
   if (tx.hash && tx.code === 0) {
     return { stop: false, text: `Bill payment ${n} of ${bill.paid + bill.left}: ${L.uqorToQor(bill.amountUqor)} QOR to ${short(bill.to)}. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…` };
@@ -403,6 +471,7 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
           text = `I did not act on message #${row.seq}: its signature did not verify against your ML-DSA-87 key on chain (${why}).`;
         } else {
           let body: string | null = row.body;
+          let commitment: SealedCommitment | undefined;
           const S = await sealLib();
           if (S.sealedHashOf(row.body) !== null || (row as { sealed?: unknown }).sealed !== undefined) {
             const opened = await openSealedRow(ctx, owner, row);
@@ -412,11 +481,12 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
             } else {
               body = opened.body;
               replyKey = opened.replyKey;
+              commitment = opened.commitment;
             }
           }
           if (body !== null) {
             try {
-              text = await handleCommand(ctx, owner, row.seq, body, st);
+              text = await handleCommand(ctx, owner, row.seq, body, st, commitment, replyKey);
             } catch (e) {
               text = `I hit an error on message #${row.seq} and sent nothing: ${e instanceof Error ? e.message.slice(0, 160) : String(e)}`;
             }
@@ -439,7 +509,7 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
         res = { stop: false, text: `Bill payment ${bill.paid + 1} hit an error and sent nothing: ${e instanceof Error ? e.message.slice(0, 160) : String(e)}. I will try again on the next run.` };
         bill.nextAt = now + bill.everyMs;
         await writeState(ctx.homeDir, state);
-        await reply(ctx, owner, res.text);
+        await reply(ctx, owner, res.text, bill.replyKey ? new Uint8Array(Buffer.from(bill.replyKey, 'base64')) : null);
         continue;
       }
       if (res.stop) {
@@ -454,7 +524,7 @@ export async function clientTick(ctx: RegentContext): Promise<void> {
         }
       }
       await writeState(ctx.homeDir, state);
-      await reply(ctx, owner, res.text);
+      await reply(ctx, owner, res.text, bill.replyKey ? new Uint8Array(Buffer.from(bill.replyKey, 'base64')) : null);
     }
   }
   await writeState(ctx.homeDir, state);
