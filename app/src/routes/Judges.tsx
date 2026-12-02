@@ -15,6 +15,19 @@ interface Recheck {
 // Measured on chain: 239,997 uqor in fees over 7 agent executions on 29 Nov 2026.
 const MEASURED_FEE_QOR = 0.034;
 
+/** The owner flow on production with the real QoreX wallet and sealed commands, 2 Dec 2026, 1440 px. */
+const QOREX_RUN: Array<{ step: string; hash: string; code: number; note?: string }> = [
+  { step: 'Let Regent act: four MsgGrant signed in QoreX 0.4.6 (shield: shielded, pqc_hybrid_verify: verified)', hash: 'FADFC6D233C5CC8AC5ABE5548D87920AD685A62D4E43031B5FEA4947FFF915A0', code: 0 },
+  {
+    step: 'Sealed command “pay 0.05 QOR … for rent”, signed in QoreX, sealed to the agent’s ML-KEM-1024 key: paid through MsgExec',
+    hash: '2BA9719A6FFB7EEA82E503E5C2408C0F91C17EEA730605C077EB5CF9EA7E1D1E',
+    code: 0,
+    note: 'One block earlier (11116611) the agent anchored the decision carrying the command’s commitment in DecisionLog: EVM tx 0x0f583306…2ac2. The payment is at block 11116612. No anchor, no action.',
+  },
+  { step: 'Sealed command “prove <stranger>”: the chain refuses the payee (allow-list)', hash: 'B33F63D9591240B6C1618571F28245ECCAA3AF3D0EE8AA8E61C86702827D7BA3', code: 4 },
+  { step: 'Panic: revoke all, signed in QoreX. The next sealed pay finds no grant and is not attempted', hash: '04A2A2BF62AC7C362AC8268DD2860C1A7579D24AC6AA543BB9E3B11255266C39', code: 0 },
+];
+
 /** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the agent's scoped EVM window and the linked-key lane. */
 const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string }> = [
   { step: 'A brand-new browser key gets 1 test QOR from the agent drip', hash: 'DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5', code: 0 },
@@ -103,36 +116,7 @@ export function Judges() {
     }
   };
 
-  const claims = data?.claims ?? [];
-  const stats = data?.stats;
-  const ids = data?.identity;
-
-  return (
-    <div>
-      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Proof</h1>
-      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
-        Everything below is checkable. Each Re-check button asks the chain's REST
-        endpoint for that transaction and compares its result code with the claim.
-      </p>
-
-      <section aria-label="Run it yourself" className="rg-card rg-card--regent" style={{ padding: 20, marginTop: 20 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>Run it yourself, about three minutes</h2>
-        <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8 }}>
-          <li>Open the <Link to="/owner">Owner console</Link> and create a key. It stays in your browser.</li>
-          <li>Press “Get 1 test QOR”, then “Register post-quantum key”.</li>
-          <li>Press “Let Regent act” and sign. The chain now holds your limits.</li>
-          <li>In “Talk to Regent”, send “pay”, “prove” and “bill”. Each answer is signed by the agent and links its tx.</li>
-          <li>Press “Panic: revoke all” and watch the next bill get refused by the chain.</li>
-        </ol>
-      </section>
-
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>One real run of that flow, 1 Dec 2026</h2>
-      <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
-        A fresh browser key, at phone width, on this site. The agent runs on its own server and signs every reply with its
-        hybrid key. The last two rows are the smart-account lane of the identity 3 owner.
-      </p>
-      <div style={{ display: 'grid', gap: 10 }}>
-        {LIVE_RUN.map((r, i) => {
+  const runRow = (r: { step: string; hash: string; code: number; note?: string }, i: number) => {
           const check = checks[r.hash];
           return (
             <article key={r.hash} className={`rg-card ${r.code !== 0 || r.note ? 'rg-card--refused' : 'rg-card--ok'}`} style={{ padding: 16 }}>
@@ -156,7 +140,76 @@ export function Judges() {
               )}
             </article>
           );
-        })}
+  };
+
+  const claims = data?.claims ?? [];
+  const stats = data?.stats;
+  const ids = data?.identity;
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Proof</h1>
+      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 680 }}>
+        Everything below is checkable. Each Re-check button asks the chain's REST
+        endpoint for that transaction and compares its result code with the claim.
+      </p>
+
+      <section aria-label="Run it yourself" className="rg-card rg-card--regent" style={{ padding: 20, marginTop: 20 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>Run it yourself, about three minutes</h2>
+        <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8 }}>
+          <li>Open the <Link to="/owner">Owner console</Link> and press “Connect QoreX” (testnet), or create a key that stays in your browser.</li>
+          <li>Press “Get 1 test QOR”. With a browser key, also press “Register post-quantum key”; QoreX registers its key with your first transaction.</li>
+          <li>Press “Let Regent act” and sign. The chain now holds your limits.</li>
+          <li>In “Talk to Regent”, send “pay”, “prove” and “bill”. They are sealed with ML-KEM-1024 and signed with ML-DSA-87. Each answer is signed by the agent, sealed back to you and links its tx.</li>
+          <li>Press “Panic: revoke all” and watch the next bill get refused by the chain.</li>
+        </ol>
+      </section>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Sealed commands with the QoreX wallet, 2 Dec 2026</h2>
+      <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
+        The real QoreX extension (0.4.6, testnet) on this site at 1440 px; the same flow at 390 px is in the repo
+        (evidence/runs/2026-12-02-qorex-sealed-prod.json). Agents propose; the owner holds signing and limits; the chain enforces them.
+      </p>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {QOREX_RUN.map((r, i) => runRow(r, i))}
+      </div>
+
+      <section aria-label="Who sees what" className="rg-card" style={{ padding: 20, marginTop: 16 }}>
+        <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>Who sees a sealed command</h3>
+        <ul style={{ margin: 0, paddingLeft: 22, lineHeight: 1.75 }}>
+          <li><b>Your browser:</b> the plaintext, and the agent’s answer, opened with your reply key.</li>
+          <li><b>Network, server logs, the stored thread:</b> ciphertext only. The signed row’s body is the envelope’s SHA-256.</li>
+          <li><b>The agent process:</b> the plaintext, in memory, while it acts. It writes the envelope, never the text; its decision log keeps payee, amount and the commitment, not your note.</li>
+          <li><b>The chain:</b> before the agent acts, DecisionLog anchors the hash of the signed decision that carries the commitment (envelope hash and an HMAC of the command keyed by the envelope’s content key); then the transfer.</li>
+          <li><b>A compromised agent host</b> can read commands in flight, and still cannot pay an unlisted payee, exceed the grant’s cap, or act after expiry or revoke: the chain checks those.</li>
+        </ul>
+        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.6 }}>
+          ML-KEM-1024 only, no X25519: the wrap key is HKDF-SHA256 of the shared secret, salted with the hash of the KEM ciphertext and bound to the thread, sequence and both addresses.
+          ML-DSA-87 proves who wrote a command, not secrecy. The agent checks your command signature off chain, against your ML-DSA-87 key on chain; the chain checks every transaction’s
+          hybrid signature and enforces the grants. Sizes: signature 4,627 bytes, sealed envelope about 6.7 KB. Agent key on chain: <TxLink hash="52032E20FAB55473849EA419A8D2A9800AA83D06399392C49DD4CBFFA78DB02C" />.
+        </p>
+      </section>
+
+      <section aria-label="Limits that survive" className="rg-card" style={{ padding: 20, marginTop: 12 }}>
+        <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>Approve payees, not payments</h3>
+        <p style={{ margin: 0, lineHeight: 1.65 }}>
+          Adding a payee takes your signature on a new grant; paying a listed payee is autonomous, inside the cap. There is no delay after adding a payee.
+          What still gets through: a fake invoice for a normal amount to a payee already listed. The loss is bounded by the grant’s remaining cap, to listed payees, until expiry or revoke.
+          Every command Regent does not act on gets the same reply; the reason goes only to its signed log.
+        </p>
+        <p style={{ margin: '10px 0 0', fontSize: 14, color: '#3d434c', lineHeight: 1.6 }}>
+          Measured: after a revoke at block 11116608 the agent’s next payment (block 11116611) was refused with code 2, “failed to get grant”. A scoped EVM window past its expiry is refused by the node at broadcast (“EVM authorisation window exhausted”).
+          The model never holds a key; Regent’s MCP server holds only the agent’s grantee key, bounded by the grants. Anchors and window calls are secp256k1 EVM transactions.
+        </p>
+      </section>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>One real run with a browser key, 1 Dec 2026</h2>
+      <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
+        A fresh browser key, at phone width, on this site. The agent runs on its own server and signs every reply with its
+        hybrid key. The last two rows are the smart-account lane of the identity 3 owner.
+      </p>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {LIVE_RUN.map((r, i) => runRow(r, i))}
       </div>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
