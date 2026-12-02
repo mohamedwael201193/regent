@@ -144,8 +144,8 @@ export function Owner() {
     { label: 'Key', detail: qorexAddr ? 'QoreX connected' : address ? 'in this browser' : 'QoreX or a browser key', done: !!address },
     { label: 'Test QOR', detail: ownBalance === null ? '—' : `${ownBalance.toFixed(2)} QOR`, done: (ownBalance ?? 0) > 0 },
     { label: 'Post-quantum key', detail: pqRegistered ? 'on chain' : 'register once', done: pqRegistered === true },
-    { label: 'Mandate', detail: hasSendGrant ? 'granted on chain' : 'Let Regent act', done: hasSendGrant },
-    { label: 'Talk to Regent', detail: answers > 0 ? `${answers} signed answer${answers === 1 ? '' : 's'}` : 'signed commands', done: answers > 0 },
+    { label: 'Mandate', detail: address && hasSendGrant ? 'granted on chain' : 'Let Regent act', done: !!address && hasSendGrant },
+    { label: 'Talk to Regent', detail: address && answers > 0 ? `${answers} signed answer${answers === 1 ? '' : 's'}` : 'signed commands', done: !!address && answers > 0 },
   ];
   const nowStep = journey.findIndex((j) => !j.done);
   const worst = useMemo(
