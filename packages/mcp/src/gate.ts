@@ -2,6 +2,8 @@
 // The payee list and per-payment cap there change only with the owner's ML-DSA-87
 // signature (checked in the contract by the pqcVerify precompile). A binding counts
 // only if its key hash equals keccak256 of the key x/pqc holds for the owner.
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { fromBech32 } from '@cosmjs/encoding';
 import { keccak256, decodeFunctionResult, encodeFunctionData, parseAbi, toHex } from 'viem';
 
@@ -21,12 +23,38 @@ export interface GateMandate {
 
 export const qorToHex = (q: string): string => toHex(fromBech32(q, 90).data).toLowerCase();
 
-/** Pure: may Regent pay `to` this amount for an owner with this gate mandate? */
-export function gateVerdict(m: GateMandate | null, to: string, amountUqor: bigint): { ok: true } | { ok: false; reason: string } {
+/** Pure: may Regent pay `to` this amount for an owner with this gate mandate, given what it already paid today (UTC)? */
+export function gateVerdict(m: GateMandate | null, to: string, amountUqor: bigint, spentTodayUqor = 0n): { ok: true } | { ok: false; reason: string } {
   if (!m || m.nonce === 0 || !m.keyMatchesChain) return { ok: true }; // no post-quantum mandate: the grant alone governs
   if (!m.payees.includes(qorToHex(to))) return { ok: false, reason: 'not on the payee list you signed with your ML-DSA-87 key in MandateGate' };
   if (amountUqor > m.perTxUqor) return { ok: false, reason: `above the ${m.perTxUqor} uqor per-payment cap you signed with your ML-DSA-87 key in MandateGate` };
+  if (m.dailyUqor > 0n && spentTodayUqor + amountUqor > m.dailyUqor) {
+    return { ok: false, reason: `over the ${m.dailyUqor} uqor daily cap you signed with your ML-DSA-87 key in MandateGate (${spentTodayUqor} uqor already paid today, UTC)` };
+  }
   return { ok: true };
+}
+
+// What Regent paid each owner today (UTC), for the gate's daily cap. Kept on the agent's disk.
+const spendFile = (home: string): string => join(home, 'gate-spend.json');
+const today = (): string => new Date().toISOString().slice(0, 10);
+type Ledger = Record<string, { day: string; uqor: string }>;
+function readLedger(home: string): Ledger {
+  try {
+    return existsSync(spendFile(home)) ? (JSON.parse(readFileSync(spendFile(home), 'utf8')) as Ledger) : {};
+  } catch {
+    return {};
+  }
+}
+export function spentToday(home: string, owner: string): bigint {
+  const e = readLedger(home)[owner];
+  return e && e.day === today() ? BigInt(e.uqor) : 0n;
+}
+export function addSpent(home: string, owner: string, uqor: bigint): void {
+  const l = readLedger(home);
+  const prev = l[owner] && l[owner].day === today() ? BigInt(l[owner].uqor) : 0n;
+  l[owner] = { day: today(), uqor: (prev + uqor).toString() };
+  mkdirSync(home, { recursive: true });
+  writeFileSync(spendFile(home), JSON.stringify(l, null, 1));
 }
 
 export async function readGateMandate(evmUrl: string, restUrl: string, owner: string): Promise<GateMandate | null> {
