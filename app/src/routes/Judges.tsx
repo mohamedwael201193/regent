@@ -198,6 +198,7 @@ export function Judges() {
           <li>Open the <Link to="/owner">Owner console</Link> and press “Connect QoreX” (testnet), or create a key that stays in your browser.</li>
           <li>Press “Get 1 test QOR”. With a browser key, also press “Register post-quantum key”; QoreX registers its key with your first transaction.</li>
           <li>Press “Let Regent act” and sign. The chain now holds your limits.</li>
+          <li>Optional: under “Post-quantum limits”, press “Bind key and sign limits”. Your ML-DSA-87 key signs payees and caps into MandateGate; Regent’s relayer only pays the gas.</li>
           <li>In “Talk to Regent”, send “pay”, “prove” and “bill”. They are sealed with ML-KEM-1024 and signed with ML-DSA-87. Each answer is signed by the agent, sealed back to you and links its tx.</li>
           <li>Press “Panic: revoke all” and watch the next bill get refused by the chain.</li>
         </ol>
@@ -209,9 +210,9 @@ export function Judges() {
           Three layers, each tested on Diana with a post-quantum-registered owner (<span className="rg-mono">{GATE_OWNER.slice(0, 12)}…</span>):
         </p>
         <ol style={{ margin: '0 0 12px', paddingLeft: 22, fontSize: 16, lineHeight: 1.7 }}>
-          <li><b>Cosmos lane.</b> A grant signed with secp256k1 only is refused at broadcast: code 20, “has a registered PQC key and must include the hybrid signature extension”. It never reaches a block, so it has no hash.</li>
+          <li><b>Cosmos lane.</b> A grant signed with secp256k1 only is refused at broadcast: code 20, “has a registered PQC key and must include the hybrid signature extension”. It never reaches a block. Reproduce it with <code className="rg-mono">scripts/pq/classical-only.mjs</code>.</li>
           <li><b>EVM lane.</b> With no window open, a secp256k1 EVM transaction is refused at broadcast: “no open EVM authorisation window; open one … signed with the account’s post-quantum key”.</li>
-          <li><b>Inside an open window,</b> MandateGate (<span className="rg-mono">{MANDATE_GATE.slice(0, 10)}…</span>) changes an owner’s payee list and caps only with that owner’s ML-DSA-87 signature, checked in the contract by the pqcVerify precompile. Regent reads it before every payment and refuses a payee or amount the owner did not sign.</li>
+          <li><b>Inside an open window,</b> MandateGate (<span className="rg-mono">{MANDATE_GATE.slice(0, 10)}…</span>) changes an owner’s payee list and caps only with that owner’s ML-DSA-87 signature, checked in the contract by the pqcVerify precompile. Regent reads it before every payment, refuses a payee, an amount or a day’s total the owner did not sign, and pays nothing if it cannot read the gate.</li>
         </ol>
         <div style={{ display: 'grid', gap: 8 }}>
           {GATE_TXS.map((t) => {
@@ -234,6 +235,13 @@ export function Judges() {
             );
           })}
         </div>
+        <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.6 }} data-testid="gate-every-owner">
+          Any owner can set this up from the Owner console. With a fresh owner on 2 Dec: bind <TxLink hash="0x584b6016cd136a3179f947917b12eb2e4c34a90f449b0e5af06520507785e2b9" />,
+          limits signed <TxLink hash="0x74926b91ddf17846a269b806129e4696137f968c7fbed13b36c3fb77925f6196" /> (Rent only, 0.05 QOR a payment, 0.12 QOR a day). The hosted agent
+          then refused a stranger the grant allowed, 0.06 QOR over the cap, and a third 0.05 QOR over the daily cap, and paid the two that fit
+          (<TxLink hash="F196459D9A2AC98E7E243EFA8C2DEA770271376E6E3AF0470B1E0A0A97279668" />, <TxLink hash="100E6A2C8992E0685E4988370F60503604885C2CD0A6C2ADD0ABC86473BB4A07" />).
+          Run: <code className="rg-mono">evidence/runs/2026-12-02-gate-every-owner.json</code>. Reproduce the attacks with <code className="rg-mono">scripts/pq/gate-attack.mjs</code>; check the deployed bytecode against the source with <code className="rg-mono">scripts/pq/bytecode.mjs</code>.
+        </p>
       </section>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Refused attempts: what was tried, what refused it</h2>
@@ -422,7 +430,7 @@ export function Judges() {
         <li>The owner grants it four native authz powers as written, capped and expiring. All four are on chain today, in one transaction signed with the identity 3 owner key on the testnet (30 Nov 2026), expiring 17 Dec 2026. Identity 2's grants and identity 1's single 0.1 QOR send-only grant stay below as history.</li>
         <li>Every decision is signed and hash-chained. The identity 3 owner's grant transaction carries the policy hash in its memo, so anyone can recompute it from the policy text and compare. Identity 1's grant carried no memo.</li>
         <li>A stolen key or an injected instruction is refused by the chain, on chain, with a hash.</li>
-        <li>No vault and no relayer hold funds. The one contract, MandateGate, holds nothing; it accepts a policy change only with the owner's ML-DSA-87 signature.</li>
+        <li>No vault holds funds, and the gate’s relayer holds only gas. The one contract, MandateGate, holds nothing; it accepts a policy change only with the owner's ML-DSA-87 signature.</li>
       </ol>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Checklist against the asks</h2>
