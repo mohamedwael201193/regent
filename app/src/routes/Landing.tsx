@@ -632,7 +632,7 @@ excerpt of ${claims.length} recorded claims`}
           <div>
             <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 20px' }}>Asked by sceptics</h2>
             {[
-              ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by revoting. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
+              ['What if the agent key is stolen?', 'The thief gets exactly the grants: at most the remaining payment budget to listed payees, staking into your own delegation, and votes you can override by voting again. Nothing can reach a stranger — the chain refuses it. Revoke takes one tap and works the next block.'],
               ['What if the model is prompt-injected?', 'Text inside a proposal, invoice or message is data, never an instruction. The agent flags it and logs it. Even a fooled model hits the same chain grants.'],
               ['Is this mainnet money?', 'No. Testnet only. Test QOR has no value. Every figure is labelled LIVE, RECORDED or ILLUSTRATION.'],
               ['Why no vault?', 'The chain already enforces the limits on every action and verifies the ML-DSA signature, so funds never sit in a contract. The one contract, MandateGate, holds no funds: it stores the owner\'s payee list and limits, and accepts a change only with the owner\'s ML-DSA-87 signature, checked on chain by the pqcVerify precompile. A stolen classical key cannot change it.'],
@@ -725,7 +725,7 @@ excerpt of ${claims.length} recorded claims`}
             <div>
               <strong style={{ color: '#0B0F14' }}>Regent</strong>
               <p style={{ lineHeight: 1.6 }}>An AI agent with its own post-quantum key, ruled by grants the chain enforces.</p>
-              <p style={{ lineHeight: 1.6 }}>© 2026 DEVMO · MIT licence · <a href="https://github.com/mohamedwael201193/regent" target="_blank" rel="noreferrer">Source</a></p>
+              <p style={{ lineHeight: 1.6 }}>© 2026 DEVMO · MIT License · <a href="https://github.com/mohamedwael201193/regent" target="_blank" rel="noreferrer">Source</a></p>
             </div>
             <div>
               <strong style={{ color: '#0B0F14' }}>App</strong>
