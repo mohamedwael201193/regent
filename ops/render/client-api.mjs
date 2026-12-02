@@ -155,6 +155,48 @@ export function createClientApi(home) {
   }
 
   let dripAcct = null;
+  /** Send uqor from the drip account (hybrid-signed: it is PQ-registered). */
+  async function dripSend(to, uqor, memo) {
+    const core = await import('@regent/core');
+    const { deriveUnifiedAccount } = await import('@qorechain/sdk');
+    dripAcct ??= await deriveUnifiedAccount(process.env.REGENT_DRIP_MNEMONIC, 0);
+    const chain = new core.Chain({ rest: REST, rpc: process.env.REGENT_RPC_URL ?? 'https://rpc-testnet.qore.host', evm: 'https://evm-testnet.qore.host' });
+    return core.sendTx(chain, dripAcct, [core.innerSend(dripAcct.cosmos, to, uqor)], { gas: 400_000n, memo });
+  }
+
+  // MandateGate for every owner: the owner signs with ML-DSA-87, this host relays (pays gas only).
+  let gateP = null;
+  const gate = () =>
+    (gateP ??= import('./gate-relay.mjs').then((m) => ({
+      m,
+      relay: m.createGateRelay({
+        home,
+        rest: REST,
+        dripMnemonic: process.env.REGENT_DRIP_MNEMONIC,
+        sendDrip: async (to, uqor, memo) => {
+          const { withLock } = await lockMod();
+          const r = await withLock(home, 'drip', () => dripSend(to, uqor, memo));
+          if (!r.hash || r.code !== 0) throw new Error(`relayer top-up failed (code ${r.code})`);
+          return r.hash;
+        },
+      }),
+    })));
+  async function postGate(req, res, step) {
+    let body;
+    try {
+      body = JSON.parse(await readBody(req));
+    } catch {
+      return send(res, 400, { ok: false, reason: 'BodyNotJson' });
+    }
+    const g = await gate();
+    const parsed = g.m.parseGateRequest(body);
+    if (parsed.error) return send(res, 400, { ok: false, reason: parsed.error });
+    if (!rateOk(`gate:${parsed.owner}`)) return send(res, 429, { ok: false, reason: 'TooManyMessages' });
+    const { withLock } = await lockMod();
+    const out = step === 'prepare' ? await g.relay.prepare(parsed) : await withLock(home, 'gate', () => g.relay.relay(parsed, body.sig));
+    return send(res, out.code, out.body);
+  }
+
   async function postDrip(req, res) {
     const mnemonic = process.env.REGENT_DRIP_MNEMONIC;
     if (!mnemonic) return send(res, 503, { ok: false, reason: 'DripNotConfigured' });
@@ -175,12 +217,7 @@ export function createClientApi(home) {
       const bal = await fetch(`${REST}/cosmos/bank/v1beta1/balances/${address}`).then((r) => r.json()).catch(() => null);
       const have = BigInt(bal?.balances?.find?.((b) => b.denom === 'uqor')?.amount ?? '0');
       if (have >= 300_000n) return { code: 409, body: { ok: false, reason: 'AccountAlreadyHasQor' } };
-      const core = await import('@regent/core');
-      const { deriveUnifiedAccount } = await import('@qorechain/sdk');
-      dripAcct ??= await deriveUnifiedAccount(mnemonic, 0);
-      const chain = new core.Chain({ rest: REST, rpc: process.env.REGENT_RPC_URL ?? 'https://rpc-testnet.qore.host', evm: 'https://evm-testnet.qore.host' });
-      const msg = core.innerSend(dripAcct.cosmos, address, DRIP_UQOR);
-      const r = await core.sendTx(chain, dripAcct, [msg], { gas: 400_000n, memo: 'regent: first fees for a new owner key (testnet)' });
+      const r = await dripSend(address, DRIP_UQOR, 'regent: first fees for a new owner key (testnet)');
       if (!r.hash || r.code !== 0) return { code: 502, body: { ok: false, reason: 'DripFailed', tx: r.hash ?? null, code: r.code ?? null, detail: String(r.error ?? r.rawLog ?? '').slice(0, 200) } };
       book.paid[address] = { tx: r.hash, at: new Date().toISOString(), uqor: DRIP_UQOR.toString() };
       writeFileSync(dripPath, `${JSON.stringify(book, null, 2)}\n`, { mode: 0o600 });
@@ -206,7 +243,7 @@ export function createClientApi(home) {
 
   /** Returns true when the request was handled here. */
   return async function handle(req, res, path) {
-    if (req.method === 'OPTIONS' && (path === '/inbox' || path === '/drip')) {
+    if (req.method === 'OPTIONS' && (path === '/inbox' || path === '/drip' || path === '/gate/prepare' || path === '/gate/relay')) {
       res.statusCode = 204;
       res.setHeader('access-control-allow-methods', 'POST, OPTIONS');
       res.setHeader('access-control-allow-headers', 'content-type');
@@ -217,6 +254,8 @@ export function createClientApi(home) {
     try {
       if (path === '/inbox' && req.method === 'POST') return await postInbox(req, res), true;
       if (path === '/drip' && req.method === 'POST') return await postDrip(req, res), true;
+      if (path === '/gate/prepare' && req.method === 'POST') return await postGate(req, res, 'prepare'), true;
+      if (path === '/gate/relay' && req.method === 'POST') return await postGate(req, res, 'relay'), true;
       if (path === '/clients' && req.method === 'GET') return getClients(res), true;
       if (path === '/model-receipts' && req.method === 'GET') return getModelReceipts(res), true;
       if (path === '/kem' && req.method === 'GET') return await getKem(res), true;
