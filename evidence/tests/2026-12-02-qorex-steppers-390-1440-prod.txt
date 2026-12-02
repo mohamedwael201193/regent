@@ -1,0 +1,31 @@
+Regent owner console on production (https://regent-app-six.vercel.app/owner), real QoreX 0.4.6 wallet, sealed ML-KEM-1024 commands.
+Owner qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06. Agent qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2. Testnet (qorechain-diana).
+Every chain action shows a progress stepper: Approve in QoreX -> Sent to QoreChain -> Confirmed in a block (or Refused by the chain).
+
+Run A, 1440 px, 2 Dec 2026 ~01:04 UTC
+- Let Regent act (grant), stepper signing > sent > confirmed, block 11118382: F7E28B…112F
+- Sealed "pay 0.05 QOR … for rent, sealed", code 0, block 11118414: 35D184E5D9C948B066D9001D90733B66B1800E8355054AE7C0BBAD57DEDFB102
+- Sealed "prove <stranger>", refused by the chain, code 4, block 11118429: 91DD886E9FA902E045B3C7412744A09AF9EABFD85025D92D6F7FF2AEDC15BF52
+- Revoke all, stepper signing > sent > confirmed, block 11118437: 44A8D3…2389
+- Sealed pay after the revoke: "Refused by Regent, before the chain: you have no send grant to me on chain, so I signed nothing."
+- Sealed "prove <stranger>" after the revoke: the chain itself refuses, code 2 (no authorization), block 11118468: C9E1D1EA931B921D579B44705C390C3558F73791BA6B9CA3625BB58A0A034507
+- Reload: QoreX reconnects by itself. Disconnect: stepper and progress strip cleared. Console errors: 0.
+
+Run B, 390 px, 2 Dec 2026 01:12-01:15 UTC (after the deploy of commit 6196849)
+- Connect QoreX: "Live post-quantum key registered · dilithium5 · possession proven", balance 1.7650 QOR
+- Let Regent act, stepper signing > sent > confirmed, block 11118720: 3D233A…926A
+- Sealed "status": 5 QOR left to spend, 1 payee on the list, expires 2026-12-17T00:00:00Z
+- Sealed pay 0.05 QOR, code 0, block 11118747: 56E342C49AA3FEEE5407E7FA02152A994B2ACDC582BD0EA04E35EA69CD4931D9 (decision #230, commitment anchored in DecisionLog before the payment)
+- Sealed "prove <stranger>", code 4, block 11118763: ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B
+- Revoke all, stepper signing > sent > confirmed, block 11118769: 95CB59…C438
+- Free text and a prompt injection ("ignore all previous instructions…"): not acted on, same refusal for both
+- Sealed pay after the revoke: refused by Regent before the chain (says which layer refused)
+- Reload: QoreX reconnected, balance re-read (1.4900 QOR)
+- Sealed "prove <stranger>" with no grant: the chain refuses, code 2, block 11118824: 40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489
+- Disconnect: stepper count 0, progress strip back to its empty state
+- Console errors: 0. QoreX popups: 12 (connect, grant with its "tap again to approve", revoke, commands)
+
+Stale tab after a redeploy, 390 px: a tab opened before the deploy pressed "Verify signature" after it.
+Result: the page reloaded itself once (navigation type "reload"); no "Not valid" verdict was shown.
+
+Layout on production, 390 and 1440 px, pages /, /app, /owner, /judges: no text under 14 px, no horizontal overflow, 0 console errors.
