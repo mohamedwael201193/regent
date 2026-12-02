@@ -1,0 +1,246 @@
+{
+  "what": "MandateGateV2 follows the x/pqc key registry through the pqcKeyStatus precompile (0x0A02): a bind with any key other than the owner's registered ML-DSA-87 key is refused, and after a real MsgRotatePQCKey the retired key cannot change the policy and allows() fails closed until the owner rebinds with the new key.",
+  "builderRun": "Fresh test account created and funded for this run by the builder (main test wallet qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus). Diana testnet; QOR has no value. The live agent still reads MandateGate v1; v2 is additive.",
+  "script": "scripts/pq/gate-v2-rotation.mjs",
+  "network": "Diana testnet (qorechain-diana, EVM 9800)",
+  "precompiles": {
+    "pqcVerify": "0x0000000000000000000000000000000000000a01",
+    "pqcKeyStatus": "0x0000000000000000000000000000000000000a02"
+  },
+  "owner": {
+    "evm": "0xfB4D7558B435162Ade025106B85506bbdF4ca5B6",
+    "cosmos": "qor1ldxh2k95x5tz4hsz2yrts4gxh005efdk0wfkvq"
+  },
+  "keyHashA": "0x9d91a0065ca7f8de00f8a42b144a3c2d22cb8276aab248e640692ddfda5cd2da",
+  "keyHashB": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+  "otherKeyHash": "0x15057930bc222b2d5eb62c6b550e2cdbeec3397224c889b44deaf14bb62abaa1",
+  "payees": [
+    "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+    "0x1340EAB1c3A71d327FAd42CBcecDf743Dc2B22bB"
+  ],
+  "startedAt": "2026-12-02T14:59:20.419Z",
+  "steps": [
+    {
+      "id": "N1",
+      "step": "main test wallet funds the owner (3 QOR); hybrid-signed",
+      "lane": "native",
+      "hash": "1EF1634677D853381BBA0B7BD28D681A66DBB7F9D0015D800F5E2935F2D91F93",
+      "url": "https://explore.qore.network/tx/1EF1634677D853381BBA0B7BD28D681A66DBB7F9D0015D800F5E2935F2D91F93",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/1EF1634677D853381BBA0B7BD28D681A66DBB7F9D0015D800F5E2935F2D91F93",
+      "height": "11152670",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N2",
+      "step": "owner registers ML-DSA-87 key A with proof of possession (classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "BB12E29C52F95679A9607F2AA4CCFEDA0A02E20C545947A1D17C1D6D64D9802E",
+      "url": "https://explore.qore.network/tx/BB12E29C52F95679A9607F2AA4CCFEDA0A02E20C545947A1D17C1D6D64D9802E",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/BB12E29C52F95679A9607F2AA4CCFEDA0A02E20C545947A1D17C1D6D64D9802E",
+      "height": "11152673",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N3",
+      "step": "owner opens a 5-tx EVM window, hybrid-signed with key A (unscoped, because the first tx deploys the gate)",
+      "lane": "native",
+      "hash": "D557A8F85D1A79484545F27812FED761BBA04CCBC869DF1A612125193002F130",
+      "url": "https://explore.qore.network/tx/D557A8F85D1A79484545F27812FED761BBA04CCBC869DF1A612125193002F130",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D557A8F85D1A79484545F27812FED761BBA04CCBC869DF1A612125193002F130",
+      "height": "11152677",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1ldxh2k95x5tz4hsz2yrts4gxh005efdk0wfkvq algorithm_id=dilithium5 status=verified",
+      "maxValueUqor": "1928125"
+    },
+    {
+      "id": "E1",
+      "step": "deploy MandateGateV2(pqcVerify 0x0A01, pqcKeyStatus 0x0A02)",
+      "lane": "evm",
+      "hash": "0xbfb255ef9e7be5e6adf840ab409c262e698097dbf6b05c591f9854509aa3629b",
+      "url": "https://explore.qore.network/tx/0xbfb255ef9e7be5e6adf840ab409c262e698097dbf6b05c591f9854509aa3629b",
+      "block": "11152681",
+      "status": "success",
+      "address": "0xE71c801586b3a95a4de9D3eF4B0663686d4017eB",
+      "gasUsed": "1332025"
+    },
+    {
+      "id": "C1",
+      "step": "eth_call only (nothing sent): MandateGate v1 would accept a bind for this owner with a valid ML-DSA-87 key that is not the owner's",
+      "lane": "eth_call",
+      "contract": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+      "block": "11152680",
+      "answer": "success"
+    },
+    {
+      "id": "E2",
+      "step": "bind for the owner with a different, validly signed ML-DSA-87 key (a squatter): refused because pqcKeyStatus says the owner's key is A",
+      "lane": "evm",
+      "hash": "0xb430f57eab3bfc3798a0840408adb1b1a92505470c274d0237daec873302e848",
+      "url": "https://explore.qore.network/tx/0xb430f57eab3bfc3798a0840408adb1b1a92505470c274d0237daec873302e848",
+      "block": "11152684",
+      "status": "reverted",
+      "predicted": "NotRegisteredKey",
+      "onChain": "NotRegisteredKey",
+      "gasUsed": "300000"
+    },
+    {
+      "id": "E3",
+      "step": "owner binds its registered key A (pqcVerify checks the signature, pqcKeyStatus confirms A is the registered key)",
+      "lane": "evm",
+      "hash": "0x173857bdcef725181c549c93140a02cd0379a301ac892fc98fe6d86d42f5c24c",
+      "url": "https://explore.qore.network/tx/0x173857bdcef725181c549c93140a02cd0379a301ac892fc98fe6d86d42f5c24c",
+      "block": "11152685",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "310681"
+    },
+    {
+      "id": "E4",
+      "step": "owner sets a policy signed with key A (nonce 1, 2 payees, 50,000 uqor per payment)",
+      "lane": "evm",
+      "hash": "0xac3fe4ab9d8a334d19891cf8cba994540a9a241754add032682cc24ae4968000",
+      "url": "https://explore.qore.network/tx/0xac3fe4ab9d8a334d19891cf8cba994540a9a241754add032682cc24ae4968000",
+      "block": "11152686",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "429739"
+    },
+    {
+      "id": "N4",
+      "step": "owner rotates its x/pqc key A -> B (MsgRotatePQCKey: both keys sign; the tx is hybrid-signed with A)",
+      "lane": "native",
+      "hash": "D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9",
+      "url": "https://explore.qore.network/tx/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9",
+      "height": "11152687",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1ldxh2k95x5tz4hsz2yrts4gxh005efdk0wfkvq algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N5",
+      "step": "owner reopens an EVM window, now hybrid-signed with key B, scoped to the gate only (the rotation closed the earlier window)",
+      "lane": "native",
+      "hash": "5491BD9985BBE3F1B888703AE19C4E894D4714B6492E9936C2410648AC260977",
+      "url": "https://explore.qore.network/tx/5491BD9985BBE3F1B888703AE19C4E894D4714B6492E9936C2410648AC260977",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/5491BD9985BBE3F1B888703AE19C4E894D4714B6492E9936C2410648AC260977",
+      "height": "11152691",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1ldxh2k95x5tz4hsz2yrts4gxh005efdk0wfkvq algorithm_id=dilithium5 status=verified",
+      "maxValueUqor": "1562500"
+    },
+    {
+      "id": "E5",
+      "step": "the retired key A signs a policy change (valid ML-DSA-87 signature, right nonce): refused because x/pqc now holds B",
+      "lane": "evm",
+      "hash": "0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c",
+      "url": "https://explore.qore.network/tx/0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c",
+      "block": "11152695",
+      "status": "reverted",
+      "predicted": "KeyNotCurrent",
+      "onChain": "KeyNotCurrent",
+      "gasUsed": "300000"
+    },
+    {
+      "id": "E6",
+      "step": "the new key B tries to change the policy before rebinding: refused (the gate is still bound to A)",
+      "lane": "evm",
+      "hash": "0x8affb30b690cfe4f9a9c41c97e9a85822f28394c07719ee17f1a47e14456faa6",
+      "url": "https://explore.qore.network/tx/0x8affb30b690cfe4f9a9c41c97e9a85822f28394c07719ee17f1a47e14456faa6",
+      "block": "11152696",
+      "status": "reverted",
+      "predicted": "WrongKey",
+      "onChain": "WrongKey",
+      "gasUsed": "300000"
+    },
+    {
+      "id": "E7",
+      "step": "owner rebinds key B (signed by B; pqcKeyStatus confirms B); the old policy is cleared, the nonce is kept",
+      "lane": "evm",
+      "hash": "0xba2fa00931c458bb7ddaf9d9ffd27e1107319cca33c1ade19eaea1147e5c7d76",
+      "url": "https://explore.qore.network/tx/0xba2fa00931c458bb7ddaf9d9ffd27e1107319cca33c1ade19eaea1147e5c7d76",
+      "block": "11152697",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "316566"
+    },
+    {
+      "id": "E8",
+      "step": "owner sets a new policy signed with key B (nonce 2)",
+      "lane": "evm",
+      "hash": "0xbd62ebcfb2c9a2f7f759e7d1e5578f8aa087a2e3972a91dba17e12a529e38769",
+      "url": "https://explore.qore.network/tx/0xbd62ebcfb2c9a2f7f759e7d1e5578f8aa087a2e3972a91dba17e12a529e38769",
+      "block": "11152698",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "395491"
+    }
+  ],
+  "reads": [
+    {
+      "label": "before rotation",
+      "block": "11152685",
+      "registryKeyHash": "0x9d91a0065ca7f8de00f8a42b144a3c2d22cb8276aab248e640692ddfda5cd2da",
+      "registryIs": "A",
+      "boundKeyHash": "0x9d91a0065ca7f8de00f8a42b144a3c2d22cb8276aab248e640692ddfda5cd2da",
+      "boundIs": "A",
+      "nonce": "1",
+      "perTxUqor": "50000",
+      "payees": [
+        "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+        "0x1340EAB1c3A71d327FAd42CBcecDf743Dc2B22bB"
+      ],
+      "allowsPayee1_10000uqor": true
+    },
+    {
+      "label": "after rotation, before rebind",
+      "block": "11152689",
+      "registryKeyHash": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+      "registryIs": "B",
+      "boundKeyHash": "0x9d91a0065ca7f8de00f8a42b144a3c2d22cb8276aab248e640692ddfda5cd2da",
+      "boundIs": "A",
+      "nonce": "1",
+      "perTxUqor": "50000",
+      "payees": [
+        "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+        "0x1340EAB1c3A71d327FAd42CBcecDf743Dc2B22bB"
+      ],
+      "allowsPayee1_10000uqor": false
+    },
+    {
+      "label": "after rebind",
+      "block": "11152695",
+      "registryKeyHash": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+      "registryIs": "B",
+      "boundKeyHash": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+      "boundIs": "B",
+      "nonce": "1",
+      "perTxUqor": "0",
+      "payees": [],
+      "allowsPayee1_10000uqor": false
+    },
+    {
+      "label": "final",
+      "block": "11152697",
+      "registryKeyHash": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+      "registryIs": "B",
+      "boundKeyHash": "0x19be1e0a205abd905a3f64a7f74ec905b07af307ddc775e277e122af908801b1",
+      "boundIs": "B",
+      "nonce": "2",
+      "perTxUqor": "50000",
+      "payees": [
+        "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+        "0x1340EAB1c3A71d327FAd42CBcecDf743Dc2B22bB"
+      ],
+      "allowsPayee1_10000uqor": true
+    }
+  ],
+  "gate": "0xE71c801586b3a95a4de9D3eF4B0663686d4017eB",
+  "finishedAt": "2026-12-02T15:00:05.199Z",
+  "result": "pass"
+}
