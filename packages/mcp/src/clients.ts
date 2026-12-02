@@ -22,7 +22,7 @@ import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promise
 import { join } from 'node:path';
 import { stderr } from 'node:process';
 import { withLock } from './lock.js';
-import { gateVerdict, readGateMandate } from './gate.js';
+import { addSpent, gateVerdict, readGateMandate, spentToday } from './gate.js';
 import { modelConfigured, propose, receiptNote, type ModelMode, type ModelReceipt } from './model.js';
 import type { RegentContext, TxResult } from './context.js';
 
@@ -215,6 +215,24 @@ export function chainReason(rawLog?: string): string {
   return s.slice(0, 140) || 'unknown';
 }
 
+/**
+ * The owner's post-quantum mandate (MandateGate): payee list, per-payment cap and daily cap,
+ * changeable only with the owner's ML-DSA-87 key. Fails closed: if the gate cannot be read,
+ * Regent pays nothing for anyone. Returns the refusal text, or null when the payment may go.
+ */
+async function gateCheck(ctx: RegentContext, owner: string, to: string, amountUqor: bigint): Promise<string | null> {
+  const L = await lab();
+  let gate: Awaited<ReturnType<typeof readGateMandate>>;
+  try {
+    gate = await readGateMandate(process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host', ctx.restUrl, owner);
+  } catch {
+    return 'Refused by Regent, before the chain: I could not read your MandateGate policy or your post-quantum key on chain just now, so I signed nothing (fail closed). Try again in a minute.';
+  }
+  const gv = gateVerdict(gate, to, amountUqor, spentToday(ctx.homeDir, owner));
+  if (gv.ok) return null;
+  return `Refused by Regent, before the chain: ${short(to)} at ${L.uqorToQor(amountUqor)} QOR is ${gv.reason}. I signed nothing. Only a new change signed with that key can widen it; a classical key alone cannot.`;
+}
+
 /** Pay through the owner's authz grant, with a signed decision first. */
 async function execPay(
   ctx: RegentContext,
@@ -271,6 +289,7 @@ async function execPay(
     error: tx.error,
   });
   await ctx.markConsumed(decisionId);
+  if (tx.code === 0 && tx.hash && meta.kind === 'pay') addSpent(ctx.homeDir, owner, amountUqor); // for the gate's daily cap
   const head = await ctx.logHead();
   return { tx, hash, seq: head.seq, ...(anchor ? { anchor } : {}) };
 }
@@ -385,17 +404,8 @@ async function handleCommand(
   if (grant.spendLimitUqor !== null && cmd.amountUqor > grant.spendLimitUqor) {
     return `I did not pay: ${qor(cmd.amountUqor)} is more than the ${qor(grant.spendLimitUqor)} left on your grant.`;
   }
-  // The owner's post-quantum mandate (MandateGate), if it has one: changeable only with its ML-DSA-87 key.
-  let gate: Awaited<ReturnType<typeof readGateMandate>> = null;
-  try {
-    gate = await readGateMandate(process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host', ctx.restUrl, owner);
-  } catch {
-    gate = null;
-  }
-  const gv = gateVerdict(gate, cmd.to, cmd.amountUqor);
-  if (!gv.ok) {
-    return `Refused by Regent, before the chain: ${short(cmd.to)} at ${qor(cmd.amountUqor)} is ${gv.reason}. I signed nothing. Only a new change signed with that key can widen it; a classical key alone cannot.`;
-  }
+  const gateRefusal = await gateCheck(ctx, owner, cmd.to, cmd.amountUqor);
+  if (gateRefusal) return gateRefusal;
   if (L.looksLikeInjection(cmd.note)) {
     await ctx.decide({
       kind: 'flag',
@@ -517,6 +527,8 @@ async function handleModel(
 async function runBill(ctx: RegentContext, owner: string, bill: Bill): Promise<{ stop: boolean; text: string }> {
   const L = await lab();
   const n = bill.paid + 1;
+  const gateRefusal = await gateCheck(ctx, owner, bill.to, BigInt(bill.amountUqor));
+  if (gateRefusal) return { stop: true, text: `Bill payment ${n}: ${gateRefusal} I stopped this bill.` };
   const { tx, hash, seq } = await execPay(ctx, owner, bill.to, BigInt(bill.amountUqor), {
     kind: 'pay',
     ref: `client:${owner}:${bill.fromSeq}:run${n}`,
