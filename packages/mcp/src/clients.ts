@@ -230,7 +230,7 @@ export async function gateCheck(ctx: RegentContext, owner: string, to: string, a
   }
   const gv = gateVerdict(gate, to, amountUqor, spentToday(ctx.homeDir, owner));
   if (gv.ok) return null;
-  return `Refused by Regent, before the chain: ${short(to)} at ${L.uqorToQor(amountUqor)} QOR is ${gv.reason}. I signed nothing. Only a new change signed with that key can widen it; a classical key alone cannot.`;
+  return `Refused by Regent, before the chain: ${short(to)} at ${L.uqorToQor(amountUqor)} QOR is ${gv.reason}. I signed nothing. Only a later change signed with that key can widen it; a classical key alone cannot.`;
 }
 
 /** Pay through the owner's authz grant, with a signed decision first. */
