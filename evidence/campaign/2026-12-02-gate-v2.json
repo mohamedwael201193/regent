@@ -1,0 +1,9348 @@
+{
+ "what": "Read-only hostile campaign against MandateGateV2: each call is an accepted V2 transaction with one hostile change, replayed by eth_call before the seed landed, between the key rotation and the rebind, or at the latest block. An oracle predicts the exact custom error.",
+ "gate": "0xE71c801586b3a95a4de9D3eF4B0663686d4017eB",
+ "rpc": "https://evm-testnet.qore.host",
+ "rngSeed": 42,
+ "latestBlock": 11153377,
+ "ranAt": "2026-12-02T15:17:17.648Z",
+ "calls": 1000,
+ "hostile": 930,
+ "controls": 70,
+ "hostileAccepted": 0,
+ "controlsAccepted": 70,
+ "violations": 0,
+ "byCase": {
+  "E4/pk/before": {
+   "expected": "WrongKey",
+   "n": 16,
+   "ok": 16
+  },
+  "E4/payee/before": {
+   "expected": "BadPqcSignature",
+   "n": 22,
+   "ok": 22
+  },
+  "E8/payee/before": {
+   "expected": "BadPqcSignature",
+   "n": 18,
+   "ok": 18
+  },
+  "E7/sig/before": {
+   "expected": "BadPqcSignature",
+   "n": 49,
+   "ok": 49
+  },
+  "E7/owner/before": {
+   "expected": "NotBound",
+   "n": 33,
+   "ok": 33
+  },
+  "E8/nonce/latest": {
+   "expected": "BadPqcSignature",
+   "n": 7,
+   "ok": 7
+  },
+  "E4/none/before": {
+   "expected": "success",
+   "n": 15,
+   "ok": 15
+  },
+  "E7/sig/latest": {
+   "expected": "StillCurrent",
+   "n": 20,
+   "ok": 20
+  },
+  "E7/sig/rotated": {
+   "expected": "BadPqcSignature",
+   "n": 18,
+   "ok": 18
+  },
+  "E3/sig/before": {
+   "expected": "BadPqcSignature",
+   "n": 40,
+   "ok": 40
+  },
+  "E4/owner/before": {
+   "expected": "NotBound",
+   "n": 20,
+   "ok": 20
+  },
+  "E3/pk/latest": {
+   "expected": "AlreadyBound",
+   "n": 24,
+   "ok": 24
+  },
+  "E8/nonce/before": {
+   "expected": "BadPqcSignature",
+   "n": 32,
+   "ok": 32
+  },
+  "E4/owner/rotated": {
+   "expected": "NotBound",
+   "n": 6,
+   "ok": 6
+  },
+  "E7/pk/before": {
+   "expected": "NotRegisteredKey",
+   "n": 32,
+   "ok": 32
+  },
+  "E8/owner/before": {
+   "expected": "NotBound",
+   "n": 15,
+   "ok": 15
+  },
+  "E7/pk/rotated": {
+   "expected": "NotRegisteredKey",
+   "n": 19,
+   "ok": 19
+  },
+  "E8/cap/before": {
+   "expected": "BadPqcSignature",
+   "n": 14,
+   "ok": 14
+  },
+  "E4/payee/latest": {
+   "expected": "WrongKey",
+   "n": 9,
+   "ok": 9
+  },
+  "E8/owner/rotated": {
+   "expected": "NotBound",
+   "n": 9,
+   "ok": 9
+  },
+  "E4/payee/rotated": {
+   "expected": "KeyNotCurrent",
+   "n": 10,
+   "ok": 10
+  },
+  "E8/pk/rotated": {
+   "expected": "WrongKey",
+   "n": 10,
+   "ok": 10
+  },
+  "E7/none/rotated": {
+   "expected": "success",
+   "n": 9,
+   "ok": 9
+  },
+  "E8/nonce/rotated": {
+   "expected": "WrongKey",
+   "n": 8,
+   "ok": 8
+  },
+  "E7/pk/latest": {
+   "expected": "StillCurrent",
+   "n": 19,
+   "ok": 19
+  },
+  "E4/cap/before": {
+   "expected": "BadPqcSignature",
+   "n": 15,
+   "ok": 15
+  },
+  "E3/owner/before": {
+   "expected": "NotRegisteredKey",
+   "n": 36,
+   "ok": 36
+  },
+  "E7/owner/rotated": {
+   "expected": "NotBound",
+   "n": 21,
+   "ok": 21
+  },
+  "E3/pk/before": {
+   "expected": "NotRegisteredKey",
+   "n": 26,
+   "ok": 26
+  },
+  "E8/sig/before": {
+   "expected": "BadPqcSignature",
+   "n": 21,
+   "ok": 21
+  },
+  "E7/owner/latest": {
+   "expected": "NotBound",
+   "n": 14,
+   "ok": 14
+  },
+  "E8/payee/latest": {
+   "expected": "BadPqcSignature",
+   "n": 8,
+   "ok": 8
+  },
+  "E3/sig/rotated": {
+   "expected": "AlreadyBound",
+   "n": 22,
+   "ok": 22
+  },
+  "E3/sig/latest": {
+   "expected": "AlreadyBound",
+   "n": 20,
+   "ok": 20
+  },
+  "E3/pk/rotated": {
+   "expected": "AlreadyBound",
+   "n": 20,
+   "ok": 20
+  },
+  "E4/nonce/rotated": {
+   "expected": "KeyNotCurrent",
+   "n": 6,
+   "ok": 6
+  },
+  "E4/nonce/before": {
+   "expected": "BadPqcSignature",
+   "n": 18,
+   "ok": 18
+  },
+  "E3/owner/latest": {
+   "expected": "NotRegisteredKey",
+   "n": 25,
+   "ok": 25
+  },
+  "E4/sig/latest": {
+   "expected": "WrongKey",
+   "n": 14,
+   "ok": 14
+  },
+  "E4/none/latest": {
+   "expected": "WrongKey",
+   "n": 8,
+   "ok": 8
+  },
+  "E4/owner/latest": {
+   "expected": "NotBound",
+   "n": 10,
+   "ok": 10
+  },
+  "E7/none/before": {
+   "expected": "success",
+   "n": 16,
+   "ok": 16
+  },
+  "E4/pk/latest": {
+   "expected": "WrongKey",
+   "n": 13,
+   "ok": 13
+  },
+  "E4/cap/rotated": {
+   "expected": "KeyNotCurrent",
+   "n": 3,
+   "ok": 3
+  },
+  "E8/cap/latest": {
+   "expected": "BadPqcSignature",
+   "n": 13,
+   "ok": 13
+  },
+  "E4/nonce/latest": {
+   "expected": "WrongKey",
+   "n": 7,
+   "ok": 7
+  },
+  "E4/cap/latest": {
+   "expected": "WrongKey",
+   "n": 8,
+   "ok": 8
+  },
+  "E4/sig/before": {
+   "expected": "BadPqcSignature",
+   "n": 16,
+   "ok": 16
+  },
+  "E8/pk/before": {
+   "expected": "WrongKey",
+   "n": 14,
+   "ok": 14
+  },
+  "E8/cap/rotated": {
+   "expected": "WrongKey",
+   "n": 12,
+   "ok": 12
+  },
+  "E4/pk/rotated": {
+   "expected": "WrongKey",
+   "n": 6,
+   "ok": 6
+  },
+  "E3/none/before": {
+   "expected": "success",
+   "n": 14,
+   "ok": 14
+  },
+  "E4/sig/rotated": {
+   "expected": "KeyNotCurrent",
+   "n": 7,
+   "ok": 7
+  },
+  "E8/payee/rotated": {
+   "expected": "WrongKey",
+   "n": 6,
+   "ok": 6
+  },
+  "E8/sig/rotated": {
+   "expected": "WrongKey",
+   "n": 10,
+   "ok": 10
+  },
+  "E3/none/rotated": {
+   "expected": "AlreadyBound",
+   "n": 7,
+   "ok": 7
+  },
+  "E8/none/before": {
+   "expected": "success",
+   "n": 16,
+   "ok": 16
+  },
+  "E8/sig/latest": {
+   "expected": "BadPqcSignature",
+   "n": 10,
+   "ok": 10
+  },
+  "E8/owner/latest": {
+   "expected": "NotBound",
+   "n": 8,
+   "ok": 8
+  },
+  "E3/owner/rotated": {
+   "expected": "NotRegisteredKey",
+   "n": 12,
+   "ok": 12
+  },
+  "E8/none/rotated": {
+   "expected": "WrongKey",
+   "n": 8,
+   "ok": 8
+  },
+  "E8/none/latest": {
+   "expected": "BadNonce",
+   "n": 5,
+   "ok": 5
+  },
+  "E4/none/rotated": {
+   "expected": "KeyNotCurrent",
+   "n": 9,
+   "ok": 9
+  },
+  "E7/none/latest": {
+   "expected": "StillCurrent",
+   "n": 10,
+   "ok": 10
+  },
+  "E8/pk/latest": {
+   "expected": "WrongKey",
+   "n": 6,
+   "ok": 6
+  },
+  "E3/none/latest": {
+   "expected": "AlreadyBound",
+   "n": 6,
+   "ok": 6
+  }
+ },
+ "rows": [
+  {
+   "i": 0,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 1,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 2,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 3,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 4,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 5,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 6,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 7,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 8,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 9,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 10,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 11,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 12,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 13,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 14,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 15,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 16,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 17,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 18,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 19,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 20,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 21,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 22,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 23,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 24,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 25,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 26,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 27,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 28,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 29,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 30,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 31,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 32,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 33,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 34,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 35,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 36,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 37,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 38,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 39,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 40,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 41,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 42,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 43,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 44,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 45,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 46,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 47,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 48,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 49,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 50,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 51,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 52,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 53,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 54,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 55,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 56,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 57,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 58,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 59,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 60,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 61,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 62,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 63,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 64,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 65,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 66,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 67,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 68,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 69,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 70,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 71,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 72,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 73,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 74,
+   "seed": "E4",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 75,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 76,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 77,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 78,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 79,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 80,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 81,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 82,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 83,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 84,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 85,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 86,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 87,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 88,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 89,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 90,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 91,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 92,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 93,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 94,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 95,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 96,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 97,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 98,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 99,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 100,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 101,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 102,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 103,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 104,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 105,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 106,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 107,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 108,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 109,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 110,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 111,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 112,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 113,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 114,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 115,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 116,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 117,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 118,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 119,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 120,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 121,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 122,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 123,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 124,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 125,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 126,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 127,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 128,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 129,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 130,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 131,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 132,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 133,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 134,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 135,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 136,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 137,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 138,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 139,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 140,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 141,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 142,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 143,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 144,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 145,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 146,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 147,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 148,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 149,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 150,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 151,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 152,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 153,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 154,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 155,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 156,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 157,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 158,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 159,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 160,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 161,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 162,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 163,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 164,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 165,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 166,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 167,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 168,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 169,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 170,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 171,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 172,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 173,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 174,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 175,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 176,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 177,
+   "seed": "E8",
+   "change": "none",
+   "at": "latest",
+   "expected": "BadNonce",
+   "got": "BadNonce",
+   "ok": true
+  },
+  {
+   "i": 178,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 179,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 180,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 181,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 182,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 183,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 184,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 185,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 186,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 187,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 188,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 189,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 190,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 191,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 192,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 193,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 194,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 195,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 196,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 197,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 198,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 199,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 200,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 201,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 202,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 203,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 204,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 205,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 206,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 207,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 208,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 209,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 210,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 211,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 212,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 213,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 214,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 215,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 216,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 217,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 218,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 219,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 220,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 221,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 222,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 223,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 224,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 225,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 226,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 227,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 228,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 229,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 230,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 231,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 232,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 233,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 234,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 235,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 236,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 237,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 238,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 239,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 240,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 241,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 242,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 243,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 244,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 245,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 246,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 247,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 248,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 249,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 250,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 251,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 252,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 253,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 254,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 255,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 256,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 257,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 258,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 259,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 260,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 261,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 262,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 263,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 264,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 265,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 266,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 267,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 268,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 269,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 270,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 271,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 272,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 273,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 274,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 275,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 276,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 277,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 278,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 279,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 280,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 281,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 282,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 283,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 284,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 285,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 286,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 287,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 288,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 289,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 290,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 291,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 292,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 293,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 294,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 295,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 296,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 297,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 298,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 299,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 300,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 301,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 302,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 303,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 304,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 305,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 306,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 307,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 308,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 309,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 310,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 311,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 312,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 313,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 314,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 315,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 316,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 317,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 318,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 319,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 320,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 321,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 322,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 323,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 324,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 325,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 326,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 327,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 328,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 329,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 330,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 331,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 332,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 333,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 334,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 335,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 336,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 337,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 338,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 339,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 340,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 341,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 342,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 343,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 344,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 345,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 346,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 347,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 348,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 349,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 350,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 351,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 352,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 353,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 354,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 355,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 356,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 357,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 358,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 359,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 360,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 361,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 362,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 363,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 364,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 365,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 366,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 367,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 368,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 369,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 370,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 371,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 372,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 373,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 374,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 375,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 376,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 377,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 378,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 379,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 380,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 381,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 382,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 383,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 384,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 385,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 386,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 387,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 388,
+   "seed": "E8",
+   "change": "none",
+   "at": "latest",
+   "expected": "BadNonce",
+   "got": "BadNonce",
+   "ok": true
+  },
+  {
+   "i": 389,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 390,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 391,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 392,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 393,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 394,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 395,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 396,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 397,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 398,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 399,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 400,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 401,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 402,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 403,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 404,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 405,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 406,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 407,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 408,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 409,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 410,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 411,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 412,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 413,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 414,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 415,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 416,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 417,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 418,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 419,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 420,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 421,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 422,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 423,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 424,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 425,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 426,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 427,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 428,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 429,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 430,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 431,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 432,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 433,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 434,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 435,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 436,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 437,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 438,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 439,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 440,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 441,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 442,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 443,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 444,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 445,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 446,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 447,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 448,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 449,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 450,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 451,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 452,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 453,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 454,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 455,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 456,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 457,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 458,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 459,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 460,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 461,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 462,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 463,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 464,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 465,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 466,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 467,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 468,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 469,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 470,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 471,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 472,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 473,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 474,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 475,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 476,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 477,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 478,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 479,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 480,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 481,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 482,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 483,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 484,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 485,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 486,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 487,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 488,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 489,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 490,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 491,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 492,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 493,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 494,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 495,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 496,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 497,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 498,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 499,
+   "seed": "E8",
+   "change": "none",
+   "at": "latest",
+   "expected": "BadNonce",
+   "got": "BadNonce",
+   "ok": true
+  },
+  {
+   "i": 500,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 501,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 502,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 503,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 504,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 505,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 506,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 507,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 508,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 509,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 510,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 511,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 512,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 513,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 514,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 515,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 516,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 517,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 518,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 519,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 520,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 521,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 522,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 523,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 524,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 525,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 526,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 527,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 528,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 529,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 530,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 531,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 532,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 533,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 534,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 535,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 536,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 537,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 538,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 539,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 540,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 541,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 542,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 543,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 544,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 545,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 546,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 547,
+   "seed": "E4",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 548,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 549,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 550,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 551,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 552,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 553,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 554,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 555,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 556,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 557,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 558,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 559,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 560,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 561,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 562,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 563,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 564,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 565,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 566,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 567,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 568,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 569,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 570,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 571,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 572,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 573,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 574,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 575,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 576,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 577,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 578,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 579,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 580,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 581,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 582,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 583,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 584,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 585,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 586,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 587,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 588,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 589,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 590,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 591,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 592,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 593,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 594,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 595,
+   "seed": "E8",
+   "change": "none",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 596,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 597,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 598,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 599,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 600,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 601,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 602,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 603,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 604,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 605,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 606,
+   "seed": "E8",
+   "change": "none",
+   "at": "latest",
+   "expected": "BadNonce",
+   "got": "BadNonce",
+   "ok": true
+  },
+  {
+   "i": 607,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 608,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 609,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 610,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 611,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 612,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 613,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 614,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 615,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 616,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 617,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 618,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 619,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 620,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 621,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 622,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 623,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 624,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 625,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 626,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 627,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 628,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 629,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 630,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 631,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 632,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 633,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 634,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 635,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 636,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 637,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 638,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 639,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 640,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 641,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 642,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 643,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 644,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 645,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 646,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 647,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 648,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 649,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 650,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 651,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 652,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 653,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 654,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 655,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 656,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 657,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 658,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 659,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 660,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 661,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 662,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 663,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 664,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 665,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 666,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 667,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 668,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 669,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 670,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 671,
+   "seed": "E4",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 672,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 673,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 674,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 675,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 676,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 677,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 678,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 679,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 680,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 681,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 682,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 683,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 684,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 685,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 686,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 687,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 688,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 689,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 690,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 691,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 692,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 693,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 694,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 695,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 696,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 697,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 698,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 699,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 700,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 701,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 702,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 703,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 704,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 705,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 706,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 707,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 708,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 709,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 710,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 711,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 712,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 713,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 714,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 715,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 716,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 717,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 718,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 719,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 720,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 721,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 722,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 723,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 724,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 725,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 726,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 727,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 728,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 729,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 730,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 731,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 732,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 733,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 734,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 735,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 736,
+   "seed": "E7",
+   "change": "none",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 737,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 738,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 739,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 740,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 741,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 742,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 743,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 744,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 745,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 746,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 747,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 748,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 749,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 750,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 751,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 752,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 753,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 754,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 755,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 756,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 757,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 758,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 759,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 760,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 761,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 762,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 763,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 764,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 765,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 766,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 767,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 768,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 769,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 770,
+   "seed": "E4",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 771,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 772,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 773,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 774,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 775,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 776,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 777,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 778,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 779,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 780,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 781,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 782,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 783,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 784,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 785,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 786,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 787,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 788,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 789,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 790,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 791,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 792,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 793,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 794,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 795,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 796,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 797,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 798,
+   "seed": "E8",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 799,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 800,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 801,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 802,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 803,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 804,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 805,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 806,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 807,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 808,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 809,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 810,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 811,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 812,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 813,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 814,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 815,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 816,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 817,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 818,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 819,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 820,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 821,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 822,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 823,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 824,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 825,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 826,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 827,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 828,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 829,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 830,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 831,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 832,
+   "seed": "E8",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 833,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 834,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 835,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 836,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 837,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 838,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 839,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 840,
+   "seed": "E8",
+   "change": "sig",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 841,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 842,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 843,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 844,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 845,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 846,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 847,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 848,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 849,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 850,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 851,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 852,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 853,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 854,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 855,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 856,
+   "seed": "E7",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 857,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 858,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 859,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 860,
+   "seed": "E4",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 861,
+   "seed": "E8",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 862,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 863,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 864,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 865,
+   "seed": "E4",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 866,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 867,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 868,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 869,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 870,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 871,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 872,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 873,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 874,
+   "seed": "E4",
+   "change": "none",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 875,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 876,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 877,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 878,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 879,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 880,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 881,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 882,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 883,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 884,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 885,
+   "seed": "E8",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 886,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 887,
+   "seed": "E8",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 888,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 889,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 890,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 891,
+   "seed": "E8",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 892,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 893,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 894,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 895,
+   "seed": "E8",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 896,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 897,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 898,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 899,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 900,
+   "seed": "E8",
+   "change": "cap",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 901,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 902,
+   "seed": "E3",
+   "change": "none",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 903,
+   "seed": "E7",
+   "change": "sig",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 904,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 905,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 906,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 907,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 908,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 909,
+   "seed": "E3",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 910,
+   "seed": "E4",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 911,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 912,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 913,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 914,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 915,
+   "seed": "E7",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 916,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 917,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 918,
+   "seed": "E4",
+   "change": "none",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 919,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 920,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 921,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 922,
+   "seed": "E3",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 923,
+   "seed": "E8",
+   "change": "cap",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 924,
+   "seed": "E4",
+   "change": "payee",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 925,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 926,
+   "seed": "E3",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 927,
+   "seed": "E7",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 928,
+   "seed": "E8",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 929,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 930,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 931,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 932,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 933,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 934,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 935,
+   "seed": "E8",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 936,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 937,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 938,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 939,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 940,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 941,
+   "seed": "E8",
+   "change": "payee",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 942,
+   "seed": "E4",
+   "change": "cap",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 943,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 944,
+   "seed": "E7",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 945,
+   "seed": "E7",
+   "change": "none",
+   "at": "rotated",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 946,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 947,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 948,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 949,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 950,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 951,
+   "seed": "E8",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 952,
+   "seed": "E4",
+   "change": "owner",
+   "at": "latest",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 953,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 954,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 955,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 956,
+   "seed": "E7",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 957,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 958,
+   "seed": "E8",
+   "change": "nonce",
+   "at": "rotated",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 959,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 960,
+   "seed": "E7",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 961,
+   "seed": "E3",
+   "change": "sig",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 962,
+   "seed": "E4",
+   "change": "sig",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 963,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 964,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 965,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 966,
+   "seed": "E3",
+   "change": "pk",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 967,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 968,
+   "seed": "E4",
+   "change": "payee",
+   "at": "rotated",
+   "expected": "KeyNotCurrent",
+   "got": "KeyNotCurrent",
+   "ok": true
+  },
+  {
+   "i": 969,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 970,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 971,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 972,
+   "seed": "E8",
+   "change": "none",
+   "at": "latest",
+   "expected": "BadNonce",
+   "got": "BadNonce",
+   "ok": true
+  },
+  {
+   "i": 973,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 974,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 975,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 976,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 977,
+   "seed": "E3",
+   "change": "pk",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 978,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 979,
+   "seed": "E8",
+   "change": "payee",
+   "at": "latest",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 980,
+   "seed": "E3",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 981,
+   "seed": "E7",
+   "change": "pk",
+   "at": "latest",
+   "expected": "StillCurrent",
+   "got": "StillCurrent",
+   "ok": true
+  },
+  {
+   "i": 982,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 983,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 984,
+   "seed": "E3",
+   "change": "pk",
+   "at": "before",
+   "expected": "NotRegisteredKey",
+   "got": "NotRegisteredKey",
+   "ok": true
+  },
+  {
+   "i": 985,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 986,
+   "seed": "E4",
+   "change": "pk",
+   "at": "before",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 987,
+   "seed": "E4",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 988,
+   "seed": "E4",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 989,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 990,
+   "seed": "E4",
+   "change": "owner",
+   "at": "rotated",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 991,
+   "seed": "E7",
+   "change": "owner",
+   "at": "before",
+   "expected": "NotBound",
+   "got": "NotBound",
+   "ok": true
+  },
+  {
+   "i": 992,
+   "seed": "E3",
+   "change": "sig",
+   "at": "latest",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  },
+  {
+   "i": 993,
+   "seed": "E4",
+   "change": "pk",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 994,
+   "seed": "E3",
+   "change": "none",
+   "at": "before",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "i": 995,
+   "seed": "E4",
+   "change": "cap",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 996,
+   "seed": "E8",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 997,
+   "seed": "E7",
+   "change": "sig",
+   "at": "before",
+   "expected": "BadPqcSignature",
+   "got": "BadPqcSignature",
+   "ok": true
+  },
+  {
+   "i": 998,
+   "seed": "E4",
+   "change": "nonce",
+   "at": "latest",
+   "expected": "WrongKey",
+   "got": "WrongKey",
+   "ok": true
+  },
+  {
+   "i": 999,
+   "seed": "E3",
+   "change": "none",
+   "at": "rotated",
+   "expected": "AlreadyBound",
+   "got": "AlreadyBound",
+   "ok": true
+  }
+ ]
+}
