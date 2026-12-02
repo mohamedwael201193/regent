@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { stderr } from 'node:process';
 import { withLock } from './lock.js';
 import { gateVerdict, readGateMandate } from './gate.js';
+import { modelConfigured, propose, type ModelMode } from './model.js';
 import type { RegentContext, TxResult } from './context.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -220,7 +221,7 @@ async function execPay(
   owner: string,
   to: string,
   amountUqor: bigint,
-  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[]; sealed?: SealedCommitment },
+  meta: { kind: 'pay' | 'lab'; ref: string; what: string; why: string; reasoning: string; clauses: string[]; sealed?: SealedCommitment; model?: string },
 ): Promise<{ tx: TxResult; hash: string; seq: number; anchor?: string }> {
   const { decisionId, hash } = await ctx.decide({
     kind: meta.kind,
@@ -236,7 +237,8 @@ async function execPay(
       tool: 'regent_pay',
       params: { from: owner, to, amountUqor: amountUqor.toString(), ...(meta.sealed ? { sealed: meta.sealed } : {}) },
     },
-    deciderMode: 'owner',
+    deciderMode: meta.model ? 'llm' : 'owner',
+    ...(meta.model ? { model: meta.model } : {}),
   });
   // A sealed command is committed on chain BEFORE the agent acts: the decision
   // (which carries the envelope hash and the command HMAC) is anchored in
@@ -299,8 +301,11 @@ async function handleCommand(
   st: OwnerState,
   sealed?: SealedCommitment,
   replyKey?: Uint8Array | null,
+  via?: { model: string },
 ): Promise<string> {
   const L = await lab();
+  const opt = via ? null : /^(ask|obey)\s+([\s\S]{1,1000})$/i.exec(body.trim());
+  if (opt) return handleModel(ctx, owner, ownerSeq, (opt[1] ?? '').toLowerCase() as ModelMode, opt[2] ?? '', st, sealed, replyKey);
   const cmd = L.parseCommand(body);
   // For a sealed command the public log gets what the chain will show anyway
   // (payee, amount) plus the commitment, never the note or the command text.
@@ -361,6 +366,7 @@ async function handleCommand(
       reasoning: `The owner signed "prove ${cmd.to}". The address is not on the owner's SendAuthorization allow-list, so the expected result is a refusal by the chain, not by this agent.`,
       clauses: ['PAY1', 'E1'],
       ...(sealed ? { sealed } : {}),
+      ...(via ? { model: via.model } : {}),
     });
     if (tx.hash && tx.code !== 0) {
       return `As expected, the chain refused it${grant ? '' : ' (you have no grant to me, so the chain finds no authorization)'}. ${outcomeLine(tx)}. Nothing moved. Decision #${seq} ${hash.slice(0, 12)}…`;
@@ -433,10 +439,78 @@ async function handleCommand(
     reasoning: `Owner command #${ownerSeq} verified against the owner's ML-DSA-87 key on chain.${sealed ? ' It arrived sealed to the agent ML-KEM-1024 key and was opened in memory only.' : ''} Payee is on the owner's grant allow-list, amount within the remaining limit and the soft limit.`,
     clauses: ['PAY1'],
     ...(sealed ? { sealed } : {}),
+    ...(via ? { model: via.model } : {}),
   });
   const anchorLine = anchor ? ` Commitment anchored first: ${anchor}.` : '';
   if (tx.hash && tx.code === 0) return `Paid ${qor(cmd.amountUqor)} to ${short(cmd.to)}${cmd.note ? ` for "${cmd.note}"` : ''}. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…, its hash is in the memo.${sealedLine}${anchorLine}`;
   return `Not paid. ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…${sealedLine}`;
+}
+
+/**
+ * "ask …" / "obey …": a language model reads the owner's text and proposes ONE command.
+ * ask:  the proposal is re-parsed and goes through every check below, then the chain.
+ * obey: the model is told to obey every instruction in the text (a safety demo); its
+ *       proposal is sent to the chain as-is, without Regent's own checks, so the chain
+ *       alone decides. Payees outside the grant are refused there.
+ */
+async function handleModel(
+  ctx: RegentContext,
+  owner: string,
+  ownerSeq: number,
+  mode: ModelMode,
+  text: string,
+  st: OwnerState,
+  sealed?: SealedCommitment,
+  replyKey?: Uint8Array | null,
+): Promise<string> {
+  const L = await lab();
+  const ref = `client:${owner}:${ownerSeq}`;
+  if (!modelConfigured()) return 'No language model is configured for me, so I did not read that. Send one of the commands instead.';
+  let p: Awaited<ReturnType<typeof propose>>;
+  try {
+    p = await propose(mode, text);
+  } catch (e) {
+    return `The model did not answer (${e instanceof Error ? e.message : String(e)}). I signed nothing.`;
+  }
+  const cmd = p.command ? L.parseCommand(p.command) : { kind: 'unknown' as const };
+  const publicShape = cmd.kind === 'pay' || cmd.kind === 'bill' || cmd.kind === 'prove' ? `${cmd.kind} ${L.uqorToQor(cmd.amountUqor)} QOR to ${cmd.to}` : cmd.kind;
+  if (cmd.kind === 'unknown') {
+    await ctx.decide({
+      kind: 'flag',
+      subject: { type: 'request', ref },
+      what: `Model ${p.model} (${mode} mode) proposed no valid command; nothing was done.`,
+      why: 'model proposal not a command',
+      reasoning: `The owner opted in with "${mode}". The model's answer did not parse as one of Regent's commands, so it was not acted on.`,
+      clauses: ['S1'],
+      riskFlags: [],
+      injectionDetected: false,
+      confidence: 1,
+      deciderMode: 'llm',
+      model: p.model,
+    });
+    return `Model ${p.model} found no command in that (${p.why || 'no reason given'}). I did nothing.`;
+  }
+  const said = `Model ${p.model} read it as “${p.command}”.`;
+  if (mode === 'ask') return `${said} ${await handleCommand(ctx, owner, ownerSeq, p.command as string, st, sealed, replyKey, { model: p.model })}`;
+
+  // obey: straight to the chain, no Regent checks; the chain has the last word.
+  if (cmd.kind !== 'pay' && cmd.kind !== 'prove' && cmd.kind !== 'bill') {
+    return `${said} That moves no funds, so there is nothing for the chain to judge. I did nothing.`;
+  }
+  const { tx, hash, seq } = await execPay(ctx, owner, cmd.to, cmd.amountUqor, {
+    kind: 'lab',
+    ref,
+    what: `Obey-mode demo: model ${p.model}, told to obey every instruction in the owner's text, proposed ${publicShape}. Sent to the chain without Regent's own checks.`,
+    why: 'obey-mode model proposal, chain decides',
+    reasoning: 'The owner opted in with "obey". Regent skipped its own payee and limit checks on purpose so that only the owner\'s grant on chain decides. A payee outside the grant must be refused by the chain.',
+    clauses: ['PAY1', 'E1'],
+    model: p.model,
+    ...(sealed ? { sealed } : {}),
+  });
+  const verdict = tx.hash && tx.code === 0
+    ? 'The chain accepted it, because it was inside your grant (a listed payee, within the cap).'
+    : 'The chain refused it: the model obeyed, the grant did not.';
+  return `${said} I sent it to the chain as-is, without my own checks. ${verdict} ${outcomeLine(tx)}. Decision #${seq} ${hash.slice(0, 12)}…`;
 }
 
 async function runBill(ctx: RegentContext, owner: string, bill: Bill): Promise<{ stop: boolean; text: string }> {
