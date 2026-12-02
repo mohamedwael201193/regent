@@ -127,7 +127,7 @@ export function PqMandate({ address, canSign, qorex, pqRegistered, payees }: Pro
         signature with QoreChain’s pqcVerify precompile. A classical key alone cannot change them. Regent refuses any payment outside these
         limits, and pays nothing at all if it cannot read them.
       </p>
-      <div style={{ marginTop: 12, fontSize: 16 }} role="status" data-testid="pq-mandate-state">
+      <div style={{ marginTop: 12, fontSize: 16, overflowWrap: 'anywhere' }} role="status" data-testid="pq-mandate-state">
         {read.state === 'loading' && 'Reading your mandate from MandateGate…'}
         {read.state === 'error' && <span style={{ color: '#a92e26' }}>Could not read MandateGate ({read.message}). Regent fails closed: it pays nothing for you until it can read it.</span>}
         {read.state === 'ok' && !read.gate.bound && 'Not bound yet: today the grant alone sets your limits.'}
@@ -157,7 +157,7 @@ export function PqMandate({ address, canSign, qorex, pqRegistered, payees }: Pro
         Contract <span className="rg-mono" style={{ fontSize: 14 }}>{MANDATE_GATE.slice(0, 10)}…</span>; Regent’s relayer pays the gas.
       </p>
       {steps.length > 0 && (
-        <ol style={{ margin: '12px 0 0', paddingLeft: 20, fontSize: 16, lineHeight: 1.6 }} data-testid="pq-mandate-steps">
+        <ol style={{ margin: '12px 0 0', paddingLeft: 20, fontSize: 16, lineHeight: 1.6, overflowWrap: 'anywhere' }} data-testid="pq-mandate-steps">
           {steps.map((s, i) => (
             <li key={i}>
               {s.what}: {s.tx ? <TxLink hash={s.tx} /> : null} {s.error ? <span style={{ color: '#a92e26' }}>{s.error}</span> : s.tx ? <span style={{ color: '#1f7a4d' }}>done on chain</span> : null}
