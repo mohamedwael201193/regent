@@ -470,7 +470,7 @@ Proposal 56 changes the cross-VM parameters. The agent compared the proposal's `
 | Hybrid gas | Hybrid transactions need far more gas than classical ones. Regent plans 900,000 gas for the four-grant transaction, which it ran at 261,667 gas used, and sizes every `MsgExec` to the measured fee of about 0.034 QOR |
 | Memos | The 256-character memo carries the decision hash for actions and the head hash for anchors, so the explorer alone links an action to its reasoning |
 
-How the rules are enforced: by chain modules, not by Regent's code. Spending runs through native `x/authz` grants and the abstract-account spending rule; the agent's EVM activity runs through its own scoped EVM window. The only contract Regent deployed is DecisionLog (`0x05b978b827050c1127ecb04e49f95b7bd364aa40`), a write-only record of decision hashes that holds no funds and grants no permissions.
+How the rules are enforced: by chain modules, not by Regent's code. Spending runs through native `x/authz` grants and the abstract-account spending rule; the agent's EVM activity runs through its own scoped EVM window. Regent deployed two contracts. DecisionLog (`0x05b978b827050c1127ecb04e49f95b7bd364aa40`) is a write-only record of decision hashes that holds no funds and grants no permissions. MandateGate (`0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f`) holds each owner's payee list and limits and accepts a change only with the owner's ML-DSA-87 signature, checked by `pqcVerify`; it holds no funds either ([MandateGate for every owner](#mandategate-for-every-owner)).
 
 The current mapping, with transactions, is the table "Track requirements, one by one" near the top. Earlier evidence, kept as history:
 
@@ -550,14 +550,14 @@ npm run build
 ### Test
 
 ```bash
-npm test                    # core 103 tests, MCP 50 tests (Node 22)
-npm --prefix app test       # app 73 tests
-(cd contracts && forge test) # MandateGate, 10 tests
+npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
+npm --prefix app test       # app 77 tests
+(cd contracts && forge test) # 68 tests: ProxyPolicy 52, MandateGate 10, DecisionLog 6
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs and spend ledger, MandateGate (85 checks)
+npm run reverify            # log hash chain, claims, public-flow runs and spend ledger, MandateGate (87 checks)
 ```
 
 ### Run the app
