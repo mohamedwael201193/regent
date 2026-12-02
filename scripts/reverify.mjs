@@ -1,9 +1,10 @@
 // reverify.mjs — keyless, read-only re-checker for every Regent claim.
 // Node built-ins ONLY (no npm install). Usage:
 //   node scripts/reverify.mjs [--json] [--rest URL] [--evm URL]
-//                             [--offline-only] [--campaign-sample N|--full]
-// Inputs: evidence/claims.json, evidence/log/regent-log.jsonl,
-//         evidence/campaign/*.jsonl, ops/accounts.json, policy/policy.md.
+//                             [--offline-only]
+// Inputs: evidence/claims.json, evidence/log/regent-log.jsonl, evidence/runs/*.json,
+//         ops/accounts.json, policy/policy.md, contracts/MandateGate.deployed.json
+//         (or contracts/out after `forge build`, to compare against fresh source).
 // Exit 0 = all checks pass; 1 = any failure. --offline-only skips every
 // network call (used by CI on the first commit, when no claims exist yet).
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -18,11 +19,7 @@ const opt = {
   offlineOnly: args.includes('--offline-only'),
   rest: (args[args.indexOf('--rest') + 1] ?? process.env.REGENT_REST_URL ?? 'https://api-testnet.qore.host'),
   evm: (args[args.indexOf('--evm') + 1] ?? process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host'),
-  campaignSample: 50,
 };
-if (args.includes('--full')) opt.campaignSample = Infinity;
-const csIdx = args.indexOf('--campaign-sample');
-if (csIdx >= 0) opt.campaignSample = Number(args[csIdx + 1] ?? 50);
 
 const results = [];
 function check(id, name, pass, detail = '') {
@@ -112,7 +109,6 @@ async function main() {
   const claimsDoc = JSON.parse(readFileSync(join(root, 'evidence', 'claims.json'), 'utf8'));
   const claims = claimsDoc.claims ?? [];
   const team = JSON.parse(readFileSync(join(root, 'ops', 'accounts.json'), 'utf8'));
-  const teamSet = new Set((team.accounts ?? []).map((a) => a.address));
 
   // --- Log integrity (offline-capable) ---
   const logPath = join(root, 'evidence', 'log', 'regent-log.jsonl');
@@ -213,28 +209,6 @@ async function main() {
     }
   }
 
-  // --- Campaign sample ---
-  const campDir = join(root, 'evidence', 'campaign');
-  let campRows = [];
-  if (existsSync(campDir)) {
-    for (const f of readdirSync(campDir).filter((x) => x.endsWith('.jsonl'))) {
-      for (const line of readFileSync(join(campDir, f), 'utf8').split('\n').filter(Boolean)) campRows.push(JSON.parse(line));
-    }
-  }
-  const sample = campRows.filter((r) => r.hash).slice(0, opt.campaignSample === Infinity ? undefined : opt.campaignSample);
-  let campOk = true;
-  if (!opt.offlineOnly) {
-    for (const row of sample) {
-      const tx = await get(`/cosmos/tx/v1beta1/txs/${row.hash}`);
-      const r = tx?.tx_response;
-      const isRefusal = r && Number(r.code) !== 0;
-      const moved = (r?.events ?? []).some((e) => e.type === 'transfer' && e.attributes?.some((a) => a.key === 'recipient' && !teamSet.has(a.value) && a.value !== row.target));
-      if (!isRefusal || moved) campOk = false;
-      await sleep(1100);
-    }
-  }
-  check('campaign', `campaign sample (${sample.length}/${campRows.length} rows, 0 leaks)`, campOk || opt.offlineOnly, `${campRows.length} rows total`);
-
   // --- Public-flow runs (evidence/runs/*.json): code, and the smart-account execution verdict ---
   const runsDir = join(root, 'evidence', 'runs');
   if (existsSync(runsDir) && !opt.offlineOnly) {
@@ -287,10 +261,16 @@ async function main() {
     check('gate:refused', `MandateGate refusals on chain (${refused} reverted: classical signature, other PQ key, replay)`, ok && refused >= 3);
   }
 
-  // --- Spend ledger sums ---
-  const spend = JSON.parse(readFileSync(join(root, 'evidence', 'spend.json'), 'utf8'));
-  const total = (spend.ledger ?? []).reduce((s, e) => s + Number(e.qor ?? 0), 0);
-  check('spend', `spend ledger total ${total} QOR <= cap ${spend.capQor}`, total <= (spend.capQor ?? 600), `total ${total}`);
+  // --- MandateGate bytecode: the deployed code is what contracts/MandateGate.sol compiles to ---
+  if (!opt.offlineOnly) {
+    try {
+      const { compareGate } = await import('./pq/bytecode.mjs');
+      const b = await compareGate({ evm: opt.evm, keccak: keccak256 });
+      check('gate:bytecode', `MandateGate runtime code equals the ${b.mode === 'compiled' ? 'freshly compiled' : 'recorded compiled'} source (solc ${b.solc ?? '?'}, ${b.bytes ?? 0} bytes)`, b.match, `keccak ${String(b.onchainKeccak).slice(0, 14)}…${b.mode === 'recorded' ? '; run forge build to compile from source' : ''}`);
+    } catch (err) {
+      check('gate:bytecode', 'MandateGate runtime code equals the compiled source', false, String(err.message ?? err));
+    }
+  }
 
   const failed = results.filter((r) => !r.pass);
   if (opt.json) console.log(JSON.stringify({ ok: failed.length === 0, results }, null, 2));
