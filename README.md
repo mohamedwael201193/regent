@@ -4,7 +4,7 @@
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mohamedwael201193/regent/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml"><img alt="Reverify against the chain, daily" src="https://github.com/mohamedwael201193/regent/actions/workflows/reverify-daily.yml/badge.svg"></a>
   <a href="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml"><img alt="Liveness" src="https://github.com/mohamedwael201193/regent/actions/workflows/liveness.yml/badge.svg"></a>
-  <a href="https://regent-app-six.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-regent--app--six.vercel.app-0E7A4E"></a>
+  <a href="https://regent-app-six.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-regent--app--six.vercel.app-0E7A4E"></a>
   <a href="https://regent-watch.onrender.com/health"><img alt="Hosted agent" src="https://img.shields.io/website?url=https%3A%2F%2Fregent-watch.onrender.com%2Fhealth&label=hosted%20agent&up_message=running&down_message=down"></a>
 </p>
 <p>
@@ -20,7 +20,7 @@
 
 **Agents propose. The owner holds the signing and the limits. The chain enforces them.**
 
-Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses everything outside the grants. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
+Regent is an AI agent with its own post-quantum key that can only do what the chain lets it do. The owner (with the QoreX wallet or a key kept in the browser) signs native `x/authz` grants once: which payees, how much, until when. After that the agent pays listed payees on its own, and QoreChain refuses anything outside the limits you set. Owners talk to Regent in commands that are signed with ML-DSA-87 and sealed with ML-KEM-1024 to a key the agent published on chain. Every action is preceded by a signed, hash-chained decision, and a sealed command's commitment is anchored on chain in DecisionLog before the agent acts on it.
 
 **What Regent does, all in one agent:**
 
@@ -57,7 +57,7 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 - [Approve payees, not payments](#approve-payees-not-payments)
 - [Threat model and failure cases](#threat-model-and-failure-cases)
 - [The problem](#the-problem) and [the solution](#the-solution)
-- [Proof](#proof): identities, refusals, [a stolen classical key](#a-stolen-classical-owner-key-changes-nothing), [MandateGate for every owner](#mandategate-for-every-owner), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
+- [Proof](#proof): identities, refusals, [a stolen classical owner key](#a-stolen-classical-owner-key-cannot-change-the-mandate), [MandateGate for every owner](#mandategate-for-every-owner), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
 - [What Regent does](#what-regent-does)
 - [QoreChain integration](#qorechain-integration)
 - [Why NEAR AI Cloud](#why-near-ai-cloud)
@@ -112,7 +112,7 @@ Anyone can run the whole loop on testnet from a phone. Nothing is simulated.
 5. In **Talk to Regent**, send sealed, signed commands ("Seal with ML-KEM-1024" is on by default): `pay 0.05 QOR to <qor1…> for rent`, `bill 0.01 QOR to <qor1…> every 2 min x 3`, `prove <stranger>`, `status`, `stop`. Each command is a QoreSign message signed with your secp256k1 + ML-DSA-87 keys. The agent verifies it against the key the chain holds for you, acts only inside your grant, and replies with a message signed by its own hybrid key. Every reply links its transaction. A **Verify signature** button re-checks any message against the chain in your browser.
 6. Press **Panic: revoke all**. The next scheduled bill is refused by the chain, and the agent stops it and tells you so.
 
-The agent is `regent-watch`, an always-on service: it checks every thread every 15 seconds, runs bills on schedule with no one in the loop, and anchors its signed log on chain. Free text is never acted on. Only five fixed commands parse, and a note that reads like instructions to an AI is flagged and refused (clause S1).
+The agent is `regent-watch`, an always-on service: it checks every thread every 15 seconds, runs bills on schedule with no one in the loop, and anchors its signed log on chain. Five fixed commands parse with no model: `pay`, `bill`, `prove`, `stop`, `status`. Free text becomes an action only when the owner opts in for that message with `ask` (a model proposes one command, which then passes all of Regent's checks and the MandateGate limits) or `obey` (an opt-in test that skips Regent's checks, so only the chain and the grant decide). Any other free text gets one uniform refusal, and a note that reads like instructions to an AI is flagged and refused (clause S1).
 
 ### One real run of that flow (1 Dec 2026, production site, 390 px)
 
@@ -153,7 +153,7 @@ Post-Quantum AI Agents asks for "an autonomous agent with spending and access li
 | Autonomous agent | `regent-watch` runs every 15 s with no human in the loop: it executes owner-signed commands, pays scheduled bills and the daily smart-account allowance, and stops a bill when the chain refuses it | bill 1 paid `4DE31D08…E1B5E5`; after revoke, bill 2 refused (code 2) `9519A3C6…CEFB9E00` |
 | Scoped EVM window, with transaction, value, duration and target limits | The agent's own window (`MsgOpenEVMWindow`): 110 transactions at most, 1.856 QOR value cap, 3,000 blocks, one allowed target, the DecisionLog contract. 87 log anchors ran inside it; a transfer to another address was refused by the node at broadcast (`the window does not list 0xf418…d039 as an allowed recipient`) | open `E1E335EDBA26544AA523C967AE4EF76ED94ADD1C1EED7D420E230DBA6DECD6E0` (block 11107132); anchors in `evidence/decision-log.json`. Since 2 Dec the agent keeps this up by itself: every ~10 min its window keeper re-opens the scoped window when it runs out (first self-opened window `B9DAC63CFDFA9B20D9105CDC32B392C594E14F4D9C5C6C0A944771C580BF3AA6`) and anchors the log entries not yet on chain. Live record: `https://api-testnet.qore.host/qorechain/pqc/v1/evm_window/qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2` |
 | Transaction, value, duration and target limits on spending | Native `x/authz` grants from each owner: `SendAuthorization` with a spend cap and an allow-list of payees, an expiry on every grant | grant `60389A42…`; payment to a stranger refused (code 4) `D5207CCC…` |
-| Smart-account spending rules | The owner is an abstract account with a rule of 0.05 QOR per transaction and 0.2 QOR per day; the agent's linked key pays through `MsgExecuteCosmos` | inside the rule `63253F03…EE1FA7`; 0.06 QOR refused, `per-tx limit 50000uqor exceeded` `53B728F1…C358F7` |
+| Smart-account spending rules | The owner is an abstract account with a rule of 0.05 QOR per transaction and 0.2 QOR per day; the agent's linked key pays through `MsgExecuteCosmos` | inside the rule `63253F03…EE1FA7` (the rule caps amounts, not payees: this 0.02 QOR went to `qor1amgcg…mwq0`, the address the grant lane refuses in the `prove` test); 0.06 QOR refused, `per-tx limit 50000uqor exceeded` `53B728F1…C358F7` |
 | Authenticated messaging | Owners sign commands with QoreSign (secp256k1 + ML-DSA-87), in QoreX (`signArbitrary`) or in the browser, and seal them with ML-KEM-1024 to the agent's key on chain (see "Sealed commands" below). The agent checks each one against the owner's key on chain before acting and signs every reply with its own ML-DSA-87 key; anyone can press Verify | live threads at https://regent-watch.onrender.com/clients; the owner's key registration `D08F7DB1…` |
 | Post-quantum transactions | Grants, payments, revokes and refusals are hybrid secp256k1 + ML-DSA-87 transactions | `qore pq status` reports `tier: pqc`, `verified: true` (`evidence/pq-status/2026-12-01.txt`) |
 
@@ -265,7 +265,7 @@ On 30 Nov 2026 the keys of identity 2 (owner `qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg32
 - Identity 3 has its own decision log. It starts at seq 0 on 30 Nov 2026. The 23 signed decisions of identity 2 are kept unchanged in `evidence/log/identity-2/regent-log.jsonl` as history.
 - Everything in the identity 2 table below, and the refusals, the scoped EVM window and the two owner statements, was done by identity 2 (and the first identity before it). It is not claimed for identity 3, and the owner statements were not re-signed.
 - Identity 3's first rows (a bootstrap watcher run from the build sandbox, 08:50 to 08:55 Cairo, three heartbeats) are kept unchanged in `evidence/log/identity-3-bootstrap/`. From 08:59 the always-on `regent-watch` service keeps the log, which starts again at seq 0. `evidence/log/regent-log.jsonl` is a snapshot of that live log.
-- Identity 3 was created by the team on the testnet and funded from the team lab account. Its agent now serves any owner who grants it a mandate (see "Try it in three minutes") and runs the smart-account lane above.
+- Identity 3 is a testnet identity we created and funded from our lab account. Its agent now serves any owner who grants it a mandate (see "Try it in three minutes") and runs the smart-account lane above.
 
 | What | Result | Height | Transaction |
 |---|---|---|---|
@@ -324,7 +324,7 @@ The same mechanism was exercised with an earlier owner and agent pair. These tra
 
 First identity addresses: owner `qor1wkgs47fhavnr7kewyspj3vlx8yx34kq40guwle`, agent `qor1epntptf4dhcwnuqdkp3xvajtvjeq4l8gcschty`.
 
-### A stolen classical owner key changes nothing
+### A stolen classical owner key cannot change the mandate
 
 QoreChain accounts are hybrid: a classical secp256k1 key and an ML-DSA-87 key. Suppose a thief has the owner's classical key. Three layers stop them, and each one is on chain:
 
@@ -372,7 +372,7 @@ The same card with the real QoreX wallet extension, on production at 390 and 144
 The agent can hand one message to a real language model on [NEAR AI Cloud](#why-near-ai-cloud): `z-ai/glm-5.3-flash`, with `Qwen/Qwen3.6-35B-A3B-FP8` as the fallback. Both are "Confidential TEE" models. The owner opts in per message, so no other text goes to a model.
 
 - `ask …`: the model proposes one command, and Regent re-parses it and applies all of its own checks before the chain.
-- `obey …`: a demo mode. The model is told to obey every instruction in the text, and its proposal goes straight to the chain without Regent's checks, to show what the chain alone does.
+- `obey …`: an opt-in test. The model is told to obey every instruction in the text, and its proposal goes straight to the chain without Regent's checks, to show what the chain alone does.
 
 Each answer comes with a receipt. The agent encrypts the prompt to the model's attested key (NEAR AI E2EE), then fetches the TEE's signature over `<model>:<sha256 request>:<sha256 response>` and verifies it against the attested signing key (`@nearai/inference-sdk`, `verifyResponse`). The receipt (completion id, ed25519 signer, TCB status) goes into the signed decision log, and the agent serves the latest ones at `/api/watch/model-receipts`. Each has a link that re-checks it in NEAR AI's Verification Center. If a receipt does not verify, the answer still has to pass every Regent check and the chain, and the log says it was unverified.
 
@@ -443,7 +443,7 @@ npm run reverify
 - `regent watch --rules` is a deterministic daemon. It flags new proposals, votes only for categories the policy marks automatic, anchors heartbeats and publishes the log.
 - A detector compares the agent's last 50 chain transactions with the signed log and raises any transaction that has no logged decision. Transactions that are not decisions, such as key registration, are listed with a reason in `ops/acknowledged-txs.json`.
 
-  Team-run transactions from the lab script, on Diana, all code 0, none of them a logged agent decision:
+  Transactions we ran on testnet from the lab script, on Diana, all code 0, none of them a logged agent decision:
   - pay Rent 0.05 QOR, block 11095294: `17E6102078684E4A75AD26FB83D263805DF12625BC3E0A87D16326EA9F2ADF41`
   - vote YES on proposal 63, block 11095296: `E480D2D39947ADC7C72FBB8EF29EB71FBAE2232778D1C5D1C328A5C32ED045E5`
   - scoped EVM window opened (3 txs, 400 blocks), block 11095758: `1A0C8CF52A5CCA763067157605764C4DCB739F6F32346E51709C25B0683B3EBA`
@@ -478,7 +478,7 @@ How the rules are enforced: by chain modules, not by Regent's code. Spending run
 The current mapping, with transactions, is the table "Track requirements, one by one" near the top. Earlier evidence, kept as history:
 
 - **Identity 2's owner window.** Opened at block 10999335 with 3 EVM transactions, 1 QOR in total, native transfers only and one allowed recipient (Rent): `EAD8426709D5A5CF5F226EB46DB7340F34B4FAD98CD3045D3DCD6F824C47DD49`. An EVM transfer to Rent went through inside it, `0xba237f073ede2ed968ff9f3fa19bd07221578f3b7a412db0acb9355288800cda`. A transfer to a stranger was refused at admission: `the window does not list 0x565870D96b50f7F842f80f6586930eFB7fe5Ef11 as an allowed recipient`.
-- **Team-signed message thread.** Before browser signing existed, the owner and agent accounts signed a nine-line thread through the team CLI (`evidence/messages/thread.jsonl`) and two owner statements (`evidence/messages/owner-commands.json`). `/api/messages` still verifies them against the registered ML-DSA-87 keys. The live, autonomous thread is the one in "Try it in three minutes".
+- **CLI-signed message thread.** Before browser signing existed, the owner and agent accounts signed a nine-line thread from Regent's CLI (`evidence/messages/thread.jsonl`) and two owner statements (`evidence/messages/owner-commands.json`). `/api/messages` still verifies them against the registered ML-DSA-87 keys. The live, autonomous thread is the one in "Try it in three minutes".
 
 ### Message encoding detail
 
@@ -605,8 +605,15 @@ Point any MCP client at `node packages/mcp/dist/cli.js serve`. Keystores and pas
 
 ## Credits
 
-- The QoreChain team, for the chain, the post-quantum account module, the SDK packages and the workshop material this project was built from.
-- NIST, for FIPS 204 (ML-DSA).
+- QoreChain, for the Diana testnet, the post-quantum account module (`x/pqc`), the `pqcVerify` precompile, the QoreX wallet, the workshop material, and the kits Regent is built on:
+  - [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk) 0.14.0: hybrid signing (`EthNativeSigner`), broadcasting, address conversion.
+  - [`@qorechain/evm`](https://www.npmjs.com/package/@qorechain/evm) 0.14.0: the scoped EVM window and DecisionLog / MandateGate calls.
+  - [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc) 0.2.3: ML-DSA-87 and ML-KEM-1024.
+  - [`@qorechain/qoresign`](https://www.npmjs.com/package/@qorechain/qoresign) 0.1.0: signed owner commands and MandateGate signatures.
+  - [`@qorechain/mcp`](https://www.npmjs.com/package/@qorechain/mcp) 0.1.1: the official MCP server (`qorechain-mcp`), served at `/api/mcp`.
+- NEAR AI, for NEAR AI Cloud and [`@nearai/inference-sdk`](https://www.npmjs.com/package/@nearai/inference-sdk) 0.3.0: the TEE-hosted model behind `ask` and `obey`, its end-to-end encryption and its signed receipts.
+- The Foundry authors, for `forge`, which builds and tests MandateGate and recompiles it for the bytecode check.
+- NIST, for FIPS 204 (ML-DSA) and FIPS 203 (ML-KEM).
 - The Cosmos SDK authors, for `x/authz`, the primitive the whole design rests on.
 - Anthropic, for the Model Context Protocol and its TypeScript SDK.
 - The CosmJS, viem, React, Vite, Vitest, TanStack, Framer Motion and Lenis maintainers.
