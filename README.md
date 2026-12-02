@@ -420,7 +420,7 @@ npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs and spend ledger (76 checks)
+npm run reverify            # log hash chain, claims, public-flow runs and spend ledger (79 checks)
 ```
 
 ### Run the app
