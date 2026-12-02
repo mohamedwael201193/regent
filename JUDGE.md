@@ -18,3 +18,14 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
 5. **Where the limits live.** The grants (allow-list, cap, expiry) are native `x/authz`. The linked key's spending rule is in the abstract-account module. The agent's code cannot raise either. See "QoreChain integration" and "Honest limits" in the README.
 
 Always-on agent: https://regent-watch.onrender.com/health · public threads: https://regent-watch.onrender.com/clients
+
+## Using QoreX instead of a browser key
+
+QoreX 0.4.6 works on /owner with one manual setup step, done once in the extension:
+
+1. In QoreX settings, tap the version number (v0.4.6) seven times and choose **Switch to testnet** (qorechain-diana).
+2. Import or create a test wallet. Do not use a wallet that holds anything of value.
+3. On /owner press **Connect QoreX** and approve the connection. Then "Get 1 test QOR".
+4. "Let Regent act" sends four `MsgGrant`. QoreX flags grants as risky and asks you to **tap again to approve**; that is expected.
+
+QoreX registers your ML-DSA-87 key with your first transaction. Commands are signed with QoreX's `signArbitrary` (ML-DSA-87 layer) and sealed in the page with ML-KEM-1024. Recorded run: `evidence/runs/2026-12-02-qorex-sealed-prod.json`.
