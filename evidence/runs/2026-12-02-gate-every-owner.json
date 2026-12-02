@@ -1,0 +1,38 @@
+{
+  "what": "MandateGate for every owner: a fresh owner binds its ML-DSA-87 key and signs a payee list, a per-payment cap and a daily cap through the hosted relay; the hosted agent then refuses what falls outside them.",
+  "when": "2026-12-02 (UTC)",
+  "network": "qorechain-diana (testnet)",
+  "gate": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+  "host": "https://regent-watch.onrender.com (POST /gate/prepare, POST /gate/relay)",
+  "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "relayer": {
+    "evm": "0x454eaf65C28809F3f240970b81FF36432BdE818b",
+    "cosmos": "qor1g4827ewz3qyl8ujqju9crlekgv4aaqvts79kqg",
+    "note": "QoreChain accepts no EVM transaction from an account without a registered ML-DSA-87 key and a hybrid-signed EVM window, so the relayer registered its own key once and opens a one-transaction window scoped to MandateGate before each relay. It pays the gas; the owner's signature decides.",
+    "keyRegistered": "B2F6EBFB01DD35761B567DD62D0DCC08E6F2F0746CD71E927770DC49536CE641"
+  },
+  "owner": "qor1s7zxkw5tj6nmkdpe0gfv0jkt7z7apfly45dl0u",
+  "steps": [
+    { "step": "first fees from the drip", "tx": "702534526329D1FAC4ADFEC1E4D5472ECD60E7A44F4B8E05B02194C23AAA5E0D", "code": 0 },
+    { "step": "register the owner's ML-DSA-87 key in x/pqc", "tx": "9DC22FE5977784AF48C84756AF8FE3A228D7D7174EFAFDB1FCA50E320EA9A22E", "code": 0 },
+    { "step": "relayer window (one tx, MandateGate only)", "tx": "C68DBAA954F179B0214E115650C7D8D3AAC507F0D55B58FF480CA3372C131C96" },
+    { "step": "bind: the owner's ML-DSA-87 signature proves possession; pqcVerify checks it in the contract", "tx": "0x584b6016cd136a3179f947917b12eb2e4c34a90f449b0e5af06520507785e2b9", "block": 11132818, "status": "success" },
+    { "step": "relayer window (one tx, MandateGate only)", "tx": "2DBBA56A526606F1B7566EA6229C48554170C705B7AF0EDFFCE149639335086E" },
+    { "step": "policy #1 signed with the owner's ML-DSA-87 key: payee Rent only, 0.05 QOR a payment, 0.12 QOR a day", "tx": "0x74926b91ddf17846a269b806129e4696137f968c7fbed13b36c3fb77925f6196", "block": 11132832, "status": "success" },
+    { "step": "a different ML-DSA-87 key signs a widened policy (a stranger, 0.9 QOR caps)", "result": "refused by the contract in simulation (BadPqcSignature); the relayer sends nothing" },
+    { "step": "authz grant to the agent: 0.5 QOR to Rent OR a stranger (the grant alone would allow the stranger)", "tx": "D53ED59095CBB419324FCC9DCFC349FA69E9DACD07DE6ABEAC87FF75A1E70937", "code": 0 },
+    { "step": "command #1: pay 0.01 QOR to the stranger", "thread_seq": 2, "result": "Refused by Regent, before the chain: not on the payee list you signed with your ML-DSA-87 key in MandateGate. Nothing signed." },
+    { "step": "command #3: pay 0.06 QOR to Rent", "thread_seq": 4, "result": "Refused by Regent, before the chain: above the per-payment cap signed in MandateGate. Nothing signed." },
+    { "step": "command #5: pay 0.05 QOR to Rent", "thread_seq": 6, "tx": "F196459D9A2AC98E7E243EFA8C2DEA770271376E6E3AF0470B1E0A0A97279668", "block": 11132907, "code": 0 },
+    { "step": "command #7: pay 0.05 QOR to Rent", "thread_seq": 8, "tx": "100E6A2C8992E0685E4988370F60503604885C2CD0A6C2ADD0ABC86473BB4A07", "block": 11132921, "code": 0 },
+    { "step": "command #9: pay 0.05 QOR to Rent", "thread_seq": 10, "result": "Refused by Regent, before the chain: over the 0.12 QOR daily cap signed in MandateGate (0.1 QOR already paid today, UTC). Nothing signed." }
+  ],
+  "alsoBound": {
+    "owner": "qor14qfqj6gfqlunvs9ug4rscghltp5g7lsp6e5al8",
+    "bind": "0x427415da42bd37e7b8f30e180a58de6beab72e1dc2f015d3026cd78a47ac4ecc",
+    "policy": "0xd8dd64d282549dd4a9dac27982aded7e96531873a8cffde171a2734b9745c435"
+  },
+  "thread": "https://regent-app-six.vercel.app/api/watch/thread/qor1s7zxkw5tj6nmkdpe0gfv0jkt7z7apfly45dl0u",
+  "failClosed": "If the gate or the owner's key cannot be read, the agent refuses every payment (packages/mcp/test/gate.test.ts, 'fail closed').",
+  "chainEnforcement": "Payments go through Cosmos authz, which the EVM contract cannot veto; MandateGate is enforced by the agent before it signs. The chain enforces the grant (payee list and total) on every payment."
+}
