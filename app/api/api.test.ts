@@ -195,3 +195,16 @@ describe('health handler (live, truthful)', () => {
     expect(body.checks[2]?.ok).toBe(false); // 0 float
   }, 30_000);
 });
+
+describe('health: DecisionLog anchors are not unlogged txs', () => {
+  it('reads the log hash a real anchor tx writes with record(seq, prev, hash)', async () => {
+    const { anchoredHash } = await import('./health');
+    // A real anchor from the live agent (2 Dec 2026), raw signed EVM tx.
+    const raw = '0xf8ce820137851a3185c500830249f09405b978b827050c1127ecb04e49f95b7bd364aa4080b864cca8043800000000000000000000000000000000000000000000000000000000000000d392c884222e3170f5422d130316c6f90aa659a4e7f1002dc075baca586e1dfc3941a981d5995606b95644df10e1a6d7674382c166aec1537d44353baf3eed4ead824cb3a0383d77669a2d3c5eb55309e429355d823e1e1fafb0f033138d2915b5c484067fa07ae18ae631e66324006ba6a94757b353d73ad580c7c9a0e173b0e8c2ada1b81d';
+    const h = anchoredHash(raw);
+    expect(h).toMatch(/^[0-9a-f]{64}$/);
+    expect(raw.toLowerCase()).toContain(h as string);
+    expect(anchoredHash('0xf86c8085')).toBeNull();
+    expect(anchoredHash(raw.replace('05b978b827050c1127ecb04e49f95b7bd364aa40', '1111111111111111111111111111111111111111'))).toBeNull();
+  });
+});

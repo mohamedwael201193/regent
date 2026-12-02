@@ -71,6 +71,20 @@ async function fetchAcknowledged(logUrl: string): Promise<Set<string>> {
   return new Set((j?.acknowledged ?? []).map((a) => String(a.hash ?? '').toUpperCase()));
 }
 
+const DECISION_LOG = '05b978b827050c1127ecb04e49f95b7bd364aa40';
+const RECORD_SELECTOR = 'cca80438';
+
+/** The log hash a raw EVM tx writes to DecisionLog via record(seq, prev, hash), or null when it is anything else. */
+export function anchoredHash(raw: string): string | null {
+  const hex = raw.toLowerCase().replace(/^0x/, '');
+  const to = hex.indexOf('94' + DECISION_LOG);
+  if (to < 0) return null;
+  const at = hex.indexOf(RECORD_SELECTOR, to + 42);
+  if (at < 0) return null;
+  const hash = hex.slice(at + 8 + 128, at + 8 + 192);
+  return /^[0-9a-f]{64}$/.test(hash) ? hash : null;
+}
+
 export default async function handler(req: any, res: any): Promise<void> {
   if (String(req.method ?? 'GET').toUpperCase() !== 'GET') {
     res.status(405);
@@ -206,16 +220,31 @@ export default async function handler(req: any, res: any): Promise<void> {
       const data = (await fetchJson(
         `${rest}/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(`message.sender='${agent}'`)}&limit=50&order_by=ORDER_BY_DESC`,
       )) as {
-        txs?: Array<{ body?: { memo?: string } }>;
+        txs?: Array<{ body?: { memo?: string; messages?: Array<{ '@type'?: string; raw?: string }> } }>;
         tx_responses?: Array<{ txhash?: string }>;
       } | null;
+      // Every hash in the public log (decisions and other signed rows): an
+      // EVM anchor is logged when it writes one of these to DecisionLog.
+      const logHashes = new Set(
+        entries.map((e) => (typeof e.hash === 'string' ? e.hash.toLowerCase() : '')).filter(Boolean),
+      );
+      let anchors = 0;
+      let renewals = 0;
       const txs = data?.txs ?? [];
       const ack = await fetchAcknowledged(logUrl);
       const hashes = (data?.tx_responses ?? []).map((r) => String(r.txhash ?? '').toUpperCase());
       let unlogged = 0;
       for (const [i, tx] of txs.entries()) {
         if (ack.has(hashes[i] ?? '#')) continue;
+        const msg = tx.body?.messages?.[0];
+        if (msg?.['@type'] === '/cosmos.evm.vm.v1.MsgEthereumTx') {
+          const anchored = anchoredHash(String(msg.raw ?? ''));
+          if (anchored && logHashes.has(anchored)) { anchors++; continue; }
+          unlogged++;
+          continue;
+        }
         const memo = String(tx.body?.memo ?? '');
+        if (msg?.['@type'] === '/qorechain.pqc.v1.MsgOpenEVMWindow' && memo.startsWith('regent window keeper:')) { renewals++; continue; }
         if (/^regent1:head:\d+:[0-9a-f]{64}$/.test(memo)) continue;
         const m = /^regent1:([0-9a-f]{64})\|/.exec(memo);
         if (!m || !decisionHashes.has(m[1] as string)) unlogged++;
@@ -223,7 +252,7 @@ export default async function handler(req: any, res: any): Promise<void> {
       checks.push({
         name: 'unlogged',
         ok: unlogged === 0,
-        detail: `${unlogged} unlogged agent tx(s) in the last ${txs.length}`,
+        detail: `${unlogged} unlogged agent tx(s) in the last ${txs.length} (${anchors} DecisionLog anchors of logged hashes, ${renewals} window renewals)`,
       });
     }
   }
