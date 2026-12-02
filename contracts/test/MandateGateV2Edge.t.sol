@@ -199,4 +199,13 @@ contract MandateGateV2EdgeTest is Test {
         gate.setPolicy(owner, 2, p, 1_000, 4_000, pkA, s);
         assertEq(_nonce(), 0);
     }
+
+
+    /// A second bind is refused even with the same registered key; changing keys goes through rebind only.
+    function test_secondBindIsRefused() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        bytes memory s = _bindSig(pkA);
+        vm.expectRevert(MandateGateV2.AlreadyBound.selector);
+        gate.bind(owner, pkA, s);
+    }
 }
