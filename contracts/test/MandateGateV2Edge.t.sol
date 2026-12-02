@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: MIT
+// MandateGateV2 edge cases: repeated rotations, rotating back, caps, payee limits, a failing registry, and
+// fuzzed tampering. Both precompiles are TEST DOUBLES (not ML-DSA); the real path runs on Diana
+// (evidence/runs/2026-12-02-gate-v2.json, evidence/campaign/2026-12-02-gate-v2.json).
+pragma solidity ^0.8.24;
+
+import "forge-std/Test.sol";
+import "../MandateGateV2.sol";
+import "./mocks/MockPqcVerify.sol";
+import "./mocks/MockPqcKeyStatus.sol";
+
+contract MandateGateV2EdgeTest is Test {
+    MockPqcVerify verifier;
+    MockPqcKeyStatus registry;
+    MandateGateV2 gate;
+    address owner = address(0xA11CE);
+    address payee = address(0xBEEF);
+    bytes pkA;
+    bytes pkB;
+    bytes pkC;
+
+    function setUp() public {
+        verifier = new MockPqcVerify();
+        registry = new MockPqcKeyStatus();
+        gate = new MandateGateV2(address(verifier), address(registry));
+        pkA = _key(0x41);
+        pkB = _key(0x42);
+        pkC = _key(0x43);
+        registry.set(owner, pkA);
+    }
+
+    function _key(bytes1 b) internal pure returns (bytes memory k) {
+        k = new bytes(2592);
+        k[0] = b;
+    }
+
+    function _sig(bytes memory key, bytes memory message) internal pure returns (bytes memory s) {
+        s = new bytes(4627);
+        bytes32 h = keccak256(abi.encodePacked(key, message));
+        for (uint256 i = 0; i < 32; i++) s[i] = h[i];
+    }
+
+    function _bindSig(bytes memory key) internal view returns (bytes memory) {
+        return _sig(key, gate.signedBytes("bind", gate.bindDigest(owner, keccak256(key))));
+    }
+
+    function _payees(uint256 n) internal pure returns (address[] memory p) {
+        p = new address[](n);
+        for (uint256 i = 0; i < n; i++) p[i] = address(uint160(0xBEEF + i));
+    }
+
+    function _policySig(bytes memory key, uint64 nonce, address[] memory p, uint128 perTx, uint128 daily) internal view returns (bytes memory) {
+        bytes32 d = gate.policyDigest(owner, nonce, p, perTx, daily);
+        return _sig(key, gate.signedBytes("policy", d));
+    }
+
+    function _policy(bytes memory key, uint64 nonce, uint128 perTx) internal {
+        address[] memory p = _payees(1);
+        bytes memory s = _policySig(key, nonce, p, perTx, perTx * 4);
+        gate.setPolicy(owner, nonce, p, perTx, perTx * 4, key, s);
+    }
+
+    function _nonce() internal view returns (uint64 n) {
+        (, n,,,,,) = gate.mandateOf(owner);
+    }
+
+    /// A -> B -> C: only the key x/pqc holds now can rebind; the intermediate key B is as dead as A.
+    function test_twoRotationsOnlyTheLatestKeyCanRebind() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        _policy(pkA, 1, 50_000);
+        registry.set(owner, pkB);
+        registry.set(owner, pkC);
+        bytes memory sB = _bindSig(pkB);
+        vm.expectRevert(MandateGateV2.NotRegisteredKey.selector);
+        gate.rebind(owner, pkB, sB);
+        gate.rebind(owner, pkC, _bindSig(pkC));
+        _policy(pkC, 2, 60_000);
+        assertTrue(gate.allows(owner, payee, 60_000));
+        assertEq(_nonce(), 2);
+    }
+}

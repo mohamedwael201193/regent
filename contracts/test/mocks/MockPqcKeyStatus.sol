@@ -8,6 +8,7 @@ contract MockPqcKeyStatus {
     struct Entry { bool registered; uint8 algoId; bytes pk; bool proven; }
     mapping(address => Entry) internal entries;
     bool public returnShort;
+    bool public forceRevert;
 
     function set(address account, bytes calldata pk) external {
         entries[account] = Entry(true, 1, pk, true);
@@ -21,7 +22,12 @@ contract MockPqcKeyStatus {
         returnShort = v;
     }
 
+    function setForceRevert(bool v) external {
+        forceRevert = v;
+    }
+
     function pqcKeyStatus(address account) external view returns (bool, uint8, bytes memory, bool) {
+        require(!forceRevert, "precompile down");
         if (returnShort) {
             assembly {
                 return(0, 0)
