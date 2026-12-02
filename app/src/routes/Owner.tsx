@@ -45,6 +45,15 @@ export function Owner() {
   const [qorexAddr, setQorexAddr] = useState('');
   const [qorexBusy, setQorexBusy] = useState(false);
   const [address, setAddress] = useState('');
+  // Deep links from the overview (#mandate, #talk) land on their section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    return () => window.clearTimeout(t);
+  }, []);
+  // Remember the public address only (never a key) so the overview can read this owner's progress from the chain.
+  useEffect(() => { if (address) localStorage.setItem('rg-owner-addr', address); }, [address]);
   const [pqStatus, setPqStatus] = useState<string | null>(null);
   const [pqRegistered, setPqRegistered] = useState<boolean | null>(null);
   const [pqRefresh, setPqRefresh] = useState(0);
@@ -974,7 +983,7 @@ export function Owner() {
       </section>
 
       {/* 3 · Let Regent act / Panic */}
-      <section style={{ marginTop: 36 }}>
+      <section id="mandate" style={{ marginTop: 36, scrollMarginTop: 80 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>The mandate</h2>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
           <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
@@ -1022,7 +1031,7 @@ export function Owner() {
       </section>
 
       {/* 4 · Talk to Regent */}
-      <section id="talk" aria-label="Talk to Regent" style={{ marginTop: 36 }}>
+      <section id="talk" aria-label="Talk to Regent" style={{ marginTop: 36, scrollMarginTop: 80 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Talk to Regent</h2>
         {address ? (
           <TalkToRegent
