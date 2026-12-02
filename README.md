@@ -27,7 +27,7 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 | Try it yourself (browser key, signed commands) | https://regent-app-six.vercel.app/owner |
 | Always-on agent (health, public threads) | https://regent-watch.onrender.com/health · https://regent-watch.onrender.com/clients |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
-| Proof feed (recorded proofs; the Judges page re-checks each hash against the chain) | https://regent-monitor-api.onrender.com/feed |
+| Proof feed (claims recorded 28 to 30 Nov; every request re-checks each hash against the chain and stamps `verifiedAt`) | https://regent-monitor-api.onrender.com/feed |
 | Demo film (2:17, one real run on testnet, narrated) | [media/regent-demo.mp4](media/regent-demo.mp4) |
 | Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
