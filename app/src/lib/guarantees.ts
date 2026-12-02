@@ -28,9 +28,9 @@ export const GUARANTEE_TITLES: Record<GuaranteeId, string> = {
   payeeLists: 'Every payment grant to Regent, from every owner, has a payee list, a cap and an expiry.',
   noWidening: 'No owner has given Regent a power to grant, revoke or widen limits.',
   windowScope: 'Regent’s EVM window can reach only DecisionLog.',
-  smartRule: 'The owner’s smart account caps Regent’s linked key at 0.05 QOR a transaction, 0.2 a day.',
+  smartRule: 'The owner’s smart account caps Regent’s linked key at 0.05 QOR a transaction, 0.2 a day (amounts, not payees).',
   anchored: 'The newest decision anchored in DecisionLog equals the agent’s signed log.',
-  pqGate: 'A stolen classical key cannot change an owner’s payee list or limits: MandateGate accepts only the owner’s ML-DSA-87 signature.',
+  pqGate: 'A stolen classical owner key cannot change the mandate (payee list or limits): MandateGate accepts only the owner’s ML-DSA-87 signature.',
 };
 
 const REST = 'https://api-testnet.qore.host';
