@@ -81,7 +81,7 @@ curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/8A5B03EAC61C3256679D
 curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE | grep -o '"code":[0-9]*' | head -1   # bill 3 after Panic: code 2, refused
 ```
 
-Full re-check of every recorded proof: `npm ci && npm run reverify` (90 checks, including both contracts' bytecode against source).
+Full re-check of every recorded proof: `npm ci && npm run reverify` (101 checks, including all three contracts' bytecode against source).
 
 ![Regent: give your AI a mandate, not your key. A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4](docs/media/cover.png)
 
