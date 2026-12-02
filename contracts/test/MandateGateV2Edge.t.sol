@@ -132,4 +132,18 @@ contract MandateGateV2EdgeTest is Test {
         registry.setForceRevert(false);
         assertTrue(gate.allows(owner, payee, 1)); // back up: the signed policy applies again
     }
+
+    /// Any change to a signed field after signing breaks the ML-DSA-87 check, and a refused change never
+    /// consumes the nonce.
+    function testFuzz_tamperedCapsAreRefused(uint128 perTx, uint128 daily) public {
+        vm.assume(perTx != 50_000 || daily != 200_000);
+        gate.bind(owner, pkA, _bindSig(pkA));
+        address[] memory p = _payees(1);
+        bytes memory s = _policySig(pkA, 1, p, 50_000, 200_000);
+        vm.expectRevert(MandateGateV2.BadPqcSignature.selector);
+        gate.setPolicy(owner, 1, p, perTx, daily, pkA, s);
+        assertEq(_nonce(), 0);
+        gate.setPolicy(owner, 1, p, 50_000, 200_000, pkA, s);
+        assertEq(_nonce(), 1);
+    }
 }
