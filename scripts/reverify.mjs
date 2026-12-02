@@ -261,6 +261,27 @@ async function main() {
     check('gate:refused', `MandateGate refusals on chain (${refused} reverted: classical signature, other PQ key, replay)`, ok && refused >= 3);
   }
 
+  // --- Hostile campaigns (offline): the recorded runs are internally consistent and nothing hostile got in ---
+  const campDir = join(root, 'evidence', 'campaign');
+  const v1Camp = join(campDir, '2026-12-02.json');
+  if (existsSync(v1Camp)) {
+    const c = JSON.parse(readFileSync(v1Camp, 'utf8'));
+    const viol = Array.isArray(c.violations) ? c.violations.length : Number(c.violations ?? 0);
+    check('campaign:v1', `MandateGate campaign: ${c.attempts} calls, ${c.hostile} hostile, ${c.hostileAccepted} accepted, all as predicted`,
+      c.hostile + c.controls === c.attempts && c.hostileAccepted === 0 && c.asPredicted === c.attempts && viol === 0);
+  }
+  const v2Camp = join(campDir, '2026-12-02-gate-v2.json');
+  if (existsSync(v2Camp)) {
+    const c = JSON.parse(readFileSync(v2Camp, 'utf8'));
+    const rows = c.rows ?? [];
+    const isControl = (r) => r.change === 'none' && (r.at === 'before' || (r.at === 'rotated' && r.seed === 'E7'));
+    const hostileIn = rows.filter((r) => !isControl(r) && r.got === 'success').length;
+    const mism = rows.filter((r) => r.got !== r.expected).length;
+    const kinds = new Set(rows.map((r) => r.got));
+    check('campaign:v2', `MandateGateV2 campaign: ${rows.length} calls re-counted from its rows, ${hostileIn} hostile accepted, ${mism} oracle mismatches, KeyNotCurrent seen ${rows.filter((r) => r.got === 'KeyNotCurrent').length}×`,
+      rows.length === c.calls && hostileIn === 0 && c.hostileAccepted === 0 && mism === 0 && c.violations === 0 && kinds.has('KeyNotCurrent') && kinds.has('NotRegisteredKey'));
+  }
+
   // --- MandateGateV2: binding follows the x/pqc registry (pqcKeyStatus 0x0A02), through a real key rotation ---
   const v2Run = join(root, 'evidence', 'runs', '2026-12-02-gate-v2.json');
   if (existsSync(v2Run) && !opt.offlineOnly) {
