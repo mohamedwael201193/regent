@@ -46,6 +46,34 @@ Regent is an AI agent with its own post-quantum key that can only do what the ch
 
 Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
+## Contents
+
+- **[Proof in one screen](#proof-in-one-screen)**
+- **[Live right now](#live-right-now)**
+- **[Demo and links](#demo-and-links)**
+- **[Screens](#screens)**
+- **[The problem](#the-problem)**
+- **[The solution](#the-solution)**: [One decision, end to end](#one-decision-end-to-end) · [Defence in layers](#defence-in-layers)
+- **[Architecture](#architecture)**: [One sealed command, end to end](#one-sealed-command-end-to-end)
+- **[QoreChain features used](#qorechain-features-used)**
+- **[Verify in 2 minutes](#verify-in-2-minutes)**
+- **[Try it in three minutes](#try-it-in-three-minutes)**: [One real run of that flow (1 Dec 2026, production site, 390 px)](#one-real-run-of-that-flow-1-dec-2026-production-site-390-px) · [Smart-account spending rule, exercised by the agent](#smart-account-spending-rule-exercised-by-the-agent)
+- **[Track requirements, one by one](#track-requirements-one-by-one)**
+- **[Sealed commands: who sees what](#sealed-commands-who-sees-what)**
+- **[Approve payees, not payments](#approve-payees-not-payments)**
+- **[Threat model and failure cases](#threat-model-and-failure-cases)**
+- **[Proof](#proof)**: [Identity 3 (current, started 30 Nov 2026 08:49 Cairo)](#identity-3-current-started-30-nov-2026-0849-cairo) · [Identity 2 (history, 29 to 30 Nov 2026; grants expire 17 Dec 2026)](#identity-2-history-29-to-30-nov-2026-grants-expire-17-dec-2026) · [More refusals (first identity, recorded on chain)](#more-refusals-first-identity-recorded-on-chain) · [A stolen classical owner key cannot change the mandate](#a-stolen-classical-owner-key-cannot-change-the-mandate) · [MandateGate for every owner](#mandategate-for-every-owner) · [MandateGateV2 follows the chain's key registry through a rotation](#mandategatev2-follows-the-chains-key-registry-through-a-rotation) · [A language model in the loop, and the chain still decides](#a-language-model-in-the-loop-and-the-chain-still-decides) · [Live guarantees and progress steppers](#live-guarantees-and-progress-steppers) · [Re-check it all with one command](#re-check-it-all-with-one-command)
+- **[Tests, mutation and re-checks](#tests-mutation-and-re-checks)**
+- **[Deployed contracts](#deployed-contracts)**
+- **[Proofs and evidence](#proofs-and-evidence)**
+- **[What Regent does](#what-regent-does)**: [A real decision, read from the log](#a-real-decision-read-from-the-log)
+- **[QoreChain integration](#qorechain-integration)**: [Message encoding detail](#message-encoding-detail)
+- **[Why NEAR AI Cloud](#why-near-ai-cloud)**: [NEAR AI in Regent, at a glance](#near-ai-in-regent-at-a-glance) · [Why we chose it](#why-we-chose-it)
+- **[What we used](#what-we-used)**
+- **[Honest limits](#honest-limits)**
+- **[Run it](#run-it)**: [Test](#test) · [Run the app](#run-the-app) · [Run the agent](#run-the-agent) · [Repository map](#repository-map)
+- **[Credits](#credits)**
+
 ## Proof in one screen
 
 MandateGate holds each owner's payee list and caps, and changes them only with the owner's ML-DSA-87 signature, checked in the contract by QoreChain's `pqcVerify` precompile. Every row is a Diana transaction you can open:
@@ -137,6 +165,36 @@ Screenshots of the live app ([regent-app-six.vercel.app](https://regent-app-six.
   </tr>
 </table>
 
+## The problem
+
+AI agents are starting to move money, stake funds and vote. Today that means handing them a private key, and a key has no sense of "only this much, only to these people, only until Friday". A prompt injection, a leaked key or a bad day turns into an empty wallet. Banks solved this for humans with mandates and signing limits. Agents have nothing equivalent that a blockchain can verify.
+
+A second problem sits underneath. The signatures protecting that key will not survive a large quantum computer. An agent that holds funds for years needs a key that is post-quantum from the first transaction.
+
+## The solution
+
+Regent separates three things that are normally bundled into one key.
+
+1. **Authority belongs to the owner.** The owner signs four `MsgGrant` messages in one transaction: send to listed payees, stake with listed validators, claim rewards, vote. Each grant has a cap and an expiry. One `MsgRevoke` ends it.
+2. **Action belongs to the agent.** The agent has its own hybrid ML-DSA-87 plus secp256k1 account. It acts through `MsgExec`, so every action is checked by the chain against the owner's grants.
+3. **Accountability belongs to a signed log.** Before any transaction is built, the agent writes a decision entry: what it will do, why, which mandate clause it relies on. The entry is hash-chained and signed with ML-DSA-87. The entry's hash goes into the transaction memo. Anyone can walk from a transaction to the reasoning behind it, and prove the reasoning was written first.
+
+![Regent architecture](docs/diagrams/architecture.svg)
+
+### One decision, end to end
+
+![One decision, end to end](docs/diagrams/decision-flow.svg)
+
+The memo format is `regent1:<decisionHash>|<kind>|<why>`. The agent also anchors the head of its log on chain with a one-uqor self-send whose memo is `regent1:head:<seq>:<hash>`, so the log cannot be rewritten after the fact.
+
+### Defence in layers
+
+![Defence in layers](docs/diagrams/defense-layers.svg)
+
+The first three layers reduce mistakes. The fourth does not depend on the agent behaving, and the fifth does not depend on the owner's classical key staying secret. That is the point of the design.
+
+---
+
 ## Architecture
 
 Three parties, and only one of them can say no for good: the chain. The owner signs limits once, the agent acts inside them, and QoreChain modules (not Regent's code) refuse anything outside. The detailed diagrams are in [The solution](#the-solution).
@@ -218,27 +276,6 @@ Every row is something the chain itself checks. REST links return the raw Cosmos
 | QoreChain kits | `@qorechain/sdk` signs and broadcasts, `@qorechain/pqc` gives ML-DSA-87 and ML-KEM-1024, `@qorechain/mcp` is served read-only at `/api/mcp` | [`package.json`](package.json) | [What we used](#what-we-used) |
 
 Message-level detail (gas, memos, `x/gov`, `x/staking`) is in [QoreChain integration](#qorechain-integration).
-
-## Contents
-
-- [Live right now](#live-right-now)
-- [Verify in 2 minutes](#verify-in-2-minutes)
-- [Try it in three minutes](#try-it-in-three-minutes)
-- [Track requirements, one by one](#track-requirements-one-by-one)
-- [Sealed commands: who sees what](#sealed-commands-who-sees-what)
-- [Approve payees, not payments](#approve-payees-not-payments)
-- [Threat model and failure cases](#threat-model-and-failure-cases)
-- [The problem](#the-problem) and [the solution](#the-solution)
-- [Proof](#proof): identities, refusals, [a stolen classical owner key](#a-stolen-classical-owner-key-cannot-change-the-mandate), [MandateGate for every owner](#mandategate-for-every-owner), [MandateGateV2 through a key rotation](#mandategatev2-follows-the-chains-key-registry-through-a-rotation), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
-- [What Regent does](#what-regent-does)
-- [QoreChain integration](#qorechain-integration)
-- [Why NEAR AI Cloud](#why-near-ai-cloud)
-- [What we used](#what-we-used)
-- [Honest limits](#honest-limits)
-- [Run it](#run-it)
-- [Credits](#credits)
-
----
 
 ## Verify in 2 minutes
 
@@ -383,36 +420,6 @@ Asking the owner to approve every payment does not scale and trains them to clic
 | Drip abused | 1 test QOR once per new address, 40 a day | `ops/render/client-api.mjs` |
 
 **Not everything is post-quantum:** EVM window calls and DecisionLog anchors are secp256k1-signed EVM transactions (the window that admits them is opened with a hybrid-signed transaction), and the smart account's linked key is secp256k1.
-
-## The problem
-
-AI agents are starting to move money, stake funds and vote. Today that means handing them a private key, and a key has no sense of "only this much, only to these people, only until Friday". A prompt injection, a leaked key or a bad day turns into an empty wallet. Banks solved this for humans with mandates and signing limits. Agents have nothing equivalent that a blockchain can verify.
-
-A second problem sits underneath. The signatures protecting that key will not survive a large quantum computer. An agent that holds funds for years needs a key that is post-quantum from the first transaction.
-
-## The solution
-
-Regent separates three things that are normally bundled into one key.
-
-1. **Authority belongs to the owner.** The owner signs four `MsgGrant` messages in one transaction: send to listed payees, stake with listed validators, claim rewards, vote. Each grant has a cap and an expiry. One `MsgRevoke` ends it.
-2. **Action belongs to the agent.** The agent has its own hybrid ML-DSA-87 plus secp256k1 account. It acts through `MsgExec`, so every action is checked by the chain against the owner's grants.
-3. **Accountability belongs to a signed log.** Before any transaction is built, the agent writes a decision entry: what it will do, why, which mandate clause it relies on. The entry is hash-chained and signed with ML-DSA-87. The entry's hash goes into the transaction memo. Anyone can walk from a transaction to the reasoning behind it, and prove the reasoning was written first.
-
-![Regent architecture](docs/diagrams/architecture.svg)
-
-### One decision, end to end
-
-![One decision, end to end](docs/diagrams/decision-flow.svg)
-
-The memo format is `regent1:<decisionHash>|<kind>|<why>`. The agent also anchors the head of its log on chain with a one-uqor self-send whose memo is `regent1:head:<seq>:<hash>`, so the log cannot be rewritten after the fact.
-
-### Defence in layers
-
-![Defence in layers](docs/diagrams/defense-layers.svg)
-
-The first three layers reduce mistakes. The fourth does not depend on the agent behaving, and the fifth does not depend on the owner's classical key staying secret. That is the point of the design.
-
----
 
 ## Proof
 
