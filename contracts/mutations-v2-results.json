@@ -1,0 +1,233 @@
+{
+ "ranAt": "2026-12-02T15:40:52.925Z",
+ "killed": 19,
+ "survived": 0,
+ "notCounted": 0,
+ "results": [
+  {
+   "id": "V00",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "accept-all verifier",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_rebindRefusedWhileKeyIsCurrentOrForAnotherKey",
+    "test_rebindRefusedWhileKeyIsCurrentOrForAnotherKey"
+   ]
+  },
+  {
+   "id": "V01",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "bind/rebind: registry check removed (squatting possible)",
+   "status": "killed",
+   "failedTests": 21,
+   "killedBy": [
+    "test_bindNeedsTheRegisteredKey",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries",
+    "test_rebindRefusedWhileKeyIsCurrentOrForAnotherKey",
+    "test_squatterCannotBlockTheOwnersBind",
+    "test_registryRevertFailsClosed"
+   ]
+  },
+  {
+   "id": "V02",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "setPolicy: KeyNotCurrent check removed (retired key works)",
+   "status": "killed",
+   "failedTests": 9,
+   "killedBy": [
+    "test_afterRotationRetiredKeyCannotChangePolicy",
+    "test_registryRevertFailsClosed",
+    "test_afterRotationRetiredKeyCannotChangePolicy",
+    "test_registryRevertFailsClosed"
+   ]
+  },
+  {
+   "id": "V03",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "allows: registry check removed (fails open after rotation)",
+   "status": "killed",
+   "failedTests": 9,
+   "killedBy": [
+    "test_afterRotationAllowsFailsClosed",
+    "test_registryRevertFailsClosed",
+    "test_rotatingBackToTheBoundKeyRestoresIt",
+    "test_afterRotationAllowsFailsClosed",
+    "test_registryRevertFailsClosed"
+   ]
+  },
+  {
+   "id": "V04",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "rebind: StillCurrent check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_rebindRefusedWhileKeyIsCurrentOrForAnotherKey",
+    "test_rebindRefusedWhileKeyIsCurrentOrForAnotherKey"
+   ]
+  },
+  {
+   "id": "V05",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "rebind: NotBound check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_rebindBeforeBindIsRefused",
+    "test_rebindBeforeBindIsRefused"
+   ]
+  },
+  {
+   "id": "V06",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "rebind: old caps kept",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_rebindClearsPolicyThenNewKeySignsANewOne",
+    "test_rebindClearsPolicyThenNewKeySignsANewOne"
+   ]
+  },
+  {
+   "id": "V07",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "rebind: old payees kept",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_rebindClearsPolicyThenNewKeySignsANewOne",
+    "test_rebindClearsPolicyThenNewKeySignsANewOne"
+   ]
+  },
+  {
+   "id": "V08",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "rebind: nonce reset (old signatures replay)",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_rebindClearsPolicyThenNewKeySignsANewOne",
+    "test_twoRotationsOnlyTheLatestKeyCanRebind",
+    "test_rebindClearsPolicyThenNewKeySignsANewOne",
+    "test_twoRotationsOnlyTheLatestKeyCanRebind"
+   ]
+  },
+  {
+   "id": "V09",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "registry: 'registered' flag ignored",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries"
+   ]
+  },
+  {
+   "id": "V10",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "registry: algorithm id ignored",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries"
+   ]
+  },
+  {
+   "id": "V11",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "registry: proof of possession ignored",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries"
+   ]
+  },
+  {
+   "id": "V12",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "registry: key length ignored",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_registryKeyOfWrongLengthIsNotUsable",
+    "test_registryKeyOfWrongLengthIsNotUsable"
+   ]
+  },
+  {
+   "id": "V13",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "setPolicy: WrongKey check removed",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_newKeyMustRebindBeforeSettingPolicy",
+    "test_oldPolicySignatureCannotReplayAfterRebind",
+    "test_newKeyMustRebindBeforeSettingPolicy",
+    "test_oldPolicySignatureCannotReplayAfterRebind"
+   ]
+  },
+  {
+   "id": "V14",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "setPolicy: nonce check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_policyWithSkippedNonceIsRefused",
+    "test_policyWithSkippedNonceIsRefused"
+   ]
+  },
+  {
+   "id": "V15",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "bind: AlreadyBound check removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_secondBindIsRefused",
+    "test_secondBindIsRefused"
+   ]
+  },
+  {
+   "id": "V16",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "allows: cap check removed",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_policyWithCurrentKeyIsAccepted",
+    "test_allowsBoundaries",
+    "test_policyWithCurrentKeyIsAccepted",
+    "test_allowsBoundaries"
+   ]
+  },
+  {
+   "id": "V17",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "setPolicy: payee limit removed",
+   "status": "killed",
+   "failedTests": 3,
+   "killedBy": [
+    "test_payeeListLimit",
+    "test_payeeListLimit"
+   ]
+  },
+  {
+   "id": "V18",
+   "file": "contracts/MandateGateV2.sol",
+   "what": "registry: short answer not rejected",
+   "status": "killed",
+   "failedTests": 6,
+   "killedBy": [
+    "test_afterRotationAllowsFailsClosed",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries",
+    "test_afterRotationAllowsFailsClosed",
+    "test_bindRefusesUnprovenOrOtherAlgoOrShortRegistryEntries"
+   ]
+  }
+ ]
+}
