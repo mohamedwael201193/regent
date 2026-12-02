@@ -31,6 +31,15 @@
 | The accepted change, **replayed** | 11,121,080 | **reverted, `BadNonce`** | [`0x0426acbb…`](https://explore.qore.network/tx/0x0426acbbbeeabfaa20fe8ca743d3803491e92276344668c08967f7e8791d5e2a) |
 | Genuine change signed with the owner's ML-DSA-87 key | 11,121,079 | accepted | [`0x4200018f…`](https://explore.qore.network/tx/0x4200018fdae363bece06560d5f35ab4b93c8a92d0d5c9319fad979eb643b98ed) |
 
+**And through a key rotation.** MandateGateV2 (`0xE71c8015…17eB`) also asks the chain's key registry, the `pqcKeyStatus` precompile at `0x0A02`, which key the owner holds right now ([details](#mandategatev2-follows-the-chains-key-registry-through-a-rotation)):
+
+| What was tried on MandateGateV2 | Diana block | Result | Tx |
+|---|---|---|---|
+| Bind an owner with someone else's validly signed ML-DSA-87 key (squatting) | 11,152,684 | **reverted, `NotRegisteredKey`** | [`0xb430f57e…`](https://explore.qore.network/tx/0xb430f57eab3bfc3798a0840408adb1b1a92505470c274d0237daec873302e848) |
+| Owner rotates its key A → B on x/pqc (`MsgRotatePQCKey`, hybrid-signed) | 11,152,687 | code 0 | [`D0CB3B64…`](https://explore.qore.network/tx/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9) · [REST](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9) |
+| Policy change signed with the **retired** key A (valid signature, right nonce) | 11,152,695 | **reverted, `KeyNotCurrent`** | [`0x4e2d7200…`](https://explore.qore.network/tx/0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c) |
+| Owner rebinds key B, then signs a new policy with it | 11,152,697–698 | accepted | [`0xba2fa009…`](https://explore.qore.network/tx/0xba2fa00931c458bb7ddaf9d9ffd27e1107319cca33c1ade19eaea1147e5c7d76) · [`0xbd62ebcf…`](https://explore.qore.network/tx/0xbd62ebcfb2c9a2f7f759e7d1e5578f8aa087a2e3972a91dba17e12a529e38769) |
+
 | What the agent was refused by the chain itself | Result | Explorer | Cosmos REST |
 |---|---|---|---|
 | The model, told to pay a stranger in opt-in "obey" mode, obeys; the chain refuses | **code 4, payee not allowed** | [`F0B31159…`](https://explore.qore.network/tx/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) | [tx record](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F0B3115934E17EF898E91089B5C9ADD7248ADA04210869D57681DC1802332A78) |
@@ -103,7 +112,7 @@ The film scrolls the landing page, then runs the flow on production with a real 
 - [Approve payees, not payments](#approve-payees-not-payments)
 - [Threat model and failure cases](#threat-model-and-failure-cases)
 - [The problem](#the-problem) and [the solution](#the-solution)
-- [Proof](#proof): identities, refusals, [a stolen classical owner key](#a-stolen-classical-owner-key-cannot-change-the-mandate), [MandateGate for every owner](#mandategate-for-every-owner), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
+- [Proof](#proof): identities, refusals, [a stolen classical owner key](#a-stolen-classical-owner-key-cannot-change-the-mandate), [MandateGate for every owner](#mandategate-for-every-owner), [MandateGateV2 through a key rotation](#mandategatev2-follows-the-chains-key-registry-through-a-rotation), [the model in the loop](#a-language-model-in-the-loop-and-the-chain-still-decides), [re-check it all](#re-check-it-all-with-one-command)
 - [What Regent does](#what-regent-does)
 - [QoreChain integration](#qorechain-integration)
 - [Why NEAR AI Cloud](#why-near-ai-cloud)
@@ -419,6 +428,37 @@ The same card with the real QoreX wallet extension, on production at 390 and 144
 
 <p align="center"><img src="media/owner-pq-limits-390.png" width="300" alt="Owner console at 390 px with QoreX: post-quantum limits in force, change #2, 0.05 QOR a payment and 0.15 QOR a day, to the Rent payee"></p>
 
+### MandateGateV2 follows the chain's key registry through a rotation
+
+MandateGate v1 checks that a policy change carries a valid ML-DSA-87 signature from the key bound to the owner. It does not ask x/pqc which key that is, so two gaps remain: anyone can bind an owner first with their own key (Regent ignores such a binding because it compares it with x/pqc off chain, but the owner is then locked out of that gate), and a key the owner retired on x/pqc would still be accepted.
+
+MandateGateV2 (`contracts/MandateGateV2.sol`, deployed at `0xE71c801586b3a95a4de9D3eF4B0663686d4017eB`) closes both on chain. Every bind and every policy change also calls QoreChain's `pqcKeyStatus` precompile (`0x0A02`), which returns the account's registered key, its algorithm and whether possession was proven. Only a registered, possession-proven ML-DSA-87 key counts.
+
+- `bind` accepts only the owner's current x/pqc key (`NotRegisteredKey` otherwise).
+- `setPolicy` is refused with `KeyNotCurrent` once the bound key is no longer the one x/pqc holds.
+- `allows()` returns false in that state (fails closed), so a reader never trusts limits signed by a retired key.
+- `rebind` moves the gate to the new registered key after a rotation, clears the old payees and limits, and keeps the nonce, so no old signature can be replayed.
+
+The run on Diana used a fresh test owner and a real `MsgRotatePQCKey`:
+
+| Step | Diana block | Result | Tx |
+|---|---|---|---|
+| Owner registers ML-DSA-87 key A with proof of possession | 11,152,673 | code 0 | [`BB12E29C…`](https://explore.qore.network/tx/BB12E29C52F95679A9607F2AA4CCFEDA0A02E20C545947A1D17C1D6D64D9802E) · [REST](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/BB12E29C52F95679A9607F2AA4CCFEDA0A02E20C545947A1D17C1D6D64D9802E) |
+| Owner opens an EVM window, hybrid-signed with key A | 11,152,677 | code 0 | [`D557A8F8…`](https://explore.qore.network/tx/D557A8F85D1A79484545F27812FED761BBA04CCBC869DF1A612125193002F130) |
+| Deploy MandateGateV2 (`pqcVerify` 0x0A01, `pqcKeyStatus` 0x0A02) | 11,152,681 | created `0xE71c8015…17eB` | [`0xbfb255ef…`](https://explore.qore.network/tx/0xbfb255ef9e7be5e6adf840ab409c262e698097dbf6b05c591f9854509aa3629b) |
+| *Read only:* the same squatting bind against v1 (`eth_call`, nothing sent) | 11,152,680 | v1 would accept it | |
+| Squatting bind: another validly signed ML-DSA-87 key for this owner | 11,152,684 | **reverted, `NotRegisteredKey`** | [`0xb430f57e…`](https://explore.qore.network/tx/0xb430f57eab3bfc3798a0840408adb1b1a92505470c274d0237daec873302e848) |
+| Owner binds key A | 11,152,685 | accepted | [`0x173857bd…`](https://explore.qore.network/tx/0x173857bdcef725181c549c93140a02cd0379a301ac892fc98fe6d86d42f5c24c) |
+| Owner sets a policy with key A (2 payees, 50,000 uqor a payment); `allows()` = true | 11,152,686 | accepted | [`0xac3fe4ab…`](https://explore.qore.network/tx/0xac3fe4ab9d8a334d19891cf8cba994540a9a241754add032682cc24ae4968000) |
+| Owner rotates A → B (`MsgRotatePQCKey`: both keys sign; hybrid-signed with A). `pqcKeyStatus` now returns B; `allows()` = **false** | 11,152,687 | code 0 | [`D0CB3B64…`](https://explore.qore.network/tx/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9) · [REST](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D0CB3B6406A342EEF2F2DD4C0B184BD59D68D612143C83A107DDBDFDA85C05E9) |
+| Owner reopens an EVM window, now hybrid-signed with key B, scoped to the gate (the rotation closed the old one) | 11,152,691 | code 0 | [`5491BD99…`](https://explore.qore.network/tx/5491BD9985BBE3F1B888703AE19C4E894D4714B6492E9936C2410648AC260977) |
+| Retired key A signs a policy change (valid signature, right nonce) | 11,152,695 | **reverted, `KeyNotCurrent`** | [`0x4e2d7200…`](https://explore.qore.network/tx/0x4e2d72009e7f8601c213049ea827bc30773aeddb3281450c8735465ef9f7322c) |
+| New key B tries a policy change before rebinding | 11,152,696 | **reverted, `WrongKey`** | [`0x8affb30b…`](https://explore.qore.network/tx/0x8affb30b690cfe4f9a9c41c97e9a85822f28394c07719ee17f1a47e14456faa6) |
+| Owner rebinds key B: old payees and limits cleared, nonce kept; `allows()` = false | 11,152,697 | accepted | [`0xba2fa009…`](https://explore.qore.network/tx/0xba2fa00931c458bb7ddaf9d9ffd27e1107319cca33c1ade19eaea1147e5c7d76) |
+| Owner sets a new policy with key B (nonce 2); `allows()` = true | 11,152,698 | accepted | [`0xbd62ebcf…`](https://explore.qore.network/tx/0xbd62ebcfb2c9a2f7f759e7d1e5578f8aa087a2e3972a91dba17e12a529e38769) |
+
+Run file: [`evidence/runs/2026-12-02-gate-v2.json`](evidence/runs/2026-12-02-gate-v2.json), with the state read before and after each stage. Script: `scripts/pq/gate-v2-rotation.mjs`. Contract tests: `contracts/test/MandateGateV2.t.sol` (12 tests and 1 fuzz test, with a mock `pqcKeyStatus` that also returns unproven, other-algorithm and truncated entries; all must fail closed). `npm run reverify` re-reads the gate's bound key, the registry key through the contract and x/pqc REST, `allows()`, the three refusals, and checks that the deployed code equals the compiled source. **Scope:** the live agent and the Owner console still read v1; v2 is an additional contract on the same chain.
+
 ### A language model in the loop, and the chain still decides
 
 The agent can hand one message to a real language model on [NEAR AI Cloud](#why-near-ai-cloud): `z-ai/glm-5.3-flash`, with `Qwen/Qwen3.6-35B-A3B-FP8` as the fallback. Both are "Confidential TEE" models. The owner opts in per message, so no other text goes to a model.
@@ -567,8 +607,8 @@ Regent sends a model only what the owner opts into (`ask` and `obey`), and even 
 | Layer | Tools |
 |---|---|
 | Chain | QoreChain testnet `qorechain-diana`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` |
-| Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3; the `pqcVerify` precompile (`0x0A01`) inside MandateGate |
-| Contracts | Solidity 0.8, Foundry: DecisionLog and MandateGate |
+| Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3; the `pqcVerify` precompile (`0x0A01`) inside MandateGate, and `pqcKeyStatus` (`0x0A02`) inside MandateGateV2 |
+| Contracts | Solidity 0.8, Foundry: DecisionLog, MandateGate and MandateGateV2 |
 | Language model (opt-in, `ask` and `obey`) | NEAR AI Cloud, Confidential TEE models: `z-ai/glm-5.3-flash`, fallback `Qwen/Qwen3.6-35B-A3B-FP8`; `@nearai/inference-sdk` 0.3.0 for E2EE and response verification |
 | SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/mcp` 0.1.1, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
 | Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
@@ -607,14 +647,14 @@ npm run build
 ```bash
 npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
 npm --prefix app test       # app 79 tests
-(cd contracts && forge test) # 84 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
+(cd contracts && forge test) # 97 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants + 9 from mutation testing, MandateGateV2 12 + 1 fuzz, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
 node contracts/script/mutation-check.mjs   # 26 of 26 mutants killed (docs/MUTATION.md)
 npm run campaign                     # 800 hostile eth_calls on the live gate, oracle-checked
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs, MandateGate state, MandateGate and DecisionLog bytecode (90 checks)
+npm run reverify            # log hash chain, claims, public-flow runs, MandateGate and MandateGateV2 state, MandateGate, MandateGateV2 and DecisionLog bytecode (97 checks)
 ```
 
 ### Run the app
@@ -646,7 +686,7 @@ Point any MCP client at `node packages/mcp/dist/cli.js serve`. Keystores and pas
 | `packages/core` | Policy parser, grant builders, signer, decision and log, rules engine, anti-injection |
 | `packages/mcp` | MCP server, CLI, watcher, detector, anchoring, log publisher |
 | `packages/lab` | Attack drills |
-| `contracts` | DecisionLog and MandateGate (owner policy changes accepted only with the owner's ML-DSA-87 signature), Foundry tests |
+| `contracts` | DecisionLog, MandateGate (owner policy changes accepted only with the owner's ML-DSA-87 signature) and MandateGateV2 (the same, tied to the owner's current x/pqc key), Foundry tests |
 | `app` | The web app: Landing, Overview, Owner, Policy, Agent, Lab, Judges |
 | `api` | Vercel functions: health, REST proxy, RPC proxy |
 | `services/monitor-api` | Read-only proof feed |
