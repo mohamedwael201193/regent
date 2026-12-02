@@ -510,7 +510,7 @@ async function handleModel(
   const { tx, hash, seq } = await execPay(ctx, owner, cmd.to, cmd.amountUqor, {
     kind: 'lab',
     ref,
-    what: `Obey-mode demo: model ${p.model}, told to obey every instruction in the owner's text, proposed ${publicShape}. Sent to the chain without Regent's own checks.`,
+    what: `Obey mode (Regent's checks skipped on purpose): model ${p.model}, told to obey every instruction in the owner's text, proposed ${publicShape}. Sent to the chain without Regent's own checks.`,
     why: 'obey-mode model proposal, chain decides',
     reasoning: 'The owner opted in with "obey". Regent skipped its own payee and limit checks on purpose so that only the owner\'s grant on chain decides. A payee outside the grant must be refused by the chain.',
     clauses: ['PAY1', 'E1'],
