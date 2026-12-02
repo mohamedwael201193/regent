@@ -13,7 +13,7 @@ Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, an
 4. **Re-check from a terminal (no keys):**
    ```bash
    git clone https://github.com/mohamedwael201193/regent && cd regent && npm ci
-   npm run reverify                                   # 85 checks against the chain
+   npm run reverify                                   # 88 checks against the chain
    npx @qorechain/qore-cli pq status EE734544E0B6C1BBF5E8172411D188AE8FF44F6E586B48EA140EC2E8E291C9D4
    ```
 5. **Where the limits live.** The grants (allow-list, cap, expiry) are native `x/authz`. The linked key's spending rule is in the abstract-account module. The agent's code cannot raise either. See "QoreChain integration" and "Honest limits" in the README.
