@@ -1,34 +1,21 @@
-# Regent Tech point — recovery decision (file 25: v2 84, TIES −1)
+# Design note: where Regent enforces an owner's limits
 
-> **Design note (29 Nov 2026).** Regent does not use a contract gate. Native
-> x/authz grants are the enforcement. `contracts/ProxyPolicy.sol` is an
-> evaluated alternative: built and tested, not deployed, not part of the
-> product. The sections below are the analysis behind that choice.
+**Today.** Spending is enforced by the chain's own modules: native `x/authz`
+grants (payee list, total, expiry) and the abstract-account spending rule. On
+top of that, MandateGate (`contracts/MandateGate.sol`, deployed at
+`0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f`) holds each owner's payee list and
+caps and changes them only with the owner's ML-DSA-87 signature, verified in the
+contract by the `pqcVerify` precompile (`0x0A01`). MandateGateV2
+(`contracts/MandateGateV2.sol`, `0xE71c801586b3a95a4de9D3eF4B0663686d4017eB`)
+also reads the owner's current key from the `pqcKeyStatus` precompile (`0x0A02`),
+so a squatter cannot bind an owner and a key retired with `MsgRotatePQCKey`
+cannot change the policy (README, "MandateGateV2 follows the chain's key
+registry through a rotation").
 
-## Design note: ProxyPolicy evaluated, not used
+Two other designs were evaluated on 29 Nov 2026 and not used. They are kept
+here as a record.
 
-- Owner `MsgGrant` messages (`SendAuthorization` allow list,
-  `StakeAuthorization` allow list, `GenericAuthorization` for reward
-  withdrawal and `MsgVote`) and `MsgRevoke` to stop are ordinary messages the
-  chain enforces itself. The refusals are mined transactions listed in the
-  README.
-- No contract is presented as the enforcement in copy or UI.
-- The owner flow: write the policy in plain sentences, the page shows the
-  exact grants, one signature puts them on chain, the agent feed shows each
-  action, and one revoke makes the next attempt fail on chain.
-
-## The gap
-
-File 25 scored Regent v2 at 84, TIES −1: the ProxyPolicy contract was REMOVED
-(Tech 21→20, the exact price file 24 set). The plan's "recovers the point
-elsewhere" claim double-counts v1 items and is **not repeated here**.
-
-The missing point is specifically **in-contract ML-DSA verification of owner
-policy signatures** — i.e. an on-chain enforcement primitive beyond the native
-x/authz grants. The grants alone were already scored in v2 (Tech 20); they do
-not recover the point.
-
-## What was probed (live, 2026-11-29)
+## CrossVM anchor (rejected with evidence)
 
 ### Option B — CrossVM anchor (investigated first, REJECTED with evidence)
 
@@ -43,51 +30,13 @@ not recover the point.
   does **not** work without a governance change. Recorded honestly; no
   CrossVM claim is made.
 
-### Option A — Restore the ProxyPolicy contract gate (RECOMMENDED)
+## ProxyPolicy (built and tested, never deployed)
 
-An EVM contract on QoreChain (testnet) that:
-
-1. verifies owner policy signatures **in-contract** with ML-DSA-87, via the
-   `pqcVerify` precompile `0x0000000000000000000000000000000000000a01`
-   (selector `0xf52bde0a` — proven working by PR6: good message → `0x…01`,
-   one-bit flip → `0x…00`);
-2. exposes `anchorLog(bytes32 policyHash, bytes ownerSig)` — the on-chain
-   anchor the signed decision log points at (replacing the memo-only anchor
-   when a memo is unavailable);
-3. holds **no funds** (conditionality-only, per the programme doctrine:
-   contracts must be conditionality-only, money never held).
-
-This is the v1 design, which carried Tech 21. Restoring it restores the
-point on the same basis the judges already accepted.
-
-## Scope of the restore (what it needs)
-
-- Solidity contract + Foundry tests (in-contract ML-DSA verify: valid sig
-  passes, one-bit flip fails, wrong-policy-hash fails; anchorLog emits the
-  hash and is readable back).
-- QCAI note on the contract (no QCAI spend without coordinator approval).
-- Diana deployment with a mined address + the agent calling `anchorLog`
-  (owner-signed) once, recorded in `evidence/runs/`.
-- `docs/TECH_POINT.md` updated with the deployment address and the judges'
-  sign-off.
-
-## Earlier recommendation (not adopted)
-
-Not adopted: see the design note above. Kept for the record of
-what was evaluated; Option A is NOT the recovery path.
-
-**Option A is the recovery path. The contract is BUILT (see \"Status\" below)
-but NOT YET DEPLOYED**: deployment is blocked on funding (all team accounts
-at 0 uqor; faucet claims pending via the coordinator). Until the contract is
-deployed AND the first owner-signed anchor is mined and verified, Regent
-honestly stands at Tech 20 and the v2 score of 84 (tie) — no prose, no
-double-counting, and no CrossVM claim is made to paper over it.
-
-If the coordinator declines Option A, the fallback is to ship at Tech 20
-and say so in the README (the grants + signed log + reverify are the
-enforcement story as scored), not to invent a replacement primitive.
-
-## Status: contract built, evaluated and REJECTED — NOT deployed (2026-11-29)
+A no-funds EVM policy and anchor contract with in-contract ML-DSA-87
+verification. It was dropped because native `x/authz` grants already enforce
+spending on chain, and a contract that also proposes and approves payments
+duplicated that path. MandateGate later kept the useful part, owner policy
+changes verified in-contract, with a much smaller surface.
 
 ### What was built
 
@@ -97,11 +46,8 @@ enforcement story as scored), not to invent a replacement primitive.
     its holder presents a valid ML-DSA-87 signature over a domain-separated
     registration digest for that key — that signature IS the
     proof-of-possession, verified in-contract via the `pqcVerify`
-    precompile. (The `pqcKeyStatus` precompile at 0x…0a02 is NOT called
-    in-contract: its selector is unresolved — `packages/lab/lib.mjs`
-    `keyStatusViaPrecompile` throws — so chain-side registration status is
-    checked off-chain by the deploy script via REST `keyStatus` instead.
-    No claim is made that the contract reads it.)
+    precompile. (ProxyPolicy does not call the `pqcKeyStatus` precompile;
+    MandateGateV2, below, does.)
   - `setPolicy(policyHash, softLimitPerPayment, budgetTotal, validUntil,
     ownerSig, nonce)`: owner ML-DSA signature verified in-contract; the
     policy hash is the sha256 of the canonical `policy/policy.md`, so
@@ -143,8 +89,7 @@ enforcement story as scored), not to invent a replacement primitive.
 - `contracts/test/ProxyPolicy.t.sol` + `contracts/test/mocks/MockPqcVerify.sol`
   — Foundry tests (see below). `contracts/lib/forge-std` is vendored
   (plain files, v1.17.0) so the build needs no submodule init.
-- `scripts/deploy-proxy-policy.mjs` — deployment script, WRITTEN but NOT
-  RUN (see "Deployment readiness").
+- `scripts/deploy-proxy-policy.mjs` — deployment script, written and never run.
 
 ### Tests (2026-11-29, `forge test`, Foundry 1.8.6, solc 0.8.24)
 
@@ -168,41 +113,5 @@ enforcement story as scored), not to invent a replacement primitive.
   `MockPqcVerify`, a TEST DOUBLE labelled as such in its source. It
   accepts a signature iff its first 32 bytes equal
   `keccak256(pk || message)` — it is NOT ML-DSA-87 and proves nothing
-  about ML-DSA itself. It proves the CONTRACT's control flow. The real
-  verify path is proven only by the live Diana deployment; probe PR6
-  already proved the real precompile agrees with `@qorechain/pqc` on
-  the same call encoding. **No live-verification claim is made until
-  deployment happens.**
-
-### Deployment readiness
-
-- Script: `scripts/deploy-proxy-policy.mjs` (Node built-ins + `forge`/`cast`
-  1.8.6). Preflight gates, in order: REST chain id is `qorechain-diana`;
-  owner `keyStatus` is registered + `possessionProven` + `algorithm_id` 1;
-  deployer EVM balance > 0 and ≥ 0.01 QOR floor (estimate with margin);
-  no existing `evidence/runs/P16-proxy.json` deployment record (unless
-  `--force`). On success it verifies code is present, `pqcVerifyPrecompile()`
-  returns 0x…0a01, and both keys start unregistered, then writes
-  `evidence/runs/P16-proxy.json` (recordRun shape, picked up by
-  `scripts/build-claims.mjs`).
-- **BLOCKED on funding**: all team accounts are at 0 uqor; faucet claims
-  are pending via the coordinator. The script was NOT run, nothing was
-  broadcast, nothing was funded by this workstream.
-- Still needed after funding (P16 follow-up run, needs the owner + agent
-  ML-DSA keys — not part of the deploy script): `registerOwnerKey` +
-  `registerAgentKey` + `setPolicy` + first owner-signed `anchorLog` mined
-  and verified, each tx recorded in `evidence/runs/`.
-- QCAI note on the contract: NOT started — needs coordinator approval
-  before any QCAI spend (see "Scope of the restore" above).
-
-### The honest Tech statement
-
-**Regent stands at Tech 20 until the contract is DEPLOYED and verified on
-Diana.** Code as-shipped — however well tested — is Tech 20: the point
-file 24 priced (Tech 21) was for in-contract ML-DSA verification that a
-judge can call on chain, and an undeployed contract is not that. Tech 21
-is claimed only once `evidence/runs/P16-proxy.json` holds a mined
-deployment address AND the P16 follow-up run (owner key registered,
-agent key registered, policy set, first owner-signed `anchorLog` mined)
-is verified. The plan's "recovers the point elsewhere" claim is not
-repeated here: it double-counts v1 items.
+  about ML-DSA itself. It proves the CONTRACT's control flow. Probe PR6 proved the real precompile agrees with `@qorechain/pqc` on
+  the same call encoding; ProxyPolicy itself was never deployed.
