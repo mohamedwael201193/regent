@@ -210,7 +210,7 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
   as-recorded. The snapshot needs a re-capture / correction by the
   evidence owner — flagged to the coordinator, not silently rewritten.
   Cost: **$7/mo** (Starter, never sleeps); no Postgres yet.
-- Team accounts exist (owner `qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h`,
+- Builder accounts exist (owner `qor13lwystwlgq638gwmglqm6vu6vp24hew8c6s39h`,
   agent `qor12qw53hhcr7cxrkpslc7rycw94vlg7k5ht0994a`) but are **not yet
   registered on chain and not funded**; no grants exist. The MCP server,
   CLI status, grant plan, and live status smoke test all pass read-only
@@ -226,7 +226,7 @@ Basic 256 MB) when the log publisher publishes live rows — not before.
 - **Identity change (2026-11-29, evening):** the earlier owner/agent keys
   were lost with the previous build machine, so Regent moves to a fresh
   owner (`qor1wfn3fmdjpnkp4z9lp0u6gc7d0gsg328sqyvnj4`) and agent
-  (`qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9`), plus two team payees
+  (`qor1t4sruezfzpwt569tc6xwk8yc6es6ly4qel6gc9`), plus two builder payees
   (Rent `qor16vyuk3z6agw0xfcmt86cxptngzxeclu677h4ns`, Hosting
   `qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0`). `policy/policy.md` now
   carries these real addresses (policy hash in the grant memo is

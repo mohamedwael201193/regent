@@ -35,7 +35,7 @@ sign-in required** at https://docs.qorechain.io/dashboard/faucet.
 Faucet claims need a signed-in browser session, so the coordinator claims for
 the addresses this builder generates.
 
-Team accounts generated 2026-11-29 (keystores 0600 in `~/.regent` +
+Builder accounts generated 2026-11-29 (keystores 0600 in `~/.regent` +
 `~/.regent-probes`; passphrases in `~/.regent-probes/passphrases.env`, 0600,
 never printed; addresses only in `ops/accounts.json`):
 
