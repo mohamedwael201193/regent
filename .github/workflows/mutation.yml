@@ -1,0 +1,36 @@
+name: Mutation tests
+# Breaks each contract check one at a time (contracts/script/mutations*.json); the Foundry suite must fail on every
+# mutant. Runs when the contracts or the mutant lists change, weekly, and on demand. Exit 1 if any mutant survives.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - '.github/workflows/mutation.yml'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ['', 'v2']
+    name: mutants ${{ matrix.set == '' && 'MandateGate + DecisionLog' || 'MandateGateV2' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+      - run: node contracts/script/mutation-check.mjs ${{ matrix.set != '' && format('--set {0}', matrix.set) || '' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-results-${{ matrix.set || 'v1' }}
+          path: contracts/mutations*-results.json
