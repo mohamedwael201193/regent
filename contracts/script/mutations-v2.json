@@ -1,0 +1,135 @@
+[
+ {
+  "id": "V00",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "accept-all verifier",
+  "from": "        return abi.decode(ret, (bool));",
+  "to": "        return true;"
+ },
+ {
+  "id": "V01",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "bind/rebind: registry check removed (squatting possible)",
+  "from": "        if (registryKeyHash(owner) != pkHash) revert NotRegisteredKey();\n",
+  "to": ""
+ },
+ {
+  "id": "V02",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "setPolicy: KeyNotCurrent check removed (retired key works)",
+  "from": "        if (registryKeyHash(owner) != m.pkHash) revert KeyNotCurrent();\n",
+  "to": ""
+ },
+ {
+  "id": "V03",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "allows: registry check removed (fails open after rotation)",
+  "from": "        if (registryKeyHash(owner) != m.pkHash) return false;\n",
+  "to": ""
+ },
+ {
+  "id": "V04",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "rebind: StillCurrent check removed",
+  "from": "        if (registryKeyHash(owner) == old) revert StillCurrent();\n",
+  "to": ""
+ },
+ {
+  "id": "V05",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "rebind: NotBound check removed",
+  "from": "        if (old == bytes32(0)) revert NotBound();\n",
+  "to": ""
+ },
+ {
+  "id": "V06",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "rebind: old caps kept",
+  "from": "        m.perTxUqor = 0;\n        m.dailyUqor = 0;\n",
+  "to": ""
+ },
+ {
+  "id": "V07",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "rebind: old payees kept",
+  "from": "        m.policyHash = bytes32(0);\n        delete m.payees;\n",
+  "to": "        m.policyHash = bytes32(0);\n"
+ },
+ {
+  "id": "V08",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "rebind: nonce reset (old signatures replay)",
+  "from": "        emit Rebound(owner, old, pkHash);",
+  "to": "        m.nonce = 0;\n        emit Rebound(owner, old, pkHash);"
+ },
+ {
+  "id": "V09",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "registry: 'registered' flag ignored",
+  "from": "if (!registered || algoId",
+  "to": "if (algoId"
+ },
+ {
+  "id": "V10",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "registry: algorithm id ignored",
+  "from": "algoId != ALGO_ML_DSA_87 || ",
+  "to": ""
+ },
+ {
+  "id": "V11",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "registry: proof of possession ignored",
+  "from": "|| !proven || pk.length",
+  "to": "|| pk.length"
+ },
+ {
+  "id": "V12",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "registry: key length ignored",
+  "from": "|| pk.length != PK_BYTES) return bytes32(0);",
+  "to": ") return bytes32(0);"
+ },
+ {
+  "id": "V13",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "setPolicy: WrongKey check removed",
+  "from": "        if (keccak256(pk) != m.pkHash) revert WrongKey();\n",
+  "to": ""
+ },
+ {
+  "id": "V14",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "setPolicy: nonce check removed",
+  "from": "        if (nonce != m.nonce + 1) revert BadNonce(m.nonce + 1, nonce);\n",
+  "to": ""
+ },
+ {
+  "id": "V15",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "bind: AlreadyBound check removed",
+  "from": "        if (m.pkHash != bytes32(0)) revert AlreadyBound();\n",
+  "to": ""
+ },
+ {
+  "id": "V16",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "allows: cap check removed",
+  "from": "if (m.nonce == 0 || m.perTxUqor == 0 || amountUqor > m.perTxUqor) return false;",
+  "to": "if (m.nonce == 0 || m.perTxUqor == 0) return false;"
+ },
+ {
+  "id": "V17",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "setPolicy: payee limit removed",
+  "from": "        if (payees.length > MAX_PAYEES) revert TooManyPayees();\n",
+  "to": ""
+ },
+ {
+  "id": "V18",
+  "file": "contracts/MandateGateV2.sol",
+  "what": "registry: short answer not rejected",
+  "from": "if (!ok || ret.length < 160) return bytes32(0);",
+  "to": "if (!ok) return bytes32(0);"
+ }
+]
