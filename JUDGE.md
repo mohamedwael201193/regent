@@ -2,7 +2,7 @@
 
 Everything runs on QoreChain testnet `qorechain-diana`. Nothing is simulated, and you need no keys of ours.
 
-1. **Watch the film (2:17).** [media/regent-demo.mp4](media/regent-demo.mp4) is one continuous run on production: key, test QOR, post-quantum key, mandate, signed commands, a refusal by the chain, revoke, and the next bill refused.
+1. **Watch the film (2:59).** [docs/media/regent-film.mp4](docs/media/regent-film.mp4) runs a real QoreX wallet on production: connect, grant the mandate, post-quantum limits, a sealed payment inside them, a refusal above the cap, a refusal by the chain (code 4), a payment proposed by a model in NEAR AI's TEE, then the explorer and the Judges page. Waits are sped up and marked on screen. Captions: [docs/media/regent-film.srt](docs/media/regent-film.srt). The earlier recording (2:17, browser key) is [media/regent-demo.mp4](media/regent-demo.mp4).
 2. **Run it yourself (about 3 minutes).** Open https://regent-app-six.vercel.app/owner on a phone or desktop.
    - Create a key and press **Get 1 test QOR**.
    - Press **Register post-quantum key** (ML-DSA-87 goes on chain), then **Let Regent act** and sign the mandate.
