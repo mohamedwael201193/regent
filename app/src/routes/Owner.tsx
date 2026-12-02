@@ -228,6 +228,8 @@ export function Owner() {
   // After a drip the proxied balance can be a few seconds stale (edge cache):
   // re-read until the new QOR shows, for up to about 45 s.
   const [awaitingDrip, setAwaitingDrip] = useState(false);
+  // Keep the drip's confirmation (and its tx link) on screen after the balance refreshes past the threshold.
+  const [dripped, setDripped] = useState(false);
   const balanceBeforeDrip = useRef<number | null>(null);
   useEffect(() => {
     if (awaitingDrip && balanceBeforeDrip.current === null) balanceBeforeDrip.current = ownBalance ?? 0;
@@ -821,7 +823,7 @@ export function Owner() {
             <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c' }}>
               Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
             </p>
-            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={qorexAddr} onDone={() => setAwaitingDrip(true)} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: give Regent limits. QoreX registers your post-quantum key with that first transaction.'} />}
+            {((ownBalance !== null && ownBalance < 0.3) || dripped) && <DripButton address={qorexAddr} onDone={() => { setAwaitingDrip(true); setDripped(true); }} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: give Regent limits. QoreX registers your post-quantum key with that first transaction.'} />}
           </div>
         )}
         {!qorexAddr && !hasVault && (
@@ -888,7 +890,7 @@ export function Owner() {
             <p style={{ margin: '10px 0 0', fontSize: 16, color: '#3d434c' }}>
               Balance: {ownBalance === null ? 'reading…' : `${ownBalance.toFixed(4)} QOR`}
             </p>
-            {ownBalance !== null && ownBalance < 0.3 && <DripButton address={address} onDone={() => setAwaitingDrip(true)} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: register your post-quantum key.'} />}
+            {((ownBalance !== null && ownBalance < 0.3) || dripped) && <DripButton address={address} onDone={() => { setAwaitingDrip(true); setDripped(true); }} next={pqRegistered ? 'Next: give Regent limits.' : 'Next: register your post-quantum key.'} />}
           </div>
         )}
         {!busy && txp && outcomeWhere === 'key' && <TxStepper p={txp} />}
