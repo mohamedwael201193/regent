@@ -17,7 +17,7 @@
     "prepare": "npm run build -w @regent/core",
     "reverify": "node scripts/reverify.mjs",
     "secret-scan": "node scripts/secret-scan.mjs .",
-    "test": "npm run test -w @regent/core && npm run test -w @regent/mcp",
+    "test": "npm run test -w @regent/core && npm run test -w @regent/mcp && node --test ops/render/gate-relay.test.mjs",
     "typecheck": "npm run typecheck -w @regent/core && npm run typecheck -w @regent/mcp && npm run typecheck -w @regent/lab"
   },
   "type": "module",
