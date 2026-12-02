@@ -479,6 +479,30 @@ The current mapping, with transactions, is the table "Track requirements, one by
 
 ---
 
+## Why NEAR AI Cloud
+
+Regent sends a model only what the owner opts into (`ask` and `obey`), and even that text describes payments. We wanted a model host that cannot read it, and that proves which model answered. NEAR AI Cloud is the one we found that does both behind an ordinary API. Every claim below links to NEAR AI's own documentation; what we measured ourselves is marked as ours.
+
+| What NEAR AI Cloud offers | What it means for Regent | Source |
+|---|---|---|
+| An OpenAI-compatible API at `https://cloud-api.near.ai/v1` | One client and one key; switching models is a string. Our fallback runs on the same key | [docs.near.ai/llms.txt](https://docs.near.ai/llms.txt) |
+| "Confidential TEE" models run in Trusted Execution Environments on NEAR AI's own GPUs: "nobody, not even NEAR, can see your prompts or outputs" | The owner's `ask` text is not readable by the model host. Both models Regent uses are in this tier | [Available models](https://docs.near.ai/cloud/models) |
+| The hardware: Intel TDX confidential VMs with NVIDIA confidential-computing GPUs (8x H200 per node), and the gateway in its own TEE | The isolation comes from hardware, not from a policy promise | [Private inference](https://docs.near.ai/cloud/private-inference) |
+| Remote attestation: an Intel TDX quote and NVIDIA GPU evidence, bound to a client nonce and to the model's signing key | Anyone can check that the model runs on genuine TEE hardware, and which key signs its answers | [Model attestations](https://docs.near.ai/cloud/verification/cloud-api/model-attestations), [verification](https://docs.near.ai/cloud/verification) |
+| Every chat completion is signed inside the TEE: `GET /v1/signature/<chat_id>` returns a signature over `<model>:<sha256 request>:<sha256 response>` | Regent verifies each answer before acting on it, and keeps the receipt in its signed log. A model answer is now as auditable as a transaction | [Response signatures](https://docs.near.ai/cloud/verification/cloud-api/response-signatures) |
+| End-to-end encryption: the request is encrypted to the model's attested public key before it leaves the client | Regent's host encrypts the prompt; the gateway in between sees ciphertext | [E2EE chat completions](https://docs.near.ai/cloud/guides/e2ee-chat-completions) |
+| A public Verification Center that re-checks a receipt or a model's attestation in the browser | A judge can re-check any receipt from the Judges page with one click, without our code | [Verification Center](https://docs.near.ai/cloud/verification/verification-center) |
+| "Model providers, cloud providers, and NEAR AI cannot access, view, or use your data for training" | The text is not used to train anything | [NEAR AI docs home](https://docs.near.ai/index) |
+| Cheap open models, priced per million tokens in `/v1/models` | GLM-5.3 Flash costs $0.08 in and $0.50 out per million tokens. **Measured by us:** an `ask` uses about 215 prompt and 60 completion tokens, about $0.00005 | [`/v1/models`](https://cloud-api.near.ai/v1/models) |
+
+**Which model and why.** `z-ai/glm-5.3-flash` is the cheapest Confidential TEE text model listed, and in our own benchmark it returned the command format correctly 21 times out of 21. That holds with `reasoning_effort: "low"`; without it, reasoning used up the token budget ([reasoning models](https://docs.near.ai/cloud/reasoning-models)). The fallback, `Qwen/Qwen3.6-35B-A3B-FP8` ($0.17 / $1.10), is also a Confidential TEE model, with thinking turned off; it also scored 21 of 21. Both can be overridden with `REGENT_MODEL` and `REGENT_MODEL_FALLBACK`.
+
+**What it does not give us, and what we do not claim.**
+- The guarantees hold only for the TEE tiers. NEAR AI also routes "Incognito" models (OpenAI, Anthropic, Gemini and others), which run "on the provider's infrastructure, outside a TEE". Our previous default, Gemini 2.5 Flash, was one of them ([Available models](https://docs.near.ai/cloud/models)).
+- We found no general "zero retention" statement for chat completions. The Responses API page says NEAR AI "does not store the raw request, response, output items, or conversation history", but Regent uses chat completions. So we claim only what the docs say: TEE isolation, and no access or training use.
+- A verified receipt proves which model produced an answer and that it was not altered. It does not make the answer right. That is why the answer still goes through Regent's checks and then the chain, as the `obey` rows show.
+- The model never holds a key, and it never sees anything the owner did not send with `ask` or `obey`.
+
 ## What we used
 
 | Layer | Tools |
@@ -486,7 +510,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 | Chain | QoreChain testnet `qorechain-diana`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` |
 | Post-quantum | ML-DSA-87 (NIST FIPS 204), signature size 4,627 bytes, `@qorechain/pqc` 0.2.3; the `pqcVerify` precompile (`0x0A01`) inside MandateGate |
 | Contracts | Solidity 0.8, Foundry: DecisionLog and MandateGate |
-| Language model (opt-in, `ask` and `obey`) | NEAR AI Cloud, OpenAI-compatible: `google/gemini-2.5-flash`, fallback `deepseek/deepseek-v3.2` |
+| Language model (opt-in, `ask` and `obey`) | NEAR AI Cloud, Confidential TEE models: `z-ai/glm-5.3-flash`, fallback `Qwen/Qwen3.6-35B-A3B-FP8`; `@nearai/inference-sdk` 0.3.0 for E2EE and response verification |
 | SDK | `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/mcp` 0.1.1, `@cosmjs/*` 0.39.0, `cosmjs-types`, `viem` |
 | Agent interface | Model Context Protocol SDK 1.32.2, `zod` schemas on every tool |
 | Core | TypeScript, Node 22, hash-chained log, canonical JSON, deterministic signing |
@@ -503,7 +527,7 @@ The current mapping, with transactions, is the table "Track requirements, one by
 
 - **One always-on host.** The agent runs as one Render service with one persistent disk. If it is down, bills wait and nothing is paid. Nothing unsafe can happen either, because every limit lives in the grants, not in the host.
 - **The hard limits are the chain's; two soft ones are Regent's.** The allow-list, the spend cap, the expiry and the linked key's spending rule are enforced by QoreChain. The 1 QOR per-command soft limit and the prompt-injection check are Regent's own policy, so it asks first. If they failed, the chain limits would still hold.
-- **A fixed command grammar in the owner thread, plus an opt-in model.** Owner messages are matched against five commands (pay, bill, prove, stop, status). A message that starts with `ask` or `obey` goes to a language model, which may propose one of those commands; nothing else is sent to a model. The hosted agent needs a model key in its environment for these two. Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
+- **A fixed command grammar in the owner thread, plus an opt-in model.** Owner messages are matched against five commands (pay, bill, prove, stop, status). A message that starts with `ask` or `obey` goes to a language model in a NEAR AI TEE, which may propose one of those commands; nothing else is sent to a model. The hosted agent runs these today (see the hosted runs above). Model-driven decisions come through the MCP server and land in the same signed log. When no model answers, the rules daemon decides.
 - **Two owner signers.** QoreX 0.4.6 signs the grants (after its own "tap again to approve" warning), the revoke and the commands; recorded on production in `evidence/runs/2026-12-02-qorex-sealed-prod.json`. The browser key is the fallback: an in-app testnet wallet encrypted with your passphrase. The team owner's smart-account rule and link were set up with a script key, not QoreX. Testnet only.
 - **Not everything is post-quantum.** EVM window calls and DecisionLog anchors are EVM transactions signed with secp256k1. The key linked to the smart account is secp256k1, because that is what the module links. Grants, payments, revokes and thread messages carry the ML-DSA-87 layer (see `qore pq status` above).
 - **The drip is bounded.** 1 test QOR once per address, at most 40 a day. If it runs dry, use the official faucet.
