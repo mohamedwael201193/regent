@@ -33,9 +33,9 @@ Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: Qore
 
 ![Regent: give your AI a mandate, not your key. A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4](docs/media/cover.png)
 
-[![Demo film: one real run on QoreChain testnet, 2:17](media/regent-demo-poster.jpg)](media/regent-demo.mp4)
+[![Film: a real QoreX wallet runs Regent on QoreChain testnet, 2:56. The chain refuses a payment to a stranger, code 4](docs/media/regent-film-poster.jpg)](docs/media/regent-film.mp4)
 
-The film is one continuous run on production: a fresh browser makes a key, takes 1 test QOR, registers an ML-DSA-87 key, grants the mandate, then talks to Regent. It pays rent, the chain refuses a payment to a stranger (code 4), Regent ignores a prompt injection, a bill starts, the owner revokes everything, and the next bill is refused by the chain (code 2). Waits are sped up and captioned; every hash on screen is on chain.
+The film scrolls the landing page, then runs the flow on production with a real QoreX wallet: the owner signs the mandate (grant tx `B096C50CDE0D2B1D09DB2C2EF26C2FCC3ECE75B2B41E2EF8827F10DB59A3DD88`) and post-quantum limits of 0.05 QOR a payment and 0.3 QOR a day (MandateGate change #3). A sealed pay inside the limits lands with code 0 (`E4A9B5CB345B665F4F66A1F9E5E0E4B97063D571CBEB0141D4E580519B2EDF91`). 0.06 QOR is refused by Regent before the chain. A payee outside the grant is refused by the chain, code 4 (`8CB66797034F2EC3E1D9F7A848EC405662783D064E75B08375C84ABC4F31A166`). An `ask` goes to GLM-5.3 Flash in NEAR AI's TEE and its signed reply checks out, then Regent's checks and the chain decide (`5242AFF3998BD4F64891F4C1FA07E8562D0E76395CFF7677390A3EA6A549AD8C`, code 0). It ends on the explorer and the Judges page. Waits are sped up and labelled on screen; captions: [docs/media/regent-film.srt](docs/media/regent-film.srt). The earlier full-length recording (2:17, browser key) is [media/regent-demo.mp4](media/regent-demo.mp4).
 
 | | |
 |---|---|
@@ -44,7 +44,8 @@ The film is one continuous run on production: a fresh browser makes a key, takes
 | Always-on agent (health, public threads) | https://regent-watch.onrender.com/health · https://regent-watch.onrender.com/clients |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
 | Proof feed (claims recorded 28 to 30 Nov; every request re-checks each hash against the chain and stamps `verifiedAt`) | https://regent-monitor-api.onrender.com/feed |
-| Demo film (2:17, one real run on testnet, narrated) | [media/regent-demo.mp4](media/regent-demo.mp4) |
+| Film (2:56, a real QoreX wallet, live on testnet, narrated) | [docs/media/regent-film.mp4](docs/media/regent-film.mp4) |
+| Earlier recording (2:17, browser key) | [media/regent-demo.mp4](media/regent-demo.mp4) |
 | Guide for judges (five minutes) | [JUDGE.md](JUDGE.md) |
 | License | MIT, see `LICENSE` |
 
