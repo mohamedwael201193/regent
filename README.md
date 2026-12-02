@@ -622,6 +622,18 @@ npm run reverify
 
 Re-run for this README on 2 Dec 2026: `forge test` gave 110 passed, 0 failed, and `npm run reverify` gave `reverify: OK (101 checks)`.
 
+## Deployed contracts
+
+All on QoreChain Diana testnet, EVM chain id 9800. No contract holds funds. Each runtime code is re-compiled from source and compared by `npm run reverify`.
+
+| Contract | Address | Calls | Runtime | Deploy |
+|---|---|---|---|---|
+| MandateGateV2 | [`0xE71c801586b3a95a4de9D3eF4B0663686d4017eB`](https://explore.qore.network/address/0xE71c801586b3a95a4de9D3eF4B0663686d4017eB) | `pqcVerify` 0x0A01, `pqcKeyStatus` 0x0A02 | 5,906 bytes, keccak `0x0c756813…3b26d` | [`0xbfb255ef…`](https://explore.qore.network/tx/0xbfb255ef9e7be5e6adf840ab409c262e698097dbf6b05c591f9854509aa3629b), block 11,152,681 |
+| MandateGate | [`0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f`](https://explore.qore.network/address/0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f) | `pqcVerify` 0x0A01 | 4,769 bytes, keccak `0x62067a7f…74ba1` | [`0x98995874…`](https://explore.qore.network/tx/0x989958744e7b804d122d18c81cf872070fe93df47d14375b106cfab50b057844), block 11,121,062 |
+| DecisionLog | [`0x05b978b827050c1127ecb04e49f95b7bd364aa40`](https://explore.qore.network/address/0x05b978b827050c1127ecb04e49f95b7bd364aa40) | none (write-only record) | 897 bytes, keccak `0x977f2373…b5c18` | |
+
+Build facts (solc `0.8.24+commit.e11b9ed9`, 200 optimizer runs): [`contracts/*.deployed.json`](contracts/). The explorer opens on Mainnet: switch its header to Testnet once.
+
 ## What Regent does
 
 **For the owner**
