@@ -1,128 +1,100 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Tag } from '../components/bits';
 import { TxLink } from '../components/TxLink';
+import { LiveGuarantees } from '../components/LiveGuarantees';
 import { useSnapshot } from '../lib/useSnapshot';
+import { fetchGrants, fetchRegisteredKey } from '../lib/chain';
+import { fetchThread } from '../lib/clientThread';
+import { LIVE_AGENT } from '../lib/liveAgent';
+
+type StepState = 'done' | 'next' | 'todo' | 'checking';
+
+/** The owner's own progress, read from the chain and the agent's thread for the address this browser last used. */
+function useOwnerProgress() {
+  const [addr] = useState(() => localStorage.getItem('rg-owner-addr') ?? '');
+  const [state, setState] = useState<{ key: boolean | null; grants: boolean | null; talked: boolean | null }>({ key: null, grants: null, talked: null });
+  useEffect(() => {
+    if (!addr) return;
+    let live = true;
+    fetchRegisteredKey(addr).then(() => live && setState((s) => ({ ...s, key: true })), () => live && setState((s) => ({ ...s, key: false })));
+    fetchGrants(addr, LIVE_AGENT).then(
+      (j) => live && setState((s) => ({ ...s, grants: ((j as { grants?: unknown[] }).grants?.length ?? 0) > 0 })),
+      () => live && setState((s) => ({ ...s, grants: false })),
+    );
+    fetchThread(addr).then(
+      (rows) => live && setState((s) => ({ ...s, talked: rows.some((r) => r.from === addr) })),
+      () => live && setState((s) => ({ ...s, talked: false })),
+    );
+    return () => { live = false; };
+  }, [addr]);
+  return { addr, ...state };
+}
 
 export function Overview() {
   const { data, tag } = useSnapshot();
-  const [dismissed, setDismissed] = useState(() => localStorage.getItem('rg-starthere') === 'done');
   const claims = data?.claims ?? [];
   const last = claims[0];
+  const me = useOwnerProgress();
 
-  // Each step is done when the owner has actually visited that section —
-  // AppShell records the visit in localStorage on navigation.
-  const steps = [
-    { done: localStorage.getItem('rg-visited-owner') === '1', title: 'Write the mandate', text: 'Open the owner console and read what Regent may do — in sentences, not code.', cta: 'Open the owner console', to: '/owner' },
-    { done: localStorage.getItem('rg-visited-agent') === '1', title: 'See the agent work', text: 'The latest decisions the agent made (duplicates hidden), each signature checked in your browser against the agent key.', cta: 'Open the agent feed', to: '/agent' },
-    { done: localStorage.getItem('rg-visited-lab') === '1', title: 'Try to steal it', text: 'Fire a forbidden transfer in the lab and watch the chain refuse it.', cta: 'Open the lab', to: '/lab' },
+  const raw: { title: string; text: string; done: boolean | null; cta: string; to: string }[] = [
+    { title: 'Connect a signer', text: 'QoreX, or a key kept in this browser. Your key never leaves it.', done: me.addr ? true : false, cta: 'Connect', to: '/owner' },
+    { title: 'Give Regent limits', text: 'Payees, a cap and an expiry, signed once. The chain enforces them.', done: me.addr ? me.grants : false, cta: 'Set limits', to: '/owner#mandate' },
+    { title: 'Send a sealed command', text: 'Signed with ML-DSA-87, sealed with ML-KEM-1024. Regent answers, signed.', done: me.addr ? me.talked : false, cta: 'Talk to Regent', to: '/owner#talk' },
+    { title: 'Revoke at any time', text: 'One transaction. From the next block the chain refuses Regent.', done: false, cta: 'Open controls', to: '/owner#mandate' },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
-  const nextIdx = steps.findIndex((s) => !s.done);
+  const firstOpen = raw.findIndex((s) => s.done === false);
+  const steps = raw.map((s, i) => ({ ...s, state: (s.done === null ? 'checking' : s.done ? 'done' : i === firstOpen ? 'next' : 'todo') as StepState }));
+  const doneCount = steps.filter((s) => s.state === 'done').length;
 
   return (
-    <div>
-      <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Overview</h1>
-      <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 640 }}>
-        Regent pays, stakes and votes for you — inside grants the chain enforces.
-      </p>
+    <div className="rg-ov">
+      <header className="rg-ov__head">
+        <p className="rg-ov__eyebrow">Agents propose · you hold signing and limits · the chain enforces</p>
+        <h1 className="rg-ov__title">Your agent, on a mandate</h1>
+        <p className="rg-ov__lead">Regent pays listed payees, stakes and votes for you, only inside grants QoreChain enforces. Four steps, about three minutes.</p>
+      </header>
 
-      {!dismissed && (
-        <section aria-label="Start here" className="rg-card rg-card--regent" style={{ padding: 24, marginTop: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: '0.04em' }}>START HERE · {doneCount} OF 3 DONE</p>
-            <button
-              onClick={() => {
-                localStorage.setItem('rg-starthere', 'done');
-                setDismissed(true);
-              }}
-              aria-label="Dismiss the start-here card"
-              style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', minHeight: 44, minWidth: 44 }}
-            >
-              ×
-            </button>
-          </div>
-          <h2 style={{ fontSize: 24, fontWeight: 800, margin: '8px 0 4px' }}>Three steps, about two minutes</h2>
-          <div style={{ height: 6, borderRadius: 999, background: 'rgba(11,15,20,.1)', margin: '14px 0 20px', overflow: 'hidden' }}>
-            <div style={{ width: `${(doneCount / 3) * 100}%`, height: '100%', background: '#5B3DF5', transition: 'width .5s cubic-bezier(.16,1,.3,1)' }} />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }} className="rg-steps">
-            {steps.map((s, i) => (
-              <div key={s.title} className="rg-step" style={{ border: '1px solid rgba(11,15,20,.12)', borderRadius: 16, padding: 18, background: '#fff' }}>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      background: s.done ? '#1F9D6B' : '#F6F4EF',
-                      color: s.done ? '#fff' : '#0B0F14',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 700,
-                      fontSize: 14,
-                    }}
-                  >
-                    {s.done ? '✓' : i + 1}
-                  </span>
-                  <strong>{s.title}</strong>
-                </div>
-                <p className="rg-step__text" style={{ color: '#3d434c', lineHeight: 1.6, margin: '10px 0 14px' }}>{s.text}</p>
-                <Link className={`rg-btn rg-btn--sm ${i === nextIdx ? 'rg-btn--accent' : 'rg-btn--ghost'}`} to={s.to}>
-                  {i === nextIdx ? `Start: ${s.cta}` : s.cta} →
+      <section aria-label="Your progress" className="rg-card rg-path">
+        <div className="rg-path__top">
+          <p className="rg-path__count">{me.addr ? `${doneCount} of 3 done for ${me.addr.slice(0, 10)}…${me.addr.slice(-4)}` : 'Start with step 1'}</p>
+          <div className="rg-path__bar" aria-hidden><span style={{ width: `${(Math.min(doneCount, 3) / 3) * 100}%` }} /></div>
+        </div>
+        <ol className="rg-path__list">
+          {steps.map((s, i) => (
+            <li key={s.title} className={`rg-path__step is-${s.state}`} style={{ animationDelay: `${i * 70}ms` }}>
+              <span className="rg-path__dot" aria-hidden>{s.state === 'done' ? '✓' : i + 1}</span>
+              <div className="rg-path__body">
+                <p className="rg-path__title">{s.title}</p>
+                <p className="rg-path__text">{s.text}</p>
+                <Link className={`rg-btn rg-btn--sm ${s.state === 'next' ? 'rg-btn--accent' : 'rg-btn--ghost'}`} to={s.to}>
+                  {s.state === 'done' ? 'Done · open' : s.cta} →
                 </Link>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </li>
+          ))}
+        </ol>
+        {me.addr && <p className="rg-path__note">Read from QoreChain and Regent’s thread for this address just now.</p>}
+      </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginTop: 24 }}>
-        <section className="rg-card" style={{ padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>The mandate</h2>
-            <Tag kind={tag} />
-          </div>
-          <p className="rg-nums" style={{ fontSize: 40, fontWeight: 800, margin: '14px 0 4px' }}>
-            <Count to={5} /> QOR
-          </p>
-          <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
-            Total payment budget to listed payees. Staking up to 20 QOR with Graviton.
-            Four grants, expiring 17 Dec 2026 — the mandate as written. All four are on chain, signed with the identity 3 owner key on 30 Nov 2026, created and run by the team on the testnet rather than signed personally by a person.
-          </p>
-          <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/owner" style={{ marginTop: 14 }}>
-            Open the owner console →
-          </Link>
+      <div style={{ marginTop: 20 }}><LiveGuarantees compact /></div>
+
+      <div className="rg-ov__stats">
+        <section className="rg-card rg-stat">
+          <div className="rg-stat__head"><h2>The recorded mandate</h2><Tag kind={tag} /></div>
+          <p className="rg-nums rg-stat__num"><Count to={5} /> QOR</p>
+          <p className="rg-stat__text">Payment budget to listed payees, 20 QOR of staking with one validator, until 17 Dec 2026.</p>
         </section>
-        <section className="rg-card rg-card--ok" style={{ padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>Quantum safety</h2>
-            <Tag kind="RECORDED" />
-          </div>
-          <p className="rg-nums" style={{ fontSize: 40, fontWeight: 800, margin: '14px 0 4px' }}>
-            <Count to={4627} /> B
-          </p>
-          <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
-            ML-DSA-87 signature on every agent action (hybrid-signed with
-            secp256k1), verified by consensus. A classical-only key signs nothing from a registered account.
-          </p>
-          <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/agent" style={{ marginTop: 14 }}>
-            Verify a signature →
-          </Link>
+        <section className="rg-card rg-stat rg-card--ok">
+          <div className="rg-stat__head"><h2>Post-quantum signature</h2><Tag kind="RECORDED" /></div>
+          <p className="rg-nums rg-stat__num"><Count to={4627} /> B</p>
+          <p className="rg-stat__text">ML-DSA-87 on every agent action, beside secp256k1, verified by the chain.</p>
         </section>
-        <section className="rg-card rg-card--refused" style={{ padding: 20, background: '#fdf3f2' }}>
-          <h2 style={{ margin: 0, fontSize: 18, color: '#a92e26' }}>Refused by the chain</h2>
-          <p className="rg-nums" style={{ fontSize: 40, fontWeight: 800, margin: '14px 0 4px' }}>
-            <Count to={4} />
-          </p>
-          <p style={{ margin: 0, color: '#3d434c', lineHeight: 1.6 }}>
-            Recorded refusals: stranger payment, over-limit payment, wrong validator,
-            acting after revoke. Each one a mined transaction.
-          </p>
-          <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/lab" style={{ marginTop: 14 }}>
-            Try it in the lab →
-          </Link>
+        <section className="rg-card rg-stat rg-card--refused">
+          <div className="rg-stat__head"><h2>Refused by the chain</h2><Tag kind="RECORDED" /></div>
+          <p className="rg-nums rg-stat__num"><Count to={4} /></p>
+          <p className="rg-stat__text">Stranger payee, over the cap, wrong validator, after revoke. Each a mined transaction.</p>
+          <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/lab">Try it in the lab →</Link>
         </section>
       </div>
 
@@ -130,11 +102,11 @@ export function Overview() {
         <h2 style={{ margin: '0 0 10px', fontSize: 18 }}>Latest recorded action</h2>
         {last ? (
           <>
-            <p style={{ margin: '0 0 8px', lineHeight: 1.6 }}>{last.label}</p>
+            <p style={{ margin: '0 0 8px', lineHeight: 1.6, fontSize: 16 }}>{last.label}</p>
             <TxLink hash={last.hash} />
           </>
         ) : (
-          <p style={{ margin: 0, color: '#4b5563' }}>Snapshot loading…</p>
+          <p style={{ margin: 0, color: '#3d434c' }}>Loading…</p>
         )}
       </section>
     </div>
