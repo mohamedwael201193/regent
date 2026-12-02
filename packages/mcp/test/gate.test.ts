@@ -13,14 +13,18 @@ describe('MandateGate verdict', () => {
   });
   it('allows a listed payee within the signed cap', () => expect(gateVerdict(m, payee, 50_000n).ok).toBe(true));
   it('refuses a payee the owner did not sign', () => expect(gateVerdict(m, 'qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0', 1n).ok).toBe(false));
-  it('refuses above the signed per-payment cap', () => expect(gateVerdict(m, payee, 50_001n).ok).toBe(false));
+  it('refuses above the signed per-payment cap, in QOR', () => {
+    const v = gateVerdict(m, payee, 50_001n);
+    expect(v.ok).toBe(false);
+    if (!v.ok) expect(v.reason).toMatch(/0\.05 QOR per-payment cap/);
+  });
   it('ignores a binding to a key that is not the one x/pqc holds', () => expect(gateVerdict({ ...m, keyMatchesChain: false }, 'qor1amgcgfcrw4fv45t6q2xxpw6zldepq76unfmwq0', 1n).ok).toBe(true));
   it('no mandate: the grant alone governs', () => expect(gateVerdict(null, payee, 1n).ok).toBe(true));
   it('refuses a payment that would pass the signed daily cap', () => {
     expect(gateVerdict(m, payee, 50_000n, 150_000n).ok).toBe(true);
     const v = gateVerdict(m, payee, 50_000n, 160_000n);
     expect(v.ok).toBe(false);
-    if (!v.ok) expect(v.reason).toMatch(/daily cap/);
+    if (!v.ok) expect(v.reason).toMatch(/0\.2 QOR daily cap .*0\.16 QOR already paid/);
   });
 });
 
@@ -35,6 +39,24 @@ describe('daily spend ledger', () => {
       expect(spentToday(home, 'qor1a')).toBe(50_000n);
       expect(spentToday(home, 'qor1b')).toBe(5n);
     } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('fail closed', () => {
+  it('refuses to pay when MandateGate cannot be read', async () => {
+    const { gateCheck } = await import('../src/clients.js');
+    const before = process.env.REGENT_EVM_RPC_URL;
+    process.env.REGENT_EVM_RPC_URL = 'http://127.0.0.1:9'; // nothing listens here
+    const home = mkdtempSync(join(tmpdir(), 'gate-'));
+    try {
+      const ctx = { restUrl: 'http://127.0.0.1:9', homeDir: home } as unknown as Parameters<typeof gateCheck>[0];
+      const text = await gateCheck(ctx, 'qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc', payee, 1n);
+      expect(text).toMatch(/could not read your MandateGate policy.*signed nothing \(fail closed\)/);
+    } finally {
+      if (before === undefined) delete process.env.REGENT_EVM_RPC_URL;
+      else process.env.REGENT_EVM_RPC_URL = before;
       rmSync(home, { recursive: true, force: true });
     }
   });

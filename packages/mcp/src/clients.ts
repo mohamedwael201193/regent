@@ -220,7 +220,7 @@ export function chainReason(rawLog?: string): string {
  * changeable only with the owner's ML-DSA-87 key. Fails closed: if the gate cannot be read,
  * Regent pays nothing for anyone. Returns the refusal text, or null when the payment may go.
  */
-async function gateCheck(ctx: RegentContext, owner: string, to: string, amountUqor: bigint): Promise<string | null> {
+export async function gateCheck(ctx: RegentContext, owner: string, to: string, amountUqor: bigint): Promise<string | null> {
   const L = await lab();
   let gate: Awaited<ReturnType<typeof readGateMandate>>;
   try {
