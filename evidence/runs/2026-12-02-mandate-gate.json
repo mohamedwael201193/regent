@@ -1,0 +1,97 @@
+{
+ "what": "MandateGate on QoreChain Diana: an owner's payee list and limits change only with the owner's ML-DSA-87 signature, verified in the contract by the pqcVerify precompile (0x...0a01). Attempts signed with the owner's classical key, or with another post-quantum key, revert on chain; a replay reverts.",
+ "gate": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+ "owner": "qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc",
+ "ownerEvm": "0x6b5425e032fBF15276cFeB9dA539a8AA3870e095",
+ "ownerPkHash": "0xe9bfdfc6e7bddd8c8393811b3e341a38b3a561ddbd02fa2bddf2a7d774a61a77",
+ "ownerKeyMatchesXpqc": true,
+ "mandateNow": {
+  "pkHash": "0xe9bfdfc6e7bddd8c8393811b3e341a38b3a561ddbd02fa2bddf2a7d774a61a77",
+  "nonce": 1,
+  "perTxUqor": "50000",
+  "dailyUqor": "200000",
+  "policyHash": "0x4ea01848898e984cdf0e548419e5c3a74dd32eec995753e8db42c54a629f7b8e",
+  "payees": [
+   "0xd309cb445aeA1cf3271B59F5830573408d9c7f9A"
+  ]
+ },
+ "steps": [
+  {
+   "step": "open a 8-tx EVM window for the demo owner",
+   "hash": "487E380C58801D49DBA8769503CC4AB6398CBDADAB314ED543B02BCE02485206",
+   "code": 0,
+   "height": "11121051"
+  },
+  {
+   "step": "deploy MandateGate (pqcVerify precompile 0x...0a01)",
+   "hash": "0x989958744e7b804d122d18c81cf872070fe93df47d14375b106cfab50b057844",
+   "status": "success",
+   "height": 11121062,
+   "address": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f"
+  },
+  {
+   "step": "bind the owner to its registered ML-DSA-87 key (proof of possession)",
+   "hash": "0xe5b117113269be80d72b4e79d97b208cf2a704f3db61855e2a7190057e9ff869",
+   "status": "success",
+   "height": 11121063,
+   "gasUsed": 1250000,
+   "expected": "success"
+  },
+  {
+   "step": "stolen classical key: the owner's own secp256k1 key sends a widened policy (stranger payee, 1,000,000 QOR caps) with a secp256k1 signature",
+   "hash": "0x298caaa41a42a5566e406f4f4f3e52459e739e4b1d7cbbf743ab1ab622d08333",
+   "status": "reverted",
+   "height": 11121069,
+   "gasUsed": 1250000,
+   "refusedWith": "BadPqcSignature",
+   "expected": "reverted"
+  },
+  {
+   "step": "a different ML-DSA-87 key signs the widened policy, presented with the owner's public key",
+   "hash": "0xed65c20a763c960460f43c765bd465322a0d33f54cab765f07afe6b1d1acdcaa",
+   "status": "reverted",
+   "height": 11121070,
+   "gasUsed": 1250000,
+   "refusedWith": "BadPqcSignature",
+   "expected": "reverted"
+  },
+  {
+   "step": "the owner's ML-DSA-87 signature: payee list = 1 payee, 0.05 QOR per payment, 0.2 QOR a day",
+   "hash": "0x4200018fdae363bece06560d5f35ab4b93c8a92d0d5c9319fad979eb643b98ed",
+   "status": "success",
+   "height": 11121079,
+   "gasUsed": 1250000,
+   "expected": "success"
+  },
+  {
+   "step": "the same signed change sent again (replay)",
+   "hash": "0x0426acbbbeeabfaa20fe8ca743d3803491e92276344668c08967f7e8791d5e2a",
+   "status": "reverted",
+   "height": 11121080,
+   "gasUsed": 1250000,
+   "refusedWith": "BadNonce",
+   "expected": "reverted"
+  },
+  {
+   "step": "close the EVM window",
+   "hash": "1CDBBD429543C8943BDB34091FFAD246F21751FB9C1C08EDE7BD9F13F0B93601",
+   "code": 0,
+   "height": "11121084"
+  }
+ ],
+ "recorded": "2026-12-02T02:10:28.953Z",
+ "admissionRefusals": [
+  {
+   "step": "stolen classical key, Cosmos side: a MsgGrant (1,000 QOR to a stranger) signed with secp256k1 only, from the PQ-registered demo owner",
+   "refusedAt": "broadcast (CheckTx), never included, so no tx hash",
+   "answer": "code 20 (codespace pqc): account qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required",
+   "at": "2026-12-02T02:06Z"
+  },
+  {
+   "step": "stolen classical key, EVM side: an EVM transaction from the owner's secp256k1 key after its window was closed",
+   "refusedAt": "broadcast, never included",
+   "answer": "failed to broadcast transaction: account qor1dd2ztcpjl0c4yak0aww62wdg4gu8pcy4y734kc has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window [cosmossdk.io/errors@v1.0.2/errors.go:77]",
+   "at": "2026-12-02T02:10:42.781Z"
+  }
+ ]
+}
