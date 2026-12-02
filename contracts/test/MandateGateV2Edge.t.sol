@@ -102,4 +102,15 @@ contract MandateGateV2EdgeTest is Test {
         assertFalse(gate.allows(owner, address(0xD00D), 1)); // not on the list
         assertFalse(gate.allows(address(0xB0B), payee, 1)); // another owner
     }
+
+    function test_payeeListLimit() public {
+        gate.bind(owner, pkA, _bindSig(pkA));
+        address[] memory ok = _payees(16);
+        gate.setPolicy(owner, 1, ok, 1, 4, pkA, _policySig(pkA, 1, ok, 1, 4));
+        address[] memory tooMany = _payees(17);
+        bytes memory s = _policySig(pkA, 2, tooMany, 1, 4);
+        vm.expectRevert(MandateGateV2.TooManyPayees.selector);
+        gate.setPolicy(owner, 2, tooMany, 1, 4, pkA, s);
+        assertEq(_nonce(), 1);
+    }
 }
