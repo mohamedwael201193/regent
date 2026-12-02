@@ -179,4 +179,13 @@ contract MandateGateV2EdgeTest is Test {
         (bytes32 h,,,,,,) = gate.mandateOf(owner);
         assertEq(h, bytes32(0));
     }
+
+
+    /// The registry holds a key of the wrong length (an ML-DSA-44 size): it is not a usable ML-DSA-87 key.
+    function test_registryKeyOfWrongLengthIsNotUsable() public {
+        bytes memory short = new bytes(1312);
+        short[0] = 0x41;
+        registry.setRaw(owner, true, 1, short, true);
+        assertEq(gate.registryKeyHash(owner), bytes32(0));
+    }
 }
