@@ -27,6 +27,8 @@ const QOREX_RUN: Array<{ step: string; hash: string; code: number; note?: string
   },
   { step: 'Sealed command “prove <stranger>”: the chain refuses the payee (allow-list)', hash: 'B33F63D9591240B6C1618571F28245ECCAA3AF3D0EE8AA8E61C86702827D7BA3', code: 4 },
   { step: 'Panic: revoke all, signed in QoreX. The next sealed pay finds no grant and is not attempted', hash: '04A2A2BF62AC7C362AC8268DD2860C1A7579D24AC6AA543BB9E3B11255266C39', code: 0 },
+  { step: 'Again at 390 px with progress steppers: sealed pay to a listed payee', hash: '56E342C49AA3FEEE5407E7FA02152A994B2ACDC582BD0EA04E35EA69CD4931D9', code: 0 },
+  { step: 'After the revoke, sealed “prove <stranger>”: the chain itself finds no grant', hash: '40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489', code: 2 },
 ];
 
 /** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the agent's scoped EVM window and the linked-key lane. */
