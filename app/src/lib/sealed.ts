@@ -95,7 +95,7 @@ export function parseEnvelope(text: unknown): Envelope {
 }
 
 /** Open an envelope as `role` with that recipient's ML-KEM-1024 secret key. */
-export async function open(text: string, role: string, secretKey: Uint8Array, aad: string): Promise<string> {
+export async function openWithKey(text: string, role: string, secretKey: Uint8Array, aad: string): Promise<{ plaintext: string; contentKey: Uint8Array }> {
   const e = parseEnvelope(text);
   const w = e.recipients.find((r) => r.role === role);
   if (!w) throw new Error(`not sealed to ${role}`);
@@ -112,7 +112,23 @@ export async function open(text: string, role: string, secretKey: Uint8Array, aa
     throw new Error('the seal did not open: wrong key, or the envelope was moved to another row');
   }
   const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.iv), additionalData: ad }, await gcm(K, 'decrypt'), unb64(e.ct));
-  return dec.decode(pt);
+  return { plaintext: dec.decode(pt), contentKey: K };
+}
+
+/** Open an envelope as `role`; returns the plaintext. */
+export async function open(text: string, role: string, secretKey: Uint8Array, aad: string): Promise<string> {
+  return (await openWithKey(text, role, secretKey, aad)).plaintext;
+}
+
+/**
+ * The commitment to the plaintext command that goes into the agent's decision
+ * (and so on chain in DecisionLog): HMAC-SHA256 keyed with the envelope's
+ * content key. Anyone who can open the envelope (the owner, the agent) can
+ * recompute it; nobody else can test guesses of a short command against it.
+ */
+export async function commandCommitment(contentKey: Uint8Array, plaintext: string): Promise<string> {
+  const k = await subtle.importKey('raw', contentKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(new Uint8Array(await subtle.sign('HMAC', k, enc.encode(`regent-cmd-v1|${plaintext}`))));
 }
 
 /** The row body that commits to the envelope: "sealed ml-kem-1024 <sha256>". */

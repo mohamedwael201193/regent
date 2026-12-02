@@ -41,4 +41,16 @@ describe('sealed commands (ML-KEM-1024)', () => {
     expect(await B.checkSealedRow({ body: 'status', sealed: env })).toBe('SealedWithoutSealedBody');
     expect(await B.checkSealedRow({ body })).toBe('SealedEnvelopeMissing');
   });
+
+  it('both sides compute the same command commitment, keyed by the envelope', async () => {
+    const agent = await A.deriveKemKeypair(new Uint8Array(32).fill(6), 'regent-agent-kem-v1');
+    const owner = await B.deriveKemKeypair(new Uint8Array(32).fill(7), 'regent-owner-kem-v1');
+    const env = await B.seal('pay 0.05 QOR to qor1x', [{ role: 'agent', publicKey: agent.publicKey }, { role: 'owner', publicKey: owner.publicKey }], aad);
+    const a = await A.openWithKey(env, 'agent', agent.secretKey, aad);
+    const b = await B.openWithKey(env, 'owner', owner.secretKey, aad);
+    const ca = await A.commandCommitment(a.contentKey, a.plaintext);
+    expect(ca).toMatch(/^[0-9a-f]{64}$/);
+    expect(await B.commandCommitment(b.contentKey, b.plaintext)).toBe(ca);
+    expect(await B.commandCommitment(b.contentKey, 'pay 5 QOR to qor1x')).not.toBe(ca);
+  });
 });
