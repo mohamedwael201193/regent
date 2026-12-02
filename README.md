@@ -31,6 +31,31 @@ Regent is an AI agent with its own post-quantum key that can only do what the ch
 
 Track: **Post-Quantum AI Agents**, QoreChain "Build Before Q-Day". Network: QoreChain testnet `qorechain-diana`.
 
+## Live right now
+
+One call returns Regent's numbers, computed from the chain at request time (nothing recorded by us): **https://regent-app-six.vercel.app/api/stats**. The landing page shows the same four numbers under "Live on Diana now".
+
+Read at 15:40 Cairo time (13:40 UTC), 2 Dec 2026, block 11,149,230:
+
+| What | Now | Where it comes from |
+|---|---|---|
+| Payments the chain executed for owners | **35** (1.43 QOR) | agent `MsgExec`, code 0 |
+| Payments the chain refused | **30**: 20 payee not on the list (code 4), 1 over the cap (code 5), 9 with no grant (code 2) | agent `MsgExec`, code ≠ 0 |
+| Owners with a live grant to Regent | **6** (15 paid through it, 3 with limits signed in MandateGate) | `x/authz` grants to the agent; `MandateGate.mandateOf` |
+| Decisions anchored in DecisionLog before acting | **339** | `DecisionLog.countOf(agent)` |
+| Agent Cosmos transactions with a chain-verified ML-DSA-87 signature | **156 of 157** (the other is its key registration, signed classically as the chain requires) | `pqc_hybrid_verify` event |
+| Always-on agent | last action within minutes; two scheduled bills paid at 13:28 and 13:30 UTC with nobody in the loop, the third refused by the chain after Panic | [run file](evidence/runs/2026-12-02-afternoon-bills.json) |
+
+**Verify it in 60 seconds** (no keys, no install):
+
+```bash
+curl -s https://regent-app-six.vercel.app/api/stats | head -c 600; echo     # the numbers above, live, with the query behind each
+curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/8A5B03EAC61C3256679DF869480A7384F923D0AA10241EC6D8AE35D95860EC2F | grep -o '"code":[0-9]*' | head -1   # scheduled bill 2: code 0
+curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B7F6EA2907E8785BB752FB8F62B7955302EBE1807BD5E2E775AE943E8EEBB5CE | grep -o '"code":[0-9]*' | head -1   # bill 3 after Panic: code 2, refused
+```
+
+Full re-check of every recorded proof: `npm ci && npm run reverify` (90 checks, including both contracts' bytecode against source).
+
 ![Regent: give your AI a mandate, not your key. A TEE-hosted model obeyed "pay a stranger" and the chain refused it, code 4](docs/media/cover.png)
 
 [![Film: a real QoreX wallet runs Regent on QoreChain testnet, 2:59. The chain refuses a payment to a stranger, code 4](docs/media/regent-film-poster.jpg)](docs/media/regent-film.mp4)
@@ -42,6 +67,7 @@ The film scrolls the landing page, then runs the flow on production with a real 
 | Live app | https://regent-app-six.vercel.app |
 | Try it yourself (browser key, signed commands) | https://regent-app-six.vercel.app/owner |
 | Always-on agent (health, public threads) | https://regent-watch.onrender.com/health · https://regent-watch.onrender.com/clients |
+| Live numbers from the chain (one call) | https://regent-app-six.vercel.app/api/stats |
 | Live health (six checks) | https://regent-app-six.vercel.app/api/health |
 | Proof feed (claims recorded 28 to 30 Nov; every request re-checks each hash against the chain and stamps `verifiedAt`) | https://regent-monitor-api.onrender.com/feed |
 | Film (2:59, a real QoreX wallet, live on testnet, narrated) | [docs/media/regent-film.mp4](docs/media/regent-film.mp4) |
@@ -51,6 +77,7 @@ The film scrolls the landing page, then runs the flow on production with a real 
 
 ## Contents
 
+- [Live right now](#live-right-now)
 - [Verify in 2 minutes](#verify-in-2-minutes)
 - [Try it in three minutes](#try-it-in-three-minutes)
 - [Track requirements, one by one](#track-requirements-one-by-one)
@@ -343,7 +370,7 @@ QoreChain accounts are hybrid: a classical secp256k1 key and an ML-DSA-87 key. S
 
 The EVM window used for these was opened with a hybrid transaction (`487E380C58801D49DBA8769503CC4AB6398CBDADAB314ED543B02BCE02485206`) and closed again (`1CDBBD429543C8943BDB34091FFAD246F21751FB9C1C08EDE7BD9F13F0B93601`). ![MandateGate on the Judges page: the three layers, and each attempt with a Re-check button](media/judges-stolen-classical-key.png)
 
-Contract tests: `cd contracts && forge test` (10 tests, including a fuzz test). `npm run reverify` checks the gate's code, the key match, the policy, the three reverts, and that the deployed bytecode is what `contracts/MandateGate.sol` compiles to (`scripts/pq/bytecode.mjs`; the daily CI run compiles it with Foundry first).
+Contract tests: `forge test` (MandateGate: 10 tests plus 3 fuzz tests and 2 invariants driven by 128,000 calls of owner, thief-key, classical, replayed and swapped-limit changes, failing on any unexpected revert). `npm run reverify` checks the gate's code, the key match, the policy, the three reverts, and that the deployed bytecode is what `contracts/MandateGate.sol` compiles to (`scripts/pq/bytecode.mjs`; the daily CI run compiles it with Foundry first).
 
 Reproduce it yourself with a testnet owner of your own: `REGENT_PQ_MNEMONIC="<testnet words>" node scripts/pq/gate-attack.mjs` binds the owner, sends the classical-key and other-key changes (both revert), a real ML-DSA-87 change (accepted) and its replay (reverts). Add `DEPLOY=1` to deploy a fresh gate first. Our run: `evidence/runs/2026-12-02-gate-attack-script.json`.
 
@@ -558,12 +585,12 @@ npm run build
 ```bash
 npm test                    # core 103 tests, MCP 57 tests, gate relay 8 tests (Node 22)
 npm --prefix app test       # app 77 tests
-(cd contracts && forge test) # 68 tests: ProxyPolicy 52, MandateGate 10, DecisionLog 6
+(cd contracts && forge test) # 75 tests: ProxyPolicy 52, MandateGate 10 + 3 fuzz + 2 invariants, DecisionLog 6 + 2 fuzz + 1 invariant (128,000 calls each, fail on revert)
 npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs, MandateGate state and bytecode (88 checks)
+npm run reverify            # log hash chain, claims, public-flow runs, MandateGate state, MandateGate and DecisionLog bytecode (90 checks)
 ```
 
 ### Run the app
