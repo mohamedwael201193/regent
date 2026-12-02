@@ -473,7 +473,7 @@ export function Landing() {
                     The mandate as written: Regent may send up to <strong>5 QOR in total</strong> to{' '}
                     <strong>Rent</strong> until <strong>17 Dec 00:00 UTC</strong>, and stake up to{' '}
                     <strong>20 QOR</strong> with <strong>Graviton</strong> — four grants in one tap.
-                    Recorded on chain: all 4 powers, signed with the identity 3 owner key (created and run by the team on the testnet), in one transaction on 30 Nov 2026.
+                    Recorded on chain: all 4 powers, signed with the identity 3 owner key (a testnet key, signed from the CLI), in one transaction on 30 Nov 2026.
                   </p>
                   <Link className="rg-btn rg-btn--accent rg-btn--sm" to="/owner">Open the owner console</Link>
                 </div>
