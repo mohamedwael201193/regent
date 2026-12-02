@@ -654,7 +654,7 @@ npm run typecheck
 npm run secret-scan
 npm run check:api-sync      # api/ and app/api/ stay byte-identical
 npm run check:policy-sync   # app policy text matches policy/policy.md
-npm run reverify            # log hash chain, claims, public-flow runs, MandateGate and MandateGateV2 state, MandateGate, MandateGateV2 and DecisionLog bytecode (97 checks)
+npm run reverify            # log hash chain, claims, public-flow runs, MandateGate and MandateGateV2 state, MandateGate, MandateGateV2 and DecisionLog bytecode, both hostile campaigns re-counted (99 checks)
 ```
 
 ### Run the app
