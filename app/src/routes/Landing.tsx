@@ -5,6 +5,7 @@ import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
 import { MandateRings } from '../components/MandateRings';
 import { MechanismFlow } from '../components/MechanismFlow';
+import { LiveStrip } from '../components/LiveStrip';
 import { Nav } from '../components/Nav';
 import { SealField } from '../components/SealField';
 import { TxLink } from '../components/TxLink';
@@ -383,29 +384,8 @@ export function Landing() {
         </div>
       </div>
 
-      {/* 2 · Big-number strip */}
-      <section style={{ borderTop: '1px solid rgba(11,15,20,.12)', borderBottom: '1px solid rgba(11,15,20,.12)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 1, background: 'rgba(11,15,20,.12)' }}>
-          {[
-            { to: data?.numbers.hybridSignatureBytes ?? 4627, label: 'bytes in one ML-DSA-87 signature (explorer-verified)', tag: 'RECORDED' as const },
-            { to: 5, label: 'QOR payment budget, mandate as written — pay only (staking is capped separately at 20 QOR)', tag: 'AS WRITTEN' as const },
-            { to: 0, label: 'QOR the grants let reach an address outside the list', tag: 'RECORDED' as const },
-            { to: 4, label: 'recorded MsgGrants in the cited grant tx — all four powers, expiring 17 Dec 2026', tag: 'RECORDED' as const },
-          ].map((s) => (
-            <div key={s.label} style={{ background: '#F6F4EF', padding: '28px 24px' }}>
-              <div className="rg-nums" style={{ fontSize: 44, fontWeight: 800, letterSpacing: '-0.02em' }}>
-                <Count to={s.to} />
-              </div>
-              <p style={{ margin: '8px 0 10px', fontSize: 16, lineHeight: 1.5, color: '#3d434c' }}>{s.label}</p>
-              <Tag kind={s.tag} />
-            </div>
-          ))}
-        </div>
-        <p style={{ maxWidth: 1200, margin: '0 auto', padding: '14px var(--rg-gut)', fontSize: 16, color: '#4b5563' }}>
-          Figures are recorded chain proofs from the recorded probes (28 Nov 2026), not live
-          usage — except the 5 QOR budget, which is the mandate as written. The live mandate reads from the chain when it is reachable.
-        </p>
-      </section>
+      {/* 2 · Live on Diana now: four numbers from /api/stats, read from the chain when the page opens */}
+      <LiveStrip />
 
       {/* 3 · Pinned story — 200vh: four steps, 50vh of scroll each, so the
           last step ends exactly when the section ends (the 300vh version
