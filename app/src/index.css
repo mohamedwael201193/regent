@@ -940,3 +940,10 @@ summary::-webkit-details-marker {
 @media (max-width: 980px) { .rg-path__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .rg-path__list { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rg-path__step, .rg-path__dot { animation: none !important; } }
+
+/* Secondary owner detail, folded away */
+.rg-more { border-top: 1px solid rgba(11, 15, 20, 0.1); padding-top: 16px; }
+.rg-more > summary { cursor: pointer; font-size: 16px; font-weight: 700; color: var(--rg-regent); list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.rg-more > summary::-webkit-details-marker { display: none; }
+.rg-more > summary::before { content: '+'; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #f1effa; font-weight: 800; transition: transform 0.25s var(--rg-ease); }
+.rg-more[open] > summary::before { content: '–'; }

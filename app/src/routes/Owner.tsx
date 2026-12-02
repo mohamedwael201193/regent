@@ -705,8 +705,8 @@ export function Owner() {
     <div>
       <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 6px' }}>Owner console</h1>
       <p style={{ color: '#3d434c', fontSize: 17, lineHeight: 1.6, maxWidth: 640 }}>
-        Your key lives in this browser only, encrypted with your passphrase. Every grant,
-        revoke and approval is signed here — no server ever sees the key.
+        Three steps: connect a signer, give Regent limits, talk to it. QoreX or a key kept in this
+        browser signs every grant, revoke and command; no server ever sees your key.
       </p>
       <ol className="rg-journey" aria-label="Your progress, read from the chain">
         {journey.map((j, i) => (
@@ -729,7 +729,7 @@ export function Owner() {
 
       {/* 1 · Key panel */}
       <section aria-label="Key panel" style={{ marginTop: 28 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Your key</h2>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>1 · Connect a signer</h2>
         {!qorexAddr && !unlocked && (
           <div className="rg-card rg-qorex" style={{ padding: 20, marginTop: 12 }}>
             <div className="rg-qorex__head">
@@ -912,6 +912,76 @@ export function Owner() {
         )}
       </section>
 
+      {/* 3 · Let Regent act / Panic */}
+      <section id="mandate" style={{ marginTop: 36, scrollMarginTop: 80 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>2 · Give Regent limits</h2>
+        <p style={{ margin: '4px 0 0', color: '#3d434c', fontSize: 16, lineHeight: 1.55, maxWidth: 680 }}>Up to 5 QOR in total to the payees below, 20 QOR of staking with the listed validator, votes and reward claims, until 17 Dec 2026. Signed once; the chain enforces it.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses) — Rent pre-filled</label>
+            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" placeholder="qor1… , qor1… — the addresses Regent may pay" ref={payeesRef} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Validators (comma-separated qorvaloper1… addresses)</label>
+            <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" ref={validatorsRef} />
+          </div>
+        </div>
+        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
+          Editing a list replaces that grant on chain with the whole new list and the
+          remaining limit. The payee above is Rent, pre-filled from the recorded
+          grant — the address the chain already paid (tx 6B261D…8140). The validator
+          above is the recorded Graviton validator. Add further
+          payees as real qor1… addresses before signing.
+        </p>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+          <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
+          <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
+        </div>
+        {!busy && txp && outcomeWhere === 'mandate' && <TxStepper p={txp} />}
+        {outcome && outcomeWhere === 'mandate' && (
+          <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
+            {outcome.error ? (
+              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {/Account lookup 404/.test(outcome.error ?? '') ? 'This address has no testnet QOR yet. Send test QOR to this address first, then register.' : safeText(outcome.error)}</p>
+            ) : (
+              <>
+                <p style={{ margin: '0 0 6px' }}>
+                  Transaction <TxLink hash={outcome.hash} hint />
+                </p>
+                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
+                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
+                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
+              </>
+            )}
+          </div>
+        )}
+        {mandateMsg && (
+          <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
+            {mandateMsg}
+          </div>
+        )}
+      </section>
+
+      {/* 4 · Talk to Regent */}
+      <section id="talk" aria-label="Talk to Regent" style={{ marginTop: 36, scrollMarginTop: 80 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 800 }}>3 · Talk to Regent</h2>
+        {address ? (
+          <TalkToRegent
+            address={address}
+            agent={AGENT_ADDRESS}
+            unlocked={canSign}
+            qorex={qorexAddr ? qorex : undefined}
+            pqRegistered={pqRegistered}
+            hasSendGrant={hasSendGrant}
+            payees={payees.split(',').map((p) => p.trim()).filter(Boolean)}
+            onAnswers={setAnswers}
+          />
+        ) : (
+          <p style={{ color: '#4b5563' }}>Connect QoreX or unlock a key above to send Regent signed commands.</p>
+        )}
+      </section>
+
+      <details className="rg-more" style={{ marginTop: 36 }}>
+        <summary>The recorded mandate, what Regent can never do, escalations and the agent’s float</summary>
       {/* 2 · Grants as sentences */}
       <section style={{ marginTop: 36 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>What Regent may do</h2>
@@ -982,73 +1052,6 @@ export function Owner() {
         </div>
       </section>
 
-      {/* 3 · Let Regent act / Panic */}
-      <section id="mandate" style={{ marginTop: 36, scrollMarginTop: 80 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800 }}>The mandate</h2>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-          <button className="rg-btn rg-btn--accent" onClick={openGrantReview} disabled={busy}>Let Regent act</button>
-          <button className="rg-btn rg-btn--danger" onClick={openPanicReview} disabled={busy}>Panic: revoke all</button>
-        </div>
-        {!busy && txp && outcomeWhere === 'mandate' && <TxStepper p={txp} />}
-        {outcome && outcomeWhere === 'mandate' && (
-          <div className="rg-card" style={{ padding: 20, marginTop: 16 }} role="status">
-            {outcome.error ? (
-              <p style={{ margin: 0, color: '#a92e26' }}>Broadcast failed: {/Account lookup 404/.test(outcome.error ?? '') ? 'This address has no testnet QOR yet. Send test QOR to this address first, then register.' : safeText(outcome.error)}</p>
-            ) : (
-              <>
-                <p style={{ margin: '0 0 6px' }}>
-                  Transaction <TxLink hash={outcome.hash} hint />
-                </p>
-                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }}>chain code {outcome.code}</p>
-                {qorexAddr && <p style={{ margin: '6px 0 0', fontSize: 14, color: '#4b5563' }} data-testid="qorex-shield">QoreX: {shieldText(outcome.shield)}</p>}
-                {outcome.rawLog && <p className="rg-mono" style={{ fontSize: 14, margin: 0, overflowWrap: 'anywhere' }}>{safeText(outcome.rawLog)}</p>}
-              </>
-            )}
-          </div>
-        )}
-        {mandateMsg && (
-          <div ref={mandateMsgRef} role="status" style={{ background: '#fdf3f2', border: '1px solid rgba(214,69,61,.4)', borderRadius: 12, padding: '12px 16px', marginTop: 12 }}>
-            {mandateMsg}
-          </div>
-        )}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 20 }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Payees (comma-separated qor1… addresses) — Rent pre-filled</label>
-            <textarea className="rg-input rg-input--mono" rows={2} value={payees} onChange={(e) => setPayees(e.target.value)} aria-label="Payee addresses" placeholder="qor1… , qor1… — the addresses Regent may pay" ref={payeesRef} />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>Validators (comma-separated qorvaloper1… addresses)</label>
-            <textarea className="rg-input rg-input--mono" rows={2} value={validators} onChange={(e) => setValidators(e.target.value)} aria-label="Validator addresses" ref={validatorsRef} />
-          </div>
-        </div>
-        <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
-          Editing a list replaces that grant on chain with the whole new list and the
-          remaining limit. The payee above is Rent, pre-filled from the recorded
-          grant — the address the chain already paid (tx 6B261D…8140). The validator
-          above is the recorded Graviton validator. Add further
-          payees as real qor1… addresses before signing.
-        </p>
-      </section>
-
-      {/* 4 · Talk to Regent */}
-      <section id="talk" aria-label="Talk to Regent" style={{ marginTop: 36, scrollMarginTop: 80 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800 }}>Talk to Regent</h2>
-        {address ? (
-          <TalkToRegent
-            address={address}
-            agent={AGENT_ADDRESS}
-            unlocked={canSign}
-            qorex={qorexAddr ? qorex : undefined}
-            pqRegistered={pqRegistered}
-            hasSendGrant={hasSendGrant}
-            payees={payees.split(',').map((p) => p.trim()).filter(Boolean)}
-            onAnswers={setAnswers}
-          />
-        ) : (
-          <p style={{ color: '#4b5563' }}>Connect QoreX or unlock a key above to send Regent signed commands.</p>
-        )}
-      </section>
-
       {/* 5 · Needs you */}
       <section style={{ marginTop: 36 }}>
         <h2 style={{ fontSize: 20, fontWeight: 800 }}>Needs you</h2>
@@ -1108,6 +1111,8 @@ export function Owner() {
           decision appears here as a red banner. <Tag kind="RECORDED" title="Checked against the recorded log" />
         </div>
       </section>
+
+      </details>
 
       {review && (
         <SignReview
