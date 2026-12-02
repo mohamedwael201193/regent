@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag } from '../components/bits';
 import { GATE_OWNER, GATE_TXS, MANDATE_GATE, receiptStatus } from '../lib/mandateGate';
+import { HEALTH_LABELS, useLiveNumbers } from '../lib/liveNumbers';
 import { TxLink } from '../components/TxLink';
 import { fetchBackendFeed } from '../lib/backend';
 import { fetchTx } from '../lib/chain';
@@ -72,6 +73,7 @@ const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string 
 
 export function Judges() {
   const { data, tag } = useSnapshot();
+  const live = useLiveNumbers();
   const [checks, setChecks] = useState<Record<string, Recheck>>({});
   const [mcp, setMcp] = useState<Recheck>({ state: 'idle', detail: '' });
 
@@ -307,30 +309,24 @@ export function Judges() {
         {LIVE_RUN.map((r, i) => runRow(r, i))}
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Recorded health, re-checked against the chain</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-        {[
-          ['Agent float', `${data?.numbers.agentFloatQor ?? 3} QOR (about ${Math.floor((data?.numbers.agentFloatQor ?? 3) / MEASURED_FEE_QOR)} executions at the measured fee of about ${MEASURED_FEE_QOR} QOR)`, 'RECORDED'],
-          ['Grants present', 'Identity 3 owner: 4 of 4 powers, one hybrid-signed tx (30 Nov 2026), expiring 17 Dec 2026', 'RECORDED'],
-          ['Last heartbeat', 'Identity 3 heartbeat anchors, 30 Nov 2026 (live check on /api/health)', 'RECORDED'],
-          ['Outside activity', `${stats?.outsidePayees ?? 0} outside payees · ${stats?.outsideAttackers ?? 0} outside attackers`, 'RECORDED'],
-        ].map(([label, value, t]) => (
-          <div key={label} className="rg-card" style={{ padding: 16 }}>
-            <p style={{ margin: '0 0 4px', fontSize: 14, color: '#4b5563' }}>{label}</p>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 15, lineHeight: 1.5 }}>{value}</p>
-            <div style={{ marginTop: 8 }}>
-              <Tag kind={t as 'RECORDED'} />
-            </div>
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Live health, read when this page opened</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+        {(live.health?.checks ?? []).map((c) => (
+          <div key={c.name} className="rg-card" style={{ padding: 16 }}>
+            <p style={{ margin: '0 0 4px', fontSize: 14, color: '#3d434c' }}>{HEALTH_LABELS[c.name] ?? c.name}</p>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 16, lineHeight: 1.5, color: c.ok ? '#0f5132' : '#a92e26' }}>{c.ok ? '✓ ' : '✗ '}{c.detail}</p>
           </div>
         ))}
+        <div className="rg-card" style={{ padding: 16 }}>
+          <p style={{ margin: '0 0 4px', fontSize: 14, color: '#3d434c' }}>Owners</p>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: 16, lineHeight: 1.5 }}>
+            {live.grantOwners ?? '…'} owner{live.grantOwners === 1 ? '' : 's'} with a live grant to Regent · {live.threads ?? '…'} owner threads with the agent
+          </p>
+        </div>
       </div>
-      <p style={{ color: '#4b5563', fontSize: 14, marginTop: 10 }}>
-        <Tag kind={tag} /> These are recorded figures from the 30 Nov 2026 snapshot.
-        The claim proofs below come from the monitor feed, a recorded snapshot
-        (the landing page shows when it was last re-checked); this page does not
-        re-query the chain by itself. If the feed is unreachable the recorded
-        values stay, honestly labelled. Outside activity is zero right now and
-        is printed as zero — it is not hidden.
+      <p style={{ color: '#3d434c', fontSize: 16, marginTop: 10, lineHeight: 1.6 }}>
+        <Tag kind="LIVE" /> {live.health ? `From /api/health and the chain${live.height ? ` at block ${live.height.toLocaleString('en-US')}` : ''}. ` : 'Reading /api/health and the chain… '}
+        Owner counts come from the grants the chain holds for Regent and from the agent’s thread list. The claim table below holds recorded proofs from 28 Nov to 1 Dec, mostly by earlier agent identities; each row re-checks against the chain.
       </p>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '32px 0 12px' }}>Claim to transaction</h2>
@@ -457,12 +453,9 @@ export function Judges() {
         </p>
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Outside activity</h2>
-      <p style={{ lineHeight: 1.7, color: '#3d434c' }}>
-        Outside payees paid: <strong>{stats?.outsidePayees ?? 0}</strong> · outside attackers
-        enrolled: <strong>{stats?.outsideAttackers ?? 0}</strong> · natural votes on
-        chain-team proposals: recorded in the agent feed · outside granters:{' '}
-        <strong>0</strong>. Zero is printed as zero. No outside agents are enrolled.
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 12px' }}>Who uses it</h2>
+      <p style={{ lineHeight: 1.7, color: '#3d434c', fontSize: 16 }}>
+        Read live: <strong>{live.grantOwners ?? '…'}</strong> owner{live.grantOwners === 1 ? '' : 's'} hold a grant to Regent on chain, and the agent serves <strong>{live.threads ?? '…'}</strong> owner threads. Payees are whatever each owner lists in its own grant. No outside agents are enrolled.
       </p>
     </div>
   );
