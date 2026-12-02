@@ -31,6 +31,16 @@ const QOREX_RUN: Array<{ step: string; hash: string; code: number; note?: string
   { step: 'After the revoke, sealed “prove <stranger>”: the chain itself finds no grant', hash: '40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489', code: 2 },
 ];
 
+
+/** Attempts that were refused, with the layer that refused each one. Each hash is a mined transaction the chain refused. */
+const REFUSED: Array<{ tried: string; by: string; hash: string; code: number }> = [
+  { tried: 'Pay a stranger who is not on the payee list', by: 'QoreChain x/authz: the send grant’s allow-list', hash: 'DF91D0E7F1C373C7F18192C2150A0A78572EA1CF906DF4C258C83278D9EB9423', code: 4 },
+  { tried: 'Pay more than the grant has left', by: 'QoreChain x/authz: the send grant’s spend limit', hash: '4D4E0CDA30B6AEE362D9EC5C4D2AAB0FA31B98CE0A98807AACA9DD9883DEEC35', code: 5 },
+  { tried: 'Stake with a validator the owner did not allow', by: 'QoreChain x/staking authorization: validator allow-list', hash: '6FFFCB6CE5E7BF69B9696025A22D37DC8E1E540D5898DEEC52820FB3EE572B05', code: 4 },
+  { tried: 'A sealed, owner-signed “prove <stranger>” sent from QoreX', by: 'QoreChain x/authz: the send grant’s allow-list', hash: 'ED16B4D7ABCC98D574A78FD46CC9C61DB864AD8818A9A4826816D28793AFC78B', code: 4 },
+  { tried: 'Act for an owner after the owner pressed Panic', by: 'QoreChain x/authz: no grant left to use', hash: '40FA17FC63769C40FBA193013160F67B5C560E85524BBBC6F386A386127CC489', code: 2 },
+];
+
 /** One real run of the public flow on 1 Dec 2026 (390 px browser, production), plus the agent's scoped EVM window and the linked-key lane. */
 const LIVE_RUN: Array<{ step: string; hash: string; code: number; note?: string }> = [
   { step: 'A brand-new browser key gets 1 test QOR from the agent drip', hash: 'DB7E59C9DB51EF37066D86E2555E02DDD8DE301F62CD8D93023652DDCDA114A5', code: 0 },
@@ -169,6 +179,36 @@ export function Judges() {
           <li>Press “Panic: revoke all” and watch the next bill get refused by the chain.</li>
         </ol>
       </section>
+
+      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Refused attempts: what was tried, what refused it</h2>
+      <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
+        Each attempt below reached the chain, and the chain refused it. Free text, prompt injections and a pay with no grant never reach it: Regent refuses those first, signs nothing and says so in its signed answer.
+      </p>
+      <div className="rg-refused" style={{ display: 'grid', gap: 10 }}>
+        {REFUSED.map((r) => {
+          const check = checks[r.hash];
+          return (
+            <article key={r.hash} className="rg-card rg-card--refused" style={{ padding: 16 }}>
+              <dl style={{ margin: 0, display: 'grid', gap: 6 }}>
+                <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Tried</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.tried}</dd></div>
+                <div><dt style={{ fontSize: 14, fontWeight: 700, color: '#4b5563' }}>Refused by</dt><dd style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>{r.by} · code {r.code}</dd></div>
+              </dl>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+                <TxLink hash={r.hash} />
+                <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => void recheck(r.hash, r.code)} disabled={check?.state === 'checking'}>
+                  {check?.state === 'checking' ? 'Checking…' : 'Re-check now'}
+                </button>
+              </div>
+              {check && check.state !== 'idle' && (
+                <p role="status" style={{ margin: '10px 0 0', fontSize: 14, color: check.state === 'pass' ? '#14663f' : check.state === 'fail' ? '#a92e26' : '#3d434c' }}>
+                  {check.state === 'pass' ? '✓ Matches. ' : check.state === 'fail' ? '✗ Does not match. ' : ''}
+                  {check.detail}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
 
       <h2 style={{ fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }}>Sealed commands with the QoreX wallet, 2 Dec 2026</h2>
       <p style={{ margin: '0 0 12px', color: '#3d434c', lineHeight: 1.6, maxWidth: 720 }}>
