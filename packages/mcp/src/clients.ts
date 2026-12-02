@@ -22,6 +22,7 @@ import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promise
 import { join } from 'node:path';
 import { stderr } from 'node:process';
 import { withLock } from './lock.js';
+import { gateVerdict, readGateMandate } from './gate.js';
 import type { RegentContext, TxResult } from './context.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -377,6 +378,17 @@ async function handleCommand(
   }
   if (grant.spendLimitUqor !== null && cmd.amountUqor > grant.spendLimitUqor) {
     return `I did not pay: ${qor(cmd.amountUqor)} is more than the ${qor(grant.spendLimitUqor)} left on your grant.`;
+  }
+  // The owner's post-quantum mandate (MandateGate), if it has one: changeable only with its ML-DSA-87 key.
+  let gate: Awaited<ReturnType<typeof readGateMandate>> = null;
+  try {
+    gate = await readGateMandate(process.env.REGENT_EVM_RPC_URL ?? 'https://evm-testnet.qore.host', ctx.restUrl, owner);
+  } catch {
+    gate = null;
+  }
+  const gv = gateVerdict(gate, cmd.to, cmd.amountUqor);
+  if (!gv.ok) {
+    return `Refused by Regent, before the chain: ${short(cmd.to)} at ${qor(cmd.amountUqor)} is ${gv.reason}. I signed nothing. Only a new change signed with that key can widen it; a classical key alone cannot.`;
   }
   if (L.looksLikeInjection(cmd.note)) {
     await ctx.decide({
