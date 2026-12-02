@@ -1,0 +1,192 @@
+[
+ {
+  "id": "G00",
+  "file": "contracts/MandateGate.sol",
+  "what": "accept-all verifier",
+  "from": "        return abi.decode(ret, (bool));",
+  "to": "        return true;"
+ },
+ {
+  "id": "G01",
+  "file": "contracts/MandateGate.sol",
+  "what": "bind: AlreadyBound check removed",
+  "from": "if (m.pkHash != bytes32(0)) revert AlreadyBound();",
+  "to": ""
+ },
+ {
+  "id": "G02",
+  "file": "contracts/MandateGate.sol",
+  "what": "bind: signature result ignored",
+  "from": "if (!_verify(pk, sig, signedBytes(\"bind\", bindDigest(owner, pkHash)))) revert BadPqcSignature();",
+  "to": "_verify(pk, sig, signedBytes(\"bind\", bindDigest(owner, pkHash)));"
+ },
+ {
+  "id": "G03",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: NotBound check removed",
+  "from": "if (m.pkHash == bytes32(0)) revert NotBound();",
+  "to": ""
+ },
+ {
+  "id": "G04",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: WrongKey check removed",
+  "from": "if (keccak256(pk) != m.pkHash) revert WrongKey();",
+  "to": ""
+ },
+ {
+  "id": "G05",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: payee cap removed",
+  "from": "if (payees.length > MAX_PAYEES) revert TooManyPayees();",
+  "to": ""
+ },
+ {
+  "id": "G06",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: signature result ignored",
+  "from": "if (!_verify(pk, sig, signedBytes(\"policy\", digest))) revert BadPqcSignature();",
+  "to": "_verify(pk, sig, signedBytes(\"policy\", digest));"
+ },
+ {
+  "id": "G07",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: nonce check removed (replay)",
+  "from": "if (nonce != m.nonce + 1) revert BadNonce(m.nonce + 1, nonce);",
+  "to": ""
+ },
+ {
+  "id": "G08",
+  "file": "contracts/MandateGate.sol",
+  "what": "setPolicy: nonce off by one",
+  "from": "if (nonce != m.nonce + 1)",
+  "to": "if (nonce != m.nonce + 2)"
+ },
+ {
+  "id": "G09",
+  "file": "contracts/MandateGate.sol",
+  "what": "policy digest drops the payee list",
+  "from": "keccak256(abi.encode(\"policy\", block.chainid, address(this), owner, nonce, payees, perTxUqor, dailyUqor))",
+  "to": "keccak256(abi.encode(\"policy\", block.chainid, address(this), owner, nonce, perTxUqor, dailyUqor))"
+ },
+ {
+  "id": "G10",
+  "file": "contracts/MandateGate.sol",
+  "what": "policy digest drops the per-payment cap",
+  "from": "owner, nonce, payees, perTxUqor, dailyUqor))",
+  "to": "owner, nonce, payees, dailyUqor))"
+ },
+ {
+  "id": "G11",
+  "file": "contracts/MandateGate.sol",
+  "what": "policy digest drops the owner",
+  "from": "address(this), owner, nonce, payees",
+  "to": "address(this), nonce, payees"
+ },
+ {
+  "id": "G12",
+  "file": "contracts/MandateGate.sol",
+  "what": "bind digest drops the owner",
+  "from": "abi.encode(\"bind\", block.chainid, address(this), owner, pkHash)",
+  "to": "abi.encode(\"bind\", block.chainid, address(this), pkHash)"
+ },
+ {
+  "id": "G13",
+  "file": "contracts/MandateGate.sol",
+  "what": "verifier accepts any key length",
+  "from": "if (pk.length != PK_BYTES || sig.length != SIG_BYTES) return false;",
+  "to": ""
+ },
+ {
+  "id": "G14",
+  "file": "contracts/MandateGate.sol",
+  "what": "precompile failure treated as success",
+  "from": "if (!ok) return false;",
+  "to": "if (!ok) return true;"
+ },
+ {
+  "id": "G15",
+  "file": "contracts/MandateGate.sol",
+  "what": "allows: cap check inverted",
+  "from": "amountUqor > m.perTxUqor",
+  "to": "amountUqor < m.perTxUqor"
+ },
+ {
+  "id": "G16",
+  "file": "contracts/MandateGate.sol",
+  "what": "allows: no policy yet still allows",
+  "from": "if (m.nonce == 0 || ",
+  "to": "if (",
+  "equivalent": "No reachable state has nonce 0 with a payee: before the first signed policy the list is empty and the cap is 0, so allows() is false either way."
+ },
+ {
+  "id": "G17",
+  "file": "contracts/MandateGate.sol",
+  "what": "allows: any payee allowed",
+  "from": "if (m.payees[i] == payee) return true;",
+  "to": "return true;"
+ },
+ {
+  "id": "G18",
+  "file": "contracts/MandateGate.sol",
+  "what": "old payees kept on change",
+  "from": "        delete m.payees;\n",
+  "to": ""
+ },
+ {
+  "id": "G19",
+  "file": "contracts/MandateGate.sol",
+  "what": "signed-bytes prefix changed",
+  "from": "regent-mandate-v1:\";",
+  "to": "regent-mandate-v2:\";"
+ },
+ {
+  "id": "G20",
+  "file": "contracts/MandateGate.sol",
+  "what": "hex encoding of the digest wrong nibble",
+  "from": "alphabet[uint8(v[i] & 0x0f)]",
+  "to": "alphabet[uint8(v[i] & 0x07)]"
+ },
+ {
+  "id": "D01",
+  "file": "contracts/DecisionLog.sol",
+  "what": "empty hash accepted",
+  "from": "if (hash == bytes32(0)) revert EmptyHash();",
+  "to": ""
+ },
+ {
+  "id": "D02",
+  "file": "contracts/DecisionLog.sol",
+  "what": "sequence check removed",
+  "from": "if (seq != expected) revert WrongSequence(expected, seq);",
+  "to": ""
+ },
+ {
+  "id": "D03",
+  "file": "contracts/DecisionLog.sol",
+  "what": "prev-hash chain check removed",
+  "from": "if (prev != head) revert WrongPrev(head, prev);",
+  "to": ""
+ },
+ {
+  "id": "D04",
+  "file": "contracts/DecisionLog.sol",
+  "what": "head not advanced",
+  "from": "headOf[msg.sender] = hash;",
+  "to": ""
+ },
+ {
+  "id": "D05",
+  "file": "contracts/DecisionLog.sol",
+  "what": "count not advanced",
+  "from": "countOf[msg.sender] = expected + 1;",
+  "to": "countOf[msg.sender] = expected;"
+ },
+ {
+  "id": "D06",
+  "file": "contracts/DecisionLog.sol",
+  "what": "hash not stored at its sequence",
+  "from": "hashAt[msg.sender][seq] = hash;",
+  "to": ""
+ }
+]
