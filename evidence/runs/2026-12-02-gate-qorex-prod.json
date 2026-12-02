@@ -1,0 +1,29 @@
+{
+  "what": "MandateGate from the Owner console with the real QoreX extension (0.4.6, testnet) on production, at 390 and 1440 px: QoreX signs the bind and the limits with its ML-DSA-87 key (signArbitrary), the hosted relay submits them, then the hosted agent enforces them on sealed commands.",
+  "when": "2026-12-02 (UTC)",
+  "site": "https://regent-app-six.vercel.app/owner (deployment dpl_98TEdErJ1SbkVNgsgcDQYn94USiz)",
+  "owner": "qor1n0qe68unrf4vajay3ftd8ceth8d8fc5zm0jg06",
+  "agent": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "gate": "0xdca4dc458f27cc4ca332ff7bdc5e6f80089a6a4f",
+  "w390": {
+    "steps": [
+      { "step": "Let Regent act, signed in QoreX (four MsgGrant)", "hash": "2E3E5314D5ADEAC93D2BD676F9BDE5E8B8EAEDCEB071B4A4C59A2E5BEEEB4492", "code": 0 },
+      { "step": "Post-quantum limits: bind this account to its ML-DSA-87 key, signed in QoreX, relayed", "hash": "0xface21820f62c7e95b7dc5f040689c6f81b30bc3e9011b3930bc02e90adaf909", "status": "success" },
+      { "step": "Post-quantum limits #1: 1 payee, 0.05 QOR a payment, 0.1 QOR a day, signed in QoreX, relayed", "hash": "0x4f07b41ac4c328e19d775637473391b6f00f5f98d0a991c2f220794f6304bb26", "status": "success" },
+      { "step": "sealed pay 0.06 QOR to Rent", "result": "Refused by Regent, before the chain: above the 0.05 QOR per-payment cap signed in MandateGate. Nothing signed." },
+      { "step": "sealed pay 0.05 QOR to Rent: commitment anchored first (0x2e1b3b7a…34db), then paid", "hash": "62CFB00248C897634FF9E20B4F7B2FEC078BF934E6AECCF9B4286911B273668A", "code": 0 },
+      { "step": "Panic: revoke all, signed in QoreX", "hash": "1637DC3AA8E8E4D2B78C299C6CF133C5DA6A5833B2A720BB4F05C49F724E20B8", "code": 0 }
+    ],
+    "consoleErrors": 0
+  },
+  "w1440": {
+    "steps": [
+      { "step": "Let Regent act, signed in QoreX", "hash": "5AAEEDEC88553F817D44E9E6AEDC999F7D926B826D88C1A31E5A415DAAAF4686", "code": 0 },
+      { "step": "sealed pay 0.06 QOR to Rent", "result": "Refused by Regent, before the chain: above the 0.05 QOR per-payment cap signed in MandateGate." },
+      { "step": "sealed pay 0.05 QOR to Rent (commitment 0xdc165cd6…a1e4 anchored first)", "hash": "858E46253F80754320CE8BCE78A74956D71ED7B9BCF9898D8E76E6A9D5DE6023", "code": 0 },
+      { "step": "Panic: revoke all, signed in QoreX", "hash": "C55718FEFD99EE74A0FD4399D8FD7272C99D16AD445F04AC40974E5F6B5CBBC2", "code": 0 },
+      { "step": "Post-quantum limits #2: 0.05 QOR a payment, 0.15 QOR a day, signed in QoreX, relayed (first attempt hit a 503 while the agent host was redeploying; retried)", "hash": "0x02376e58087a030a8ac73f5b9f14ecab2ba58c7a3dbb1c23a9ccef5de1c3b6cc", "status": "success" }
+    ],
+    "consoleErrors": "0 on the gate retry; 17 HTTP 503s in the first run, all while the agent host was redeploying"
+  }
+}
