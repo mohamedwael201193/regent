@@ -5,10 +5,11 @@ import { fetchLatestHeight } from '../lib/chain';
 const LOG_URL = import.meta.env.VITE_REGENT_LOG_URL as string | undefined;
 
 /** Seven guarantees, each read from QoreChain when this panel opens and judged in the browser. */
-export function LiveGuarantees({ compact = false }: { compact?: boolean }) {
+export function LiveGuarantees({ compact = false, onSummary }: { compact?: boolean; onSummary?: (s: { proven: number; total: number; checking: boolean }) => void }) {
   const [results, setResults] = useState<Partial<Record<GuaranteeId, Guarantee>>>({});
   const [height, setHeight] = useState<number | null>(null);
   const [run, setRun] = useState(0);
+  const [expanded, setExpanded] = useState(!compact);
   const live = useRef(true);
 
   useEffect(() => {
@@ -24,6 +25,11 @@ export function LiveGuarantees({ compact = false }: { compact?: boolean }) {
   const total = GUARANTEE_IDS.length;
   const checking = done.length < total;
 
+  useEffect(() => {
+    onSummary?.({ proven, total, checking });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proven, total, checking]);
+
   return (
     <section aria-label="Guarantees checked against the chain" className="rg-card rg-guar" style={{ padding: compact ? 18 : 22 }}>
       <div className="rg-guar__head">
@@ -37,12 +43,19 @@ export function LiveGuarantees({ compact = false }: { compact?: boolean }) {
             A read that fails counts as not proven.
           </p>
         </div>
-        <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setRun((n) => n + 1)} disabled={checking}>
-          {checking ? 'Checking…' : 'Check again'}
-        </button>
+        <div className="rg-guar__actions">
+          {compact && (
+            <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+              {expanded ? 'Hide details' : 'Show details'}
+            </button>
+          )}
+          <button className="rg-btn rg-btn--ghost rg-btn--sm" onClick={() => setRun((n) => n + 1)} disabled={checking}>
+            {checking ? 'Checking…' : 'Check again'}
+          </button>
+        </div>
       </div>
       <div className="rg-guar__bar" aria-hidden><span style={{ width: `${(done.length / total) * 100}%` }} className={proven === total ? 'is-all' : ''} /></div>
-      <ol className="rg-guar__list">
+      <ol className={`rg-guar__list${expanded ? '' : ' is-brief'}`}>
         {GUARANTEE_IDS.map((id, i) => {
           const g = results[id];
           const state = g?.status ?? 'checking';
@@ -50,8 +63,11 @@ export function LiveGuarantees({ compact = false }: { compact?: boolean }) {
             <li key={`${id}-${run}`} className={`rg-guar__row is-${state}`} style={{ animationDelay: `${i * 60}ms` }}>
               <span className={`rg-guar__mark is-${state}`} aria-hidden>{state === 'proven' ? '✓' : state === 'failed' ? '✕' : state === 'unknown' ? '?' : ''}</span>
               <div style={{ minWidth: 0 }}>
-                <p className="rg-guar__claim">{GUARANTEE_TITLES[id]}</p>
-                <p className="rg-guar__detail">
+                <p className="rg-guar__claim">
+                  {GUARANTEE_TITLES[id]}
+                  {!expanded && <span className={`rg-guar__pill is-${state}`}>{state === 'checking' ? 'Reading…' : state === 'proven' ? 'Proven' : state === 'failed' ? 'Not proven' : 'Unknown'}</span>}
+                </p>
+                <p className="rg-guar__detail" hidden={!expanded}>
                   <span className="rg-guar__state">{state === 'checking' ? 'Reading the chain…' : state === 'proven' ? 'Proven.' : state === 'failed' ? 'Not proven.' : 'Unknown.'}</span>{' '}
                   {g?.detail}
                   {g && g.source.startsWith('https://') && !compact && (

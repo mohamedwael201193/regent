@@ -47,22 +47,50 @@ export function Overview() {
   const steps = raw.map((s, i) => ({ ...s, state: (s.done === null ? 'checking' : s.done ? 'done' : i === firstOpen ? 'next' : 'todo') as StepState }));
   const doneCount = steps.filter((s) => s.state === 'done').length;
 
+  const [g, setG] = useState({ proven: 0, total: 8, checking: true });
+
   return (
     <div className="rg-ov">
-      <header className="rg-ov__head">
-        <p className="rg-ov__eyebrow">Agents propose · you hold signing and limits · the chain enforces</p>
-        <h1 className="rg-ov__title">Your agent, on a mandate</h1>
-        <p className="rg-ov__lead">Regent pays listed payees, stakes and votes for you, only inside grants QoreChain enforces. Four steps, about three minutes.</p>
+      <header className="rg-ov__head rg-enter">
+        <div>
+          <h1 className="rg-ov__title">Your agent, on a mandate</h1>
+          <p className="rg-ov__lead">Regent acts for you only inside limits you sign and QoreChain enforces.</p>
+        </div>
+        <span className="rg-ov__chip"><i className="rg-dot" aria-hidden /> Diana testnet</span>
       </header>
 
-      <section aria-label="Your progress" className="rg-card rg-path">
-        <div className="rg-path__top">
-          <p className="rg-path__count">{me.addr ? `${doneCount} of 3 done for ${me.addr.slice(0, 10)}…${me.addr.slice(-4)}` : 'Start with step 1'}</p>
+      <section aria-label="Key numbers" className="rg-kpis">
+        <article className={`rg-card rg-kpi rg-enter ${g.checking ? '' : g.proven === g.total ? 'rg-card--ok' : 'rg-card--warn'}`} style={{ '--i': 1 } as React.CSSProperties}>
+          <p className="rg-kpi__label">Guarantees proven <Tag kind="LIVE" title="Read from the chain when this page opened" /></p>
+          <p className="rg-nums rg-kpi__num">{g.checking && g.proven === 0 ? '…' : g.proven}<span className="rg-kpi__of"> / {g.total}</span></p>
+          <p className="rg-kpi__text">Checked by your browser, from the chain.</p>
+        </article>
+        <article className="rg-card rg-kpi rg-enter" style={{ '--i': 2 } as React.CSSProperties}>
+          <p className="rg-kpi__label">Recorded mandate <Tag kind={tag} /></p>
+          <p className="rg-nums rg-kpi__num"><Count to={5} /> <span className="rg-kpi__of">QOR</span></p>
+          <p className="rg-kpi__text">Payments to listed payees, until 17 Dec 2026.</p>
+        </article>
+        <article className="rg-card rg-kpi rg-card--ok rg-enter" style={{ '--i': 3 } as React.CSSProperties}>
+          <p className="rg-kpi__label">Post-quantum signature <Tag kind="RECORDED" /></p>
+          <p className="rg-nums rg-kpi__num"><Count to={4627} /> <span className="rg-kpi__of">B</span></p>
+          <p className="rg-kpi__text">ML-DSA-87 on every agent action.</p>
+        </article>
+        <article className="rg-card rg-kpi rg-card--refused rg-enter" style={{ '--i': 4 } as React.CSSProperties}>
+          <p className="rg-kpi__label">Refused by the chain <Tag kind="RECORDED" /></p>
+          <p className="rg-nums rg-kpi__num"><Count to={4} /></p>
+          <p className="rg-kpi__text">Each a mined transaction. <Link to="/lab" className="rg-kpi__link">Try it in the lab →</Link></p>
+        </article>
+      </section>
+
+      <section aria-label="Your progress" className="rg-sec">
+        <div className="rg-sec__head">
+          <h2 className="rg-sec__title">Get started</h2>
+          <p className="rg-sec__sub">{me.addr ? `${doneCount} of 3 done for ${me.addr.slice(0, 10)}…${me.addr.slice(-4)}` : 'Four steps, about three minutes.'}</p>
           <div className="rg-path__bar" aria-hidden><span style={{ width: `${(Math.min(doneCount, 3) / 3) * 100}%` }} /></div>
         </div>
         <ol className="rg-path__list">
           {steps.map((s, i) => (
-            <li key={s.title} className={`rg-path__step is-${s.state}`} style={{ animationDelay: `${i * 70}ms` }}>
+            <li key={s.title} className={`rg-card rg-path__step rg-enter is-${s.state}`} style={{ '--i': i + 5 } as React.CSSProperties}>
               <span className="rg-path__dot" aria-hidden>{s.state === 'done' ? '✓' : i + 1}</span>
               <div className="rg-path__body">
                 <p className="rg-path__title">{s.title}</p>
@@ -77,37 +105,28 @@ export function Overview() {
         {me.addr && <p className="rg-path__note">Read from QoreChain and Regent’s thread for this address just now.</p>}
       </section>
 
-      <div style={{ marginTop: 20 }}><LiveGuarantees compact /></div>
+      <section aria-label="Proof" className="rg-sec">
+        <div className="rg-sec__head">
+          <h2 className="rg-sec__title">Live proof</h2>
+          <p className="rg-sec__sub">Each guarantee is read from the chain and judged in your browser.</p>
+        </div>
+        <LiveGuarantees compact onSummary={setG} />
+      </section>
 
-      <div className="rg-ov__stats">
-        <section className="rg-card rg-stat">
-          <div className="rg-stat__head"><h2>The recorded mandate</h2><Tag kind={tag} /></div>
-          <p className="rg-nums rg-stat__num"><Count to={5} /> QOR</p>
-          <p className="rg-stat__text">Payment budget to listed payees, 20 QOR of staking with one validator, until 17 Dec 2026.</p>
-        </section>
-        <section className="rg-card rg-stat rg-card--ok">
-          <div className="rg-stat__head"><h2>Post-quantum signature</h2><Tag kind="RECORDED" /></div>
-          <p className="rg-nums rg-stat__num"><Count to={4627} /> B</p>
-          <p className="rg-stat__text">ML-DSA-87 on every agent action, beside secp256k1, verified by the chain.</p>
-        </section>
-        <section className="rg-card rg-stat rg-card--refused">
-          <div className="rg-stat__head"><h2>Refused by the chain</h2><Tag kind="RECORDED" /></div>
-          <p className="rg-nums rg-stat__num"><Count to={4} /></p>
-          <p className="rg-stat__text">Stranger payee, over the cap, wrong validator, after revoke. Each a mined transaction.</p>
-          <Link className="rg-btn rg-btn--ghost rg-btn--sm" to="/lab">Try it in the lab →</Link>
-        </section>
-      </div>
-
-      <section className="rg-card" style={{ padding: 20, marginTop: 16 }}>
-        <h2 style={{ margin: '0 0 10px', fontSize: 18 }}>Latest recorded action</h2>
-        {last ? (
-          <>
-            <p style={{ margin: '0 0 8px', lineHeight: 1.6, fontSize: 16 }}>{last.label}</p>
-            <TxLink hash={last.hash} />
-          </>
-        ) : (
-          <p style={{ margin: 0, color: '#3d434c' }}>Loading…</p>
-        )}
+      <section aria-label="Latest recorded action" className="rg-sec">
+        <div className="rg-sec__head">
+          <h2 className="rg-sec__title">Latest recorded action</h2>
+        </div>
+        <div className="rg-card rg-last rg-enter" style={{ '--i': 9 } as React.CSSProperties}>
+          {last ? (
+            <>
+              <p className="rg-last__label">{last.label}</p>
+              <TxLink hash={last.hash} />
+            </>
+          ) : (
+            <p className="rg-last__label">Loading…</p>
+          )}
+        </div>
       </section>
     </div>
   );
