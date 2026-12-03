@@ -106,15 +106,15 @@ Replayed against the live gate: 1,000 calls, 820 hostile, 0 accepted ([`evidence
 
 One call returns Regent's numbers, computed from the chain at request time (nothing recorded by us): **https://regent-app-six.vercel.app/api/stats**. The landing page shows the same four numbers under "Live on Diana now".
 
-Read at 15:40 Cairo time (13:40 UTC), 2 Dec 2026, block 11,149,230:
+Read at 17:47 Cairo time (15:47 UTC), 3 Dec 2026, block 11,213,840:
 
 | What | Now | Where it comes from |
 |---|---|---|
 | Payments the chain executed for owners | **35** (1.43 QOR) | agent `MsgExec`, code 0 |
 | Payments the chain refused | **30**: 20 payee not on the list (code 4), 1 over the cap (code 5), 9 with no grant (code 2) | agent `MsgExec`, code ≠ 0 |
 | Owners with a live grant to Regent | **6** (15 paid through it, 3 with limits signed in MandateGate) | `x/authz` grants to the agent; `MandateGate.mandateOf` |
-| Decisions anchored in DecisionLog before acting | **339** | `DecisionLog.countOf(agent)` |
-| Agent Cosmos transactions with a chain-verified ML-DSA-87 signature | **156 of 157** (the other is its key registration, signed classically as the chain requires) | `pqc_hybrid_verify` event |
+| Decisions anchored in DecisionLog before acting | **420** | `DecisionLog.countOf(agent)` |
+| Agent Cosmos transactions with a chain-verified ML-DSA-87 signature | **183 of 184**. The other one is the agent's key registration [`90E54A74…`](https://explore.qore.network/tx/90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856) (`MsgRegisterPQCKeyV2`, sequence 0, block 11,014,278): no PQ key exists until it lands, so it is secp256k1-only and the chain tags it `pqc_hybrid_classical_only` ([details](evidence/pq-status/classical-only-tx.json)) | `pqc_hybrid_verify` event |
 | Always-on agent | last action within minutes; two scheduled bills paid at 13:28 and 13:30 UTC with nobody in the loop, the third refused by the chain after Panic | [run file](evidence/runs/2026-12-02-afternoon-bills.json) |
 
 **Verify it in 60 seconds** (no keys, no install):
