@@ -1050,11 +1050,10 @@ summary::-webkit-details-marker {
   flex-direction: column;
   padding: 20px 12px;
 }
-#main:focus { outline: none; }
-#main:focus-visible {
-  outline: 2px solid var(--rg-regent);
-  outline-offset: -2px;
-}
+/* #main is focused on route change for screen readers. A visible ring
+   around the whole landmark drew a purple line down the sidebar seam. */
+#main:focus,
+#main:focus-visible { outline: none; }
 
 /* ---- Hero story scene (GSAP timeline, transform/opacity only) ---- */
 .rg-hero-sub { font-size: 20px; line-height: 1.55; color: #2f343b; max-width: 520px; margin-top: 20px; }
@@ -1136,9 +1135,8 @@ summary::-webkit-details-marker {
   .rg-hs__tilt { grid-column: 2; grid-row: 1 / span 3; }
 }
 @media (max-width: 959px) {
-  .rg-hs { display: flex; flex-direction: column; gap: 8px; }
-  .rg-hs__tilt { order: -1; }
-  .rg-hs__beats { margin-top: 8px; }
+  .rg-hs { display: flex; flex-direction: column; gap: 12px; }
+  .rg-hs__beats { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rg-hs__tilt, .rg-hs__shake, .rg-hs__beat, .rg-hs__key, .rg-hs__stamp, .rg-hs__flare { will-change: auto; }
