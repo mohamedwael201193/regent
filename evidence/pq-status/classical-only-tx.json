@@ -1,0 +1,31 @@
+{
+ "note": "The one agent Cosmos transaction without a pqc_hybrid_verify event. It is the agent registering its ML-DSA-87 key (MsgRegisterPQCKeyV2, account sequence 0). Before this tx the chain holds no PQ key for the account, so there is nothing to check a hybrid signature against: it is signed with secp256k1 only, and the chain marks it pqc_hybrid_classical_only with hybrid_mode=required. Every later agent Cosmos tx carries a verified hybrid signature.",
+ "readAt": "2026-12-03T15:47:43.710Z",
+ "block": 11213840,
+ "counts": {
+  "cosmosTransactions": 184,
+  "hybridSignatureVerified": 183
+ },
+ "tx": {
+  "hash": "90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856",
+  "height": 11014278,
+  "time": "2026-11-30T06:49:55Z",
+  "code": 0,
+  "message": "/qorechain.pqc.v1.MsgRegisterPQCKeyV2",
+  "signer": "qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2",
+  "signerKey": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+  "sequence": 0,
+  "events": {
+   "pqc_hybrid_classical_only": {
+    "hybrid_mode": "required"
+   },
+   "pqc_key_registered": {
+    "key_type": "hybrid",
+    "algorithm_id": "dilithium5"
+   }
+  },
+  "explorer": "https://explore.qore.network/tx/90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856",
+  "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/90E54A74EA9DCD95FB461A0783B630DDD0D9D08843D655327163DD7F3EF79856"
+ },
+ "check": "curl -s \"https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=message.sender=%27qor1tgrjesskedfhrxlycm8mwawsnwyyk6gmpysxq2%27&pagination.limit=100&page=N\" and list the non-MsgEthereumTx txs without a pqc_hybrid_verify event with status=verified: only this hash is returned."
+}
