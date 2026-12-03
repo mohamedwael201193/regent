@@ -1,6 +1,5 @@
 import { isChunkLoadError, RELOAD_TO_VERIFY } from '../lib/chunkError';
 import { useEffect, useState } from 'react';
-import { fetchEvmWindow, pqcVerify } from '@qorechain/sdk';
 import { fetchRegisteredKey } from '../lib/chain';
 import { TxLink } from './TxLink';
 
@@ -25,6 +24,7 @@ export function OwnerMessages() {
     try {
       const key = await fetchRegisteredKey(m.signer);
       const data = tamper ? m.data.replace('"v":1', '"v":2') : m.data;
+      const { pqcVerify } = await import('@qorechain/sdk');
       const ok = pqcVerify(unb64(key), bytes(data), unb64(m.signature));
       setRes((r) => ({ ...r, [i]: ok ? 'Valid: signed by the ML-DSA-87 key registered for identity 2\'s owner.' : 'Refused: the signature does not match this text.' }));
     } catch (e) {
@@ -34,6 +34,7 @@ export function OwnerMessages() {
   const readWindow = async () => {
     setWin('Reading the window record from the chain...');
     try {
+      const { fetchEvmWindow } = await import('@qorechain/sdk');
       const w = await fetchEvmWindow({ rest: `${location.origin}/api/rest`, address: OWNER });
       setWin(`Record: used ${String(w.usedTxs)} of ${String(w.maxTxs)} transactions, ${String(w.usedValue)} of ${String(w.maxValue)} uqor. Opened at ${String(w.openedHeight)}, expires at ${String(w.expiryHeight)}. Native transfers only. After that block the window is expired.`);
     } catch (e) {
