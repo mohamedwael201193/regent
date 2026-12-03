@@ -17,6 +17,10 @@ export function setLenis(instance: Lenis | null): void {
   lenis = instance;
 }
 
+export function getLenis(): Lenis | null {
+  return lenis;
+}
+
 export type ScrollBlock = 'start' | 'center' | 'nearest';
 
 export function scrollToElement(el: HTMLElement, block: ScrollBlock = 'nearest'): void {

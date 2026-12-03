@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
-import { setLenis } from './lib/scroll';
+import { getLenis, setLenis } from './lib/scroll';
 import { AppShell } from './components/AppShell';
 import { Landing } from './routes/Landing';
 // Eager imports, NO lazy routes, NO Suspense "Loading…" fallback (harsh
@@ -20,7 +20,7 @@ import { Judges } from './routes/Judges';
 import { Lab } from './routes/Lab';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchInterval: 30_000, staleTime: 10_000, retry: 1 } },
+  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 60_000, retry: 1 } },
 });
 
 function ScrollToTop() {
@@ -34,31 +34,34 @@ function ScrollToTop() {
   return null;
 }
 
+/** Smooth wheel scrolling for the landing page only. The app pages are long
+ *  data views: a JS scroll-smoother there adds per-frame work and a laggy
+ *  feel, so they use the browser's native scrolling. */
+function SmoothScroll() {
+  const { pathname } = useLocation();
+  const on = pathname === '/';
+  useEffect(() => {
+    if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('nolenis')) return;
+    const lenis = new Lenis({ lerp: 0.1 });
+    setLenis(lenis);
+    let r = 0;
+    const raf = (t: number) => {
+      // Idle skip: do work only while a scroll is in flight.
+      if (lenis.isScrolling || Math.abs(lenis.animatedScroll - lenis.targetScroll) > 0.5) lenis.raf(t);
+      r = requestAnimationFrame(raf);
+    };
+    r = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(r);
+      lenis.destroy();
+      setLenis(null);
+    };
+  }, [on]);
+  return null;
+}
+
 export function App() {
   useEffect(() => {
-    const noLenis = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('nolenis');
-    let lenis: Lenis | null = null;
-    let r = 0;
-    if (!noLenis) {
-      // Lenis smooths wheel/touch scrolling only.
-      lenis = new Lenis({ lerp: 0.1 });
-      // J2-R5-N2: Lab + Owner scroll through scrollToElement, which needs
-      // this instance instead of calling native scrollIntoView (Lenis
-      // drags a native jump back to its own target).
-      setLenis(lenis);
-      const raf = (t: number) => {
-        // Idle skip (J2-R3-B4): the loop used to run a full smooth-scroll
-        // step every frame forever, even at rest — pure main-thread cost
-        // under throttle. When nothing is scrolling and the animation has
-        // settled, skip the work; the next wheel/touch event moves the
-        // target and the loop resumes on the very next frame.
-        if (lenis!.isScrolling || Math.abs(lenis!.animatedScroll - lenis!.targetScroll) > 0.5) {
-          lenis!.raf(t);
-        }
-        r = requestAnimationFrame(raf);
-      };
-      r = requestAnimationFrame(raf);
-    }
     // Anchor jumps must be INSTANT (J2-R3-B8): Lenis lerps even a native
     // anchor jump toward the new position — measured 806 ms to #story and
     // 1304 ms to #proof — and CSS smooth scroll does the same when Lenis
@@ -79,6 +82,7 @@ export function App() {
       // scroll-margin-top (140px, index.css) and the scroll-padding, so
       // the section lands at top=140 under the pill nav. An explicit
       // offset:-140 double-counted it and landed at 280.
+      const lenis = getLenis();
       if (lenis) lenis.scrollTo(el as HTMLElement, { immediate: true });
       else (el as HTMLElement).scrollIntoView({ behavior: 'instant' });
       history.pushState(null, '', href);
@@ -86,9 +90,6 @@ export function App() {
     document.addEventListener('click', onClick);
     return () => {
       document.removeEventListener('click', onClick);
-      cancelAnimationFrame(r);
-      lenis?.destroy();
-      setLenis(null);
     };
   }, []);
 
@@ -100,6 +101,7 @@ export function App() {
             Skip to content
           </a>
           <ScrollToTop />
+          <SmoothScroll />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/about" element={<Navigate to="/" replace />} />

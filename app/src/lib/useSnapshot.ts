@@ -92,6 +92,8 @@ export function useSnapshot(): LiveState {
       setUpdatedAt(new Date().toISOString());
     });
     const poll = async () => {
+      // A background tab needs no heartbeat; skip until it is visible again.
+      if (document.hidden) return;
       try {
         const res = await fetch('/api/rest/cosmos/base/tendermint/v1beta1/blocks/latest');
         if (!res.ok) return;
@@ -107,7 +109,7 @@ export function useSnapshot(): LiveState {
       }
     };
     poll();
-    const id = setInterval(poll, 30_000);
+    const id = setInterval(poll, 60_000);
     return () => {
       alive = false;
       clearInterval(id);
