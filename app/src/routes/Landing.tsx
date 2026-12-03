@@ -1,13 +1,11 @@
-import { useLiveNumbers } from '../lib/liveNumbers';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
-import { MandateRings } from '../components/MandateRings';
+import { HeroScene } from '../components/HeroScene';
 import { MechanismFlow } from '../components/MechanismFlow';
 import { LiveStrip } from '../components/LiveStrip';
 import { Nav } from '../components/Nav';
-import { SealField } from '../components/SealField';
 import { TxLink } from '../components/TxLink';
 import { useSnapshot } from '../lib/useSnapshot';
 import { shortHash } from '../lib/labels';
@@ -198,7 +196,6 @@ function DarkStage({ claims }: { claims: { hash: string; label: string; kind: st
 
 export function Landing() {
   const { data, reverifiedAt } = useSnapshot();
-  const liveNums = useLiveNumbers();
   const claims = data?.claims ?? [];
   const storyRef = useRef<HTMLElement>(null);
   const shatterGridRef = useRef<HTMLDivElement>(null);
@@ -321,29 +318,16 @@ export function Landing() {
       <header id="top" style={{ position: 'relative', padding: '88px var(--rg-gut) 48px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
-            <p className="rg-hero-live rg-enter" style={{ '--i': 0 } as React.CSSProperties}>
-              <Tag kind="LIVE" title="Read from the chain when this page opened" />
-              <span>{liveNums.height ? `Diana testnet · block ${liveNums.height.toLocaleString('en-US')}` : 'Diana testnet'}</span>
-            </p>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
-            <p className="rg-hero-sub rg-enter" style={{ '--i': 2, fontSize: 20, lineHeight: 1.55, color: '#2f343b', maxWidth: 520 } as React.CSSProperties}>
-              Regent is an AI agent that works only inside the limits you sign, and QoreChain enforces them, even if its key is stolen.
-            </p>
-            <div className="rg-hero-cta-row rg-enter" style={{ '--i': 3, display: 'flex', gap: 16, marginTop: 28, flexWrap: 'wrap', alignItems: 'center' } as React.CSSProperties}>
+            <p className="rg-hero-sub">It acts for you only inside limits you sign. A stolen classical key cannot change them.</p>
+            <div className="rg-hero-cta-row">
               <Link className="rg-btn rg-btn--primary" to="/app">
                 <span>Open the app</span>
                 <span className="rg-btn__arrow" aria-hidden>→</span>
               </Link>
-              <Link className="rg-hero-link" to="/lab">Try to steal it →</Link>
             </div>
-            <p className="rg-hero-note rg-enter" style={{ '--i': 4 } as React.CSSProperties}>Testnet only · test QOR has no value</p>
           </div>
-          <div className="rg-hero-art rg-enter" style={{ '--i': 2 } as React.CSSProperties}>
-            <MandateRings>
-              <SealField className="" />
-            </MandateRings>
-            <p className="rg-hero-cap">Every cell is one byte of a real grant or refusal. Hover a cell to inspect it.</p>
-          </div>
+          <HeroScene />
         </div>
       </header>
 
