@@ -1,7 +1,7 @@
 import { useLiveNumbers } from '../lib/liveNumbers';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Count, Magnetic, Rise, SvgCheck, Tag } from '../components/bits';
+import { Count, Rise, SvgCheck, Tag } from '../components/bits';
 import { Lattice } from '../components/Lattice';
 import { MandateRings } from '../components/MandateRings';
 import { MechanismFlow } from '../components/MechanismFlow';
@@ -321,56 +321,28 @@ export function Landing() {
       <header id="top" style={{ position: 'relative', padding: '88px var(--rg-gut) 48px', overflow: 'hidden', backgroundColor: '#F6F4EF', backgroundImage: 'url(/hero-ridge.webp)', backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundRepeat: 'no-repeat' }}>
         <div className="rg-hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div className="rg-hero-copy">
-            <p className="rg-mono" style={{ fontSize: 14, letterSpacing: '0.24em', color: '#5B3DF5', fontWeight: 700, margin: '0 0 20px' }}>
-              ML-DSA-87 · ML-KEM-1024 · GRANT-ENFORCED
+            <p className="rg-hero-live rg-enter" style={{ '--i': 0 } as React.CSSProperties}>
+              <Tag kind="LIVE" title="Read from the chain when this page opened" />
+              <span>{liveNums.height ? `Diana testnet · block ${liveNums.height.toLocaleString('en-US')}` : 'Diana testnet'}</span>
             </p>
             <Rise as="h1" text="Give your AI a mandate, not your key." className="rg-rise--hero" />
-            <p className="rg-hero-sub" style={{ fontSize: 19, lineHeight: 1.6, color: '#3d434c', maxWidth: 620 }}>
-              Regent is an AI agent with its own post-quantum key. It proposes; you hold
-              the signing and the limits, in QoreX or in your browser; the chain enforces
-              them. Talk to it in commands sealed with ML-KEM-1024: before it acts on one,
-              it anchors a commitment to it on chain. It pays your bills and cannot do
-              anything your grants do not allow, even if its key is stolen.
-              The seal is built from the real grant and refusal transactions: every cell,
-              one byte. Tap or hover a cell to inspect it.
+            <p className="rg-hero-sub rg-enter" style={{ '--i': 2, fontSize: 20, lineHeight: 1.55, color: '#2f343b', maxWidth: 520 } as React.CSSProperties}>
+              Regent is an AI agent that works only inside the limits you sign, and QoreChain enforces them, even if its key is stolen.
             </p>
-            <div className="rg-hero-cta-row" style={{ display: 'flex', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
-              <Magnetic>
-                <Link className="rg-btn rg-btn--primary" to="/owner">
-                  <span>Open the owner console</span>
-                  <span className="rg-btn__arrow" aria-hidden>→</span>
-                </Link>
-              </Magnetic>
-              <Magnetic>
-                <Link className="rg-btn rg-btn--ghost" to="/lab">
-                  <span>Try to steal it</span>
-                  <span className="rg-btn__arrow" aria-hidden>→</span>
-                </Link>
-              </Magnetic>
+            <div className="rg-hero-cta-row rg-enter" style={{ '--i': 3, display: 'flex', gap: 16, marginTop: 28, flexWrap: 'wrap', alignItems: 'center' } as React.CSSProperties}>
+              <Link className="rg-btn rg-btn--primary" to="/app">
+                <span>Open the app</span>
+                <span className="rg-btn__arrow" aria-hidden>→</span>
+              </Link>
+              <Link className="rg-hero-link" to="/lab">Try to steal it →</Link>
             </div>
-            <p className="rg-mono" style={{ fontSize: 14, color: '#3a3f47', marginTop: 22, background: '#F6F4EF', border: '1px solid rgba(11,15,20,.18)', borderRadius: 10, padding: '8px 12px', display: 'inline-block', lineHeight: 1.6 }}>
-              <Tag kind="LIVE" title="Read from the chain when this page opened" />{' '}
-              {liveNums.height ? `Diana testnet at block ${liveNums.height.toLocaleString('en-US')}` : 'Diana testnet'}
-              {liveNums.grantOwners !== null ? ` · ${liveNums.grantOwners} owner${liveNums.grantOwners === 1 ? '' : 's'} with a live grant` : ''}
-              {liveNums.health ? ` · health ${liveNums.health.checks.filter((c) => c.ok).length} of ${liveNums.health.checks.length}` : ''} · testnet · chain qorechain-diana · test QOR has no value
-            </p>
+            <p className="rg-hero-note rg-enter" style={{ '--i': 4 } as React.CSSProperties}>Testnet only · test QOR has no value</p>
           </div>
-          <div className="rg-hero-art">
+          <div className="rg-hero-art rg-enter" style={{ '--i': 2 } as React.CSSProperties}>
             <MandateRings>
               <SealField className="" />
             </MandateRings>
-            {/* Legend on a solid paper pill (J2-R3-N1): the grey text on the
-                busy ridge photograph was low-contrast and wrapped awkwardly.
-                Solid background, dark text, generous padding. */}
-            <p className="rg-mono" style={{ fontSize: 16, lineHeight: 1.7, color: '#0B0F14', margin: '14px auto 0', textAlign: 'center', background: '#F6F4EF', border: '1px solid rgba(11,15,20,.25)', borderRadius: 10, padding: '10px 14px', maxWidth: 480 }}>
-              Four rings — one per granted permission:{' '}
-              <strong style={{ color: '#5B3DF5' }}>PAY</strong> · STAKE · CLAIM · VOTE — each
-              drawn from the grant's own bytes. Cell shade = byte value:{' '}
-              <span style={{ color: '#5B3DF5' }}>■ ≥E0</span> ·{' '}
-              <span style={{ color: '#3a3f47' }}>■ ≥A0</span> ·{' '}
-              <span style={{ color: '#14181d' }}>■ ≥60</span> ·{' '}
-              <span style={{ color: '#4b5563' }}>■ &lt;60</span>
-            </p>
+            <p className="rg-hero-cap">Every cell is one byte of a real grant or refusal. Hover a cell to inspect it.</p>
           </div>
         </div>
       </header>

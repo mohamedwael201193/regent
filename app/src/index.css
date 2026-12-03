@@ -966,7 +966,7 @@ summary::-webkit-details-marker {
 
 .rg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .rg-kpi { padding: 20px 20px 18px 24px; display: flex; flex-direction: column; gap: 6px; }
-.rg-kpi__label { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; color: #3d434c; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rg-kpi__label { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; color: #3d434c; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .rg-kpi__num { margin: 2px 0 0; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: var(--rg-ink); }
 .rg-kpi__of { font-size: 16px; font-weight: 600; color: #4b5563; letter-spacing: 0; }
 .rg-kpi__text { margin: 0; font-size: 14px; line-height: 1.5; color: #3d434c; }
@@ -1019,3 +1019,11 @@ summary::-webkit-details-marker {
   .rg-ov .rg-card { transition: none; }
   .rg-ov .rg-kpi:hover, .rg-ov .rg-path__step:hover, .rg-ov .rg-last:hover { transform: none; }
 }
+
+/* ---- Hero: one headline, one sentence, one action ---- */
+.rg-hero-live { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 6px 12px; border-radius: 999px; background: rgba(246, 244, 239, 0.92); border: 1px solid rgba(11, 15, 20, 0.14); font-size: 13px; font-weight: 600; color: #2f343b; }
+.rg-hero-link { font-size: 16px; font-weight: 700; color: var(--rg-ink); text-decoration: none; padding: 10px 4px; border-bottom: 2px solid rgba(91, 61, 245, 0.35); transition: border-color 0.2s, color 0.2s; }
+.rg-hero-link:hover { color: var(--rg-regent); border-color: var(--rg-regent); }
+.rg-hero-note { margin: 18px 0 0; font-size: 13px; font-weight: 600; color: #3a3f47; }
+.rg-hero-cap { margin: 14px auto 0; max-width: 360px; text-align: center; font-size: 14px; line-height: 1.5; color: #14181d; background: rgba(246, 244, 239, 0.92); border-radius: 999px; padding: 8px 16px; }
+@media (max-width: 959px) { .rg-hero-live { margin-bottom: 16px; } .rg-hero-cap { border-radius: 14px; } }

@@ -57,8 +57,8 @@ export function Nav() {
           )}
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/owner">
-            <span>Open the owner console</span>
+          <Link className="rg-btn rg-btn--primary rg-btn--sm" to="/app">
+            <span>Open the app</span>
             <span className="rg-btn__arrow" aria-hidden>
               →
             </span>
@@ -120,8 +120,8 @@ export function Nav() {
                 </MotionLink>
               ),
             )}
-            <Link className="rg-btn rg-btn--light" to="/owner" onClick={() => setOpen(false)} style={{ marginTop: 24 }}>
-              <span>Open the owner console</span>
+            <Link className="rg-btn rg-btn--light" to="/app" onClick={() => setOpen(false)} style={{ marginTop: 24 }}>
+              <span>Open the app</span>
             </Link>
           </motion.div>
         )}
