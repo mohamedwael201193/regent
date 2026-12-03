@@ -380,7 +380,7 @@ export function Agent() {
                 {chainTxs.map((t) => {
                   const m = describeMemo(t.memo);
                   return (
-                    <li key={t.hash} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'baseline', padding: '6px 0', borderTop: '1px solid rgba(11,15,20,.08)' }}>
+                    <li key={t.hash} className="rg-cv-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'baseline', padding: '6px 0', borderTop: '1px solid rgba(11,15,20,.08)' }}>
                       <span style={{ fontWeight: 700, color: t.code === 0 ? '#11643f' : '#a12620', minWidth: 88 }}>{t.code === 0 ? m.kind : 'Refused'}</span>
                       <span style={{ flex: '1 1 220px', minWidth: 0, color: '#3d434c' }}>{m.why}</span>
                       <span className="rg-mono" style={{ fontSize: 14, color: '#4b5563' }}>block {t.height}</span>
@@ -446,7 +446,7 @@ export function Agent() {
         </p>
       )}
 
-      <div style={{ display: 'grid', gap: 16, marginTop: 20 }}>
+      <div className="rg-cv-list" style={{ display: 'grid', gap: 16, marginTop: 20 }}>
         {visible.map((e, vi) => (
           <DecisionCard
             key={e.id}

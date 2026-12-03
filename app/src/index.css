@@ -1027,3 +1027,7 @@ summary::-webkit-details-marker {
 .rg-hero-note { margin: 18px 0 0; font-size: 13px; font-weight: 600; color: #3a3f47; }
 .rg-hero-cap { margin: 14px auto 0; max-width: 360px; text-align: center; font-size: 14px; line-height: 1.5; color: #14181d; background: rgba(246, 244, 239, 0.92); border-radius: 999px; padding: 8px 16px; }
 @media (max-width: 959px) { .rg-hero-live { margin-bottom: 16px; } .rg-hero-cap { border-radius: 14px; } }
+
+/* Long feeds: let the browser skip layout and paint for rows far off screen. */
+.rg-cv-list > * { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+.rg-cv-row { content-visibility: auto; contain-intrinsic-size: auto 34px; }
