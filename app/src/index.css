@@ -956,7 +956,7 @@ summary::-webkit-details-marker {
 .rg-ov__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .rg-ov__title { margin: 0 0 6px; font-size: clamp(28px, 4vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--rg-ink); }
 .rg-ov__lead { margin: 0; font-size: 17px; line-height: 1.5; color: #3d434c; max-width: 560px; }
-.rg-ov__chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid rgba(11, 15, 20, 0.12); font-size: 13px; font-weight: 600; color: #2f343b; }
+.rg-ov__chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid rgba(11, 15, 20, 0.12); font-size: 14px; font-weight: 600; color: #2f343b; }
 
 .rg-sec { display: grid; gap: 14px; }
 .rg-sec__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
@@ -1031,3 +1031,115 @@ summary::-webkit-details-marker {
 /* Long feeds: let the browser skip layout and paint for rows far off screen. */
 .rg-cv-list > * { content-visibility: auto; contain-intrinsic-size: auto 190px; }
 .rg-cv-row { content-visibility: auto; contain-intrinsic-size: auto 34px; }
+
+/* App shell: the white column stretches the full page height so a sticky
+   100vh sidebar never leaves a bare seam. #main is focused on route change;
+   its default 2px offset outline painted a purple line down that seam. */
+.rg-shell { display: flex; min-height: 100vh; align-items: stretch; }
+.rg-shell__col {
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid rgba(11, 15, 20, 0.1);
+  transition: width 0.3s var(--rg-ease);
+}
+.rg-shell__side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+}
+#main:focus { outline: none; }
+#main:focus-visible {
+  outline: 2px solid var(--rg-regent);
+  outline-offset: -2px;
+}
+
+/* ---- Hero story scene (GSAP timeline, transform/opacity only) ---- */
+.rg-hero-sub { font-size: 20px; line-height: 1.55; color: #2f343b; max-width: 520px; margin-top: 20px; }
+.rg-hero-cta-row { display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap; align-items: center; }
+.rg-hs { display: contents; }
+.rg-hs__beats {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.rg-hs__beat {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 12px;
+  align-items: start;
+  will-change: opacity;
+}
+.rg-hs__num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rg-regent);
+  padding-top: 4px;
+}
+.rg-hs__title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--rg-ink); line-height: 1.3; }
+.rg-hs__body { margin: 4px 0 0; font-size: 16px; line-height: 1.5; color: #3d434c; }
+.rg-hs__tilt { will-change: transform; }
+.rg-hs__shake { position: relative; will-change: transform; }
+.rg-hs__key {
+  position: absolute;
+  left: 58%;
+  top: 42%;
+  color: var(--rg-refused);
+  filter: drop-shadow(0 6px 12px rgba(181, 53, 45, 0.25));
+  pointer-events: none;
+  z-index: 3;
+}
+.rg-hs__flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(181, 53, 45, 0.22) 0%, rgba(181, 53, 45, 0) 70%);
+  pointer-events: none;
+  z-index: 2;
+}
+.rg-hs__stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 18px;
+  border: 3px solid var(--rg-refused);
+  border-radius: 8px;
+  color: var(--rg-refused);
+  background: rgba(246, 244, 239, 0.88);
+  pointer-events: none;
+  z-index: 4;
+}
+.rg-hs__stamp-word { font-size: 28px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
+.rg-hs__stamp-why { font-size: 14px; font-weight: 700; letter-spacing: 0.14em; }
+.rg-hs.is-still .rg-hs__stamp { opacity: 1; }
+.rg-hs.is-still .rg-hs__beat { opacity: 1; }
+.rg-hs.is-still .rg-hs__key, .rg-hs.is-still .rg-hs__flare { opacity: 0; }
+@media (min-width: 960px) {
+  .rg-hero-grid { grid-template-rows: auto auto 1fr; align-items: start; }
+  .rg-hero-copy { grid-column: 1; grid-row: 1; }
+  .rg-hs__beats { grid-column: 1; grid-row: 2; margin-top: 36px; }
+  .rg-hs__tilt { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 959px) {
+  .rg-hs { display: flex; flex-direction: column; gap: 8px; }
+  .rg-hs__tilt { order: -1; }
+  .rg-hs__beats { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-hs__tilt, .rg-hs__shake, .rg-hs__beat, .rg-hs__key, .rg-hs__stamp, .rg-hs__flare { will-change: auto; }
+}

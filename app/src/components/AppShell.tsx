@@ -154,22 +154,11 @@ export function AppShell() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="rg-shell">
+      <div className="rg-shell__col" style={{ width: collapsed ? 76 : 256 }}>
       <aside
         data-testid="desktop-sidebar"
-        style={{
-          width: collapsed ? 76 : 256,
-          flexShrink: 0,
-          borderRight: '1px solid rgba(11,15,20,.1)',
-          background: '#fff',
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '20px 12px',
-          transition: 'width .3s cubic-bezier(.16,1,.3,1)',
-        }}
+        className="rg-shell__side"
       >
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', padding: '0 8px' }}>
           <SealMark />
@@ -218,6 +207,7 @@ export function AppShell() {
           )}
         </div>
       </aside>
+      </div>
       <main id="main" tabIndex={-1} style={{ flex: 1, minWidth: 0, padding: '28px clamp(20px, 4vw, 48px)' }}>
         <Outlet />
       </main>
